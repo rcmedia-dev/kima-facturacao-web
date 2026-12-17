@@ -715,6 +715,43 @@ export const MOCK_USER_PERMISSIONS = [
   // Rita: sem permissões (pendente)
 ];
 
+// ─── Tabela: employees (espelho dos utilizadores com login próprio) ─────────
+export const MOCK_EMPLOYEES = MOCK_USERS.map((user) => ({
+  id: `emp-${user.id}`,
+  company_id: user.company_id,
+  user_id: user.id,
+  auth_source: 'faturas' as const,
+  email: user.email,
+  full_name: user.full_name,
+  status: user.status,
+  created_at: user.created_at,
+}));
+
+// ─── Tabela: employee_permissions (permissões por funcionário) ──────────────
+export const MOCK_EMPLOYEE_PERMISSIONS = MOCK_USER_PERMISSIONS.map((permission) => ({
+  ...permission,
+  auth_source: 'faturas' as const,
+}));
+
+// ─── Tabela: employee_invitations ──────────────────────────────────────────
+export const MOCK_EMPLOYEE_INVITATIONS: any[] = [
+  {
+    id: '550e8400-e29b-41d4-a716-446655440500',
+    company_id: MOCK_IDS.empresa,
+    email: 'admin@kima.ao',
+    full_name: 'Colaborador Demo',
+    token_hash:
+      '0000000000000000000000000000000000000000000000000000000000000001',
+    code_hash:
+      '26ad56bacfe41cd0ad6a0931696f6c89d0d8a4e5143b9de191dd57691ffb7b11',
+    invited_by: MOCK_IDS.user,
+    expires_at: '2027-12-31T23:59:59.000Z',
+    accepted_at: null,
+    revoked_at: null,
+    created_at: now,
+  },
+];
+
 // ─── Índice rápido por company_id ──────────────────────────────────────────
 export function filterByCompany<T extends { company_id?: string }>(
   rows: T[],

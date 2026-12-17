@@ -4,6 +4,7 @@ import {
   isAdminRole,
 } from '@/lib/auth-context';
 import { buscarPermissoes } from '@/lib/auth';
+import { getE2ERoleProfile } from '@/lib/e2e-role';
 import { can } from '@/lib/permissions';
 import type { Permission, Sessao } from '@/lib/types';
 
@@ -31,7 +32,21 @@ export async function getCompanyId(request: Request): Promise<string | null> {
 export async function getSessaoDoRequest(
   request: Request
 ): Promise<Sessao | null> {
-  return sessionFromContext(await getSupabaseAuthContext(request));
+  const context = await getSupabaseAuthContext(request);
+
+  // Override exclusivo dos testes E2E (cookie + E2E_TEST_MODE + mock).
+  const e2eRole = getE2ERoleProfile(request);
+  if (e2eRole) {
+    return {
+      userId: e2eRole.userId,
+      companyId: context.activeCompanyAccess?.company_id || '',
+      isOwner: e2eRole.isOwner,
+      email: e2eRole.email,
+      authSource: 'faturas',
+    };
+  }
+
+  return sessionFromContext(context);
 }
 
 export async function requireCompanyId(
@@ -65,12 +80,15 @@ export async function requireCompanyId(
       throw Object.assign(new Error('Não autenticado.'), { status: 401 });
     }
 
-    const permissoes = await buscarPermissoes(
-      sessao.userId,
-      sessao.companyId,
-      sessao.isOwner,
-      sessao.authSource
-    );
+    const e2eRole = getE2ERoleProfile(request);
+    const permissoes = e2eRole
+      ? e2eRole.permissions
+      : await buscarPermissoes(
+          sessao.userId,
+          sessao.companyId,
+          sessao.isOwner,
+          sessao.authSource
+        );
     if (!can(permissoes, permission)) {
       throw Object.assign(new Error(`Sem permissão: ${permission}`), {
         status: 403,

@@ -8,27 +8,34 @@
 
 type MockRow = Record<string, any>;
 
-function calcularTotaisPorLinhasMock(linhas: any[]): { subtotal: number; totalIVA: number; total: number } {
-  const subtotal = linhas.reduce((acc, linha) => {
-    const quantidade = Number(linha.quantidade ?? linha.quantidade ?? 0);
-    const preco = Number(linha.preco ?? 0);
-    const valorBase = quantidade * preco;
-    return acc + valorBase;
-  }, 0);
+function calcularTotaisPorLinhasMock(linhas: any[]): {
+  subtotal: number;
+  totalIVA: number;
+  totalRetencao: number;
+  total: number;
+} {
+  let subtotal = 0;
+  let totalIVA = 0;
+  let totalRetencao = 0;
 
-  const total = linhas.reduce((acc, linha) => {
+  for (const linha of linhas) {
     const quantidade = Number(linha.quantidade ?? 0);
     const preco = Number(linha.preco ?? 0);
+    const desconto = Math.min(100, Math.max(0, Number(linha.desconto ?? 0)));
+    const retencao = Math.min(100, Math.max(0, Number(linha.retencao ?? 0)));
     const taxaIVA = Number(linha.taxa_iva ?? linha.taxaIVA ?? 0);
-    const valorBase = quantidade * preco;
-    const valorComIVA = valorBase + (valorBase * taxaIVA) / 100;
-    return acc + valorComIVA;
-  }, 0);
+    const valorLiquido = quantidade * preco * (1 - desconto / 100);
+
+    subtotal += valorLiquido;
+    totalIVA += (valorLiquido * taxaIVA) / 100;
+    totalRetencao += (valorLiquido * retencao) / 100;
+  }
 
   return {
     subtotal: Number(subtotal.toFixed(2)),
-    totalIVA: Number((total - subtotal).toFixed(2)),
-    total: Number(total.toFixed(2)),
+    totalIVA: Number(totalIVA.toFixed(2)),
+    totalRetencao: Number(totalRetencao.toFixed(2)),
+    total: Number((subtotal + totalIVA - totalRetencao).toFixed(2)),
   };
 }
 
@@ -48,6 +55,7 @@ function recalcularTotaisDocumentoMock(documentoId: string): void {
     ...documentos[docIndex],
     subtotal: String(totais.subtotal),
     total_iva: String(totais.totalIVA),
+    total_retencao: String(totais.totalRetencao),
     total: String(totais.total),
   };
 }
@@ -79,6 +87,8 @@ export class MockQueryBuilder {
   private _headOnly: boolean = false;
   private _resolvedData: MockRow[] = [];
   private _resolvedCount: number | null = null;
+  private _rpcFn: string | null = null;
+  private _rpcParams: Record<string, any> | null = null;
 
   constructor(table: string, schema: string = 'kima_facturas') {
     this._table = table;
@@ -131,8 +141,10 @@ export class MockQueryBuilder {
   }
 
   // ─── RPC ─────────────────────────────────────────────────────────────────
-  rpc(_fn: string, _params?: any): MockQueryBuilder {
+  rpc(fn: string, params?: Record<string, any>): MockQueryBuilder {
     this._operation = 'rpc';
+    this._rpcFn = fn;
+    this._rpcParams = params || null;
     return this;
   }
 
@@ -175,6 +187,13 @@ export class MockQueryBuilder {
 
   lt(column: string, value: any): MockQueryBuilder {
     this._filters.push((row) => row[column] < value);
+    return this;
+  }
+
+  is(column: string, value: boolean | null): MockQueryBuilder {
+    this._filters.push((row) =>
+      value === null ? row[column] === null || row[column] === undefined : row[column] === value
+    );
     return this;
   }
 
@@ -258,7 +277,140 @@ export class MockQueryBuilder {
       case 'update': return this._execUpdate();
       case 'delete': return this._execDelete();
       case 'upsert': return this._execUpsert();
+      case 'rpc': return this._execRpc();
       default: return { data: null, error: { message: `Operação não suportada: ${this._operation}` } };
+    }
+  }
+
+  /**
+   * Funções RPC usadas pela gestão de utilizadores. Simulam os efeitos das
+   * funções SQL equivalentes sobre as tabelas em memória.
+   */
+  private _execRpc(): QueryResult {
+    const params = this._rpcParams || {};
+
+    switch (this._rpcFn) {
+      case 'create_employee_invitation': {
+        const employees = MockDB.getTable('employees', true) || [];
+        const invitations = MockDB.getTable('employee_invitations', true) || [];
+        const email = String(params.p_email || '').toLowerCase();
+
+        if (
+          employees.some(
+            (employee) =>
+              employee.company_id === params.p_company_id &&
+              String(employee.email).toLowerCase() === email
+          )
+        ) {
+          return { data: null, error: { message: 'employee_already_exists' } };
+        }
+
+        const id = crypto.randomUUID();
+        invitations.push({
+          id,
+          company_id: params.p_company_id,
+          email,
+          full_name: params.p_full_name,
+          token_hash: params.p_token_hash,
+          code_hash: params.p_code_hash || null,
+          expires_at: params.p_expires_at,
+          invited_by: params.p_invited_by,
+          permission_codes: params.p_permission_codes || [],
+          created_at: new Date().toISOString(),
+          accepted_at: null,
+          revoked_at: null,
+        });
+        return { data: id, error: null };
+      }
+
+      case 'update_employee_access': {
+        const employees = MockDB.getTable('employees', true) || [];
+        for (const employee of employees) {
+          if (
+            employee.company_id === params.p_company_id &&
+            employee.user_id === params.p_user_id &&
+            employee.auth_source === params.p_auth_source
+          ) {
+            employee.status = params.p_status;
+          }
+        }
+
+        const permissions = MockDB.getTable('employee_permissions', true) || [];
+        for (let i = permissions.length - 1; i >= 0; i--) {
+          const row = permissions[i];
+          if (
+            row.company_id === params.p_company_id &&
+            row.user_id === params.p_user_id &&
+            row.auth_source === params.p_auth_source
+          ) {
+            permissions.splice(i, 1);
+          }
+        }
+        for (const code of params.p_permission_codes || []) {
+          permissions.push({
+            user_id: params.p_user_id,
+            company_id: params.p_company_id,
+            auth_source: params.p_auth_source,
+            permission_code: code,
+          });
+        }
+        return { data: null, error: null };
+      }
+
+      case 'accept_employee_invitation': {
+        const invitations = MockDB.getTable('employee_invitations', true) || [];
+        const invitation = invitations.find(
+          (row) =>
+            row.token_hash === params.p_token_hash &&
+            !row.accepted_at &&
+            !row.revoked_at
+        );
+        if (!invitation) {
+          return { data: null, error: { message: 'invitation_invalid_or_expired' } };
+        }
+        if (
+          params.p_email &&
+          String(invitation.email).toLowerCase() !== String(params.p_email).toLowerCase()
+        ) {
+          return { data: null, error: { message: 'invitation_email_mismatch' } };
+        }
+        invitation.accepted_at = new Date().toISOString();
+        invitation.user_id = params.p_user_id;
+
+        const employees = MockDB.getTable('employees', true) || [];
+        let employee = employees.find(
+          (row) =>
+            row.company_id === invitation.company_id &&
+            row.user_id === params.p_user_id
+        );
+        if (!employee) {
+          employee = {
+            id: crypto.randomUUID(),
+            company_id: invitation.company_id,
+            user_id: params.p_user_id,
+            auth_source: 'faturas',
+            email: invitation.email,
+            full_name: invitation.full_name,
+            status: 'ativo',
+            created_at: new Date().toISOString(),
+          };
+          employees.push(employee);
+        }
+
+        return {
+          data: {
+            company_id: invitation.company_id,
+            employee_id: employee.id,
+          },
+          error: null,
+        };
+      }
+
+      default:
+        return {
+          data: null,
+          error: { message: `RPC não suportada no mock: ${this._rpcFn}` },
+        };
     }
   }
 
@@ -522,6 +674,9 @@ export class MockDB {
       MOCK_USERS,
       MOCK_PERMISSIONS,
       MOCK_USER_PERMISSIONS,
+      MOCK_EMPLOYEES,
+      MOCK_EMPLOYEE_PERMISSIONS,
+      MOCK_EMPLOYEE_INVITATIONS,
     } = require('./mock-data');
 
     MockDB._tables.set('companies', [...MOCK_COMPANIES]);
@@ -543,6 +698,9 @@ export class MockDB {
     MockDB._tables.set('users', [...MOCK_USERS]);
     MockDB._tables.set('permissions', [...MOCK_PERMISSIONS]);
     MockDB._tables.set('user_permissions', [...MOCK_USER_PERMISSIONS]);
+    MockDB._tables.set('employees', [...MOCK_EMPLOYEES]);
+    MockDB._tables.set('employee_permissions', [...MOCK_EMPLOYEE_PERMISSIONS]);
+    MockDB._tables.set('employee_invitations', [...MOCK_EMPLOYEE_INVITATIONS]);
   }
 
   static getTable(name: string, create = false): MockRow[] | null {

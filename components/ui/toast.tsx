@@ -77,22 +77,22 @@ function ToastItem({ toast, onClose }: { toast: ToastMessage; onClose: () => voi
     switch (toast.type) {
       case "success":
         return {
-          bg: "bg-emerald-50 dark:bg-slate-900 border-emerald-500 text-emerald-950 dark:text-emerald-200",
+          bg: "bg-card border-emerald-500 text-foreground",
           icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
         };
       case "error":
         return {
-          bg: "bg-red-50 dark:bg-slate-900 border-red-500 text-red-950 dark:text-red-200",
+          bg: "bg-card border-red-500 text-foreground",
           icon: <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" />,
         };
       case "warning":
         return {
-          bg: "bg-amber-50 dark:bg-slate-900 border-amber-500 text-amber-950 dark:text-amber-200",
+          bg: "bg-card border-amber-500 text-foreground",
           icon: <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />,
         };
       default:
         return {
-          bg: "bg-blue-50 dark:bg-slate-900 border-blue-500 text-blue-950 dark:text-blue-200",
+          bg: "bg-card border-primary text-foreground",
           icon: <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />,
         };
     }
@@ -102,7 +102,7 @@ function ToastItem({ toast, onClose }: { toast: ToastMessage; onClose: () => voi
 
   return (
     <div
-      className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border-l-4 shadow-lg transition-all duration-300 animate-slide-up ${style.bg}`}
+      className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border border-border border-l-4 shadow-xl transition-all duration-300 animate-slide-up ${style.bg}`}
       role="alert"
     >
       {style.icon}

@@ -10,8 +10,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getKimaCookieDomain } from '@/lib/kima-cookie-domain';
+import { USE_MOCK_DB } from '@/lib/mock-mode';
 
-const useMock = process.env.NEXT_PUBLIC_USE_MOCK_DB === 'true';
+const useMock = USE_MOCK_DB;
 
 let _mockBrowserClient: SupabaseClient | null = null;
 

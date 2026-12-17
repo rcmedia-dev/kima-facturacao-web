@@ -2,59 +2,70 @@
 
 import { useAppStore } from "@/lib/store";
 import { formatMoedaAOA } from "@/lib/formatters";
-import { ArrowRight, FileText, FileMinus, FileClock, HandCoins, FilePlus2, Receipt, type LucideIcon } from "lucide-react";
+import { ArrowRight, FileText, FileMinus, FileClock, HandCoins, FilePlus2, Receipt, Plus, BarChart3, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { TipoDocumento } from "@/lib/types";
 import { DashboardFaturaTable } from "./components/dashboard-fatura-table";
 import { DashboardGraficoFaturacao } from "./components/dashboard-grafico-faturacao";
+import { usePermissions } from "@/hooks/use-permissions";
 
 const QUICK_TIPOS: {
   tipo: TipoDocumento;
   label: string;
   Icon: LucideIcon;
-  icon: string;
+  tone: string;
+  hoverBorder: string;
 }[] = [
   {
     tipo: "Fatura",
     label: "Factura",
     Icon: FileText,
-    icon: "bg-blue-600",
+    tone: "text-blue-600 dark:text-blue-400",
+    hoverBorder: "hover:border-blue-500/60",
   },
   {
     tipo: "FaturaRecibo",
     label: "Factura-Recibo",
     Icon: Receipt,
-    icon: "bg-emerald-600",
+    tone: "text-emerald-600 dark:text-emerald-400",
+    hoverBorder: "hover:border-emerald-500/60",
   },
   {
     tipo: "NotaCredito",
     label: "Nota de Crédito",
     Icon: FileMinus,
-    icon: "bg-rose-600",
+    tone: "text-rose-600 dark:text-rose-400",
+    hoverBorder: "hover:border-rose-500/60",
   },
   {
     tipo: "NotaDebito",
     label: "Nota de Débito",
     Icon: FilePlus2,
-    icon: "bg-orange-500",
+    tone: "text-orange-600 dark:text-orange-400",
+    hoverBorder: "hover:border-orange-500/60",
   },
   {
     tipo: "Orcamento",
     label: "Factura pro-forma",
     Icon: FileClock,
-    icon: "bg-violet-600",
+    tone: "text-violet-600 dark:text-violet-400",
+    hoverBorder: "hover:border-violet-500/60",
   },
   {
     tipo: "Recibo",
     label: "Recibo",
     Icon: HandCoins,
-    icon: "bg-green-600",
+    tone: "text-green-600 dark:text-green-400",
+    hoverBorder: "hover:border-green-500/60",
   },
 ];
 
 export default function DashboardPage() {
   const documentos = useAppStore((s) => s.documentos);
   const clientes = useAppStore((s) => s.clientes);
+  const { can } = usePermissions();
+  const canCreate = can("invoices.create");
+  const canViewReports = can("reports.view");
 
   // Filtrar apenas faturas ativas (não canceladas)
   const todasFaturas = documentos.filter(
@@ -82,32 +93,56 @@ export default function DashboardPage() {
     .slice(0, 6);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 animate-slide-up">
+    <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
+
+      {/* ════════════════════════════════════════════════════════
+          DESKTOP: CABEÇALHO DE PÁGINA
+          ════════════════════════════════════════════════════════ */}
+      <div className="hidden sm:flex items-center justify-between gap-4 mb-1">
+        <div>
+          <h2 className="text-[20px] font-bold text-foreground leading-tight">Dashboard</h2>
+          <p className="text-[12.5px] text-muted-foreground mt-1">
+            Resumo da facturação · Exercício {agora.getFullYear()}
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          {canViewReports && (
+            <Link href="/relatorios" className="btn-secondary">
+              <BarChart3 size={15} />
+              Ver Relatórios
+            </Link>
+          )}
+          {canCreate && (
+            <Link href="/faturas/nova" className="btn-primary">
+              <Plus size={15} />
+              Novo Documento
+            </Link>
+          )}
+        </div>
+      </div>
 
       {/* ════════════════════════════════════════════════════════
           MOBILE — < sm
           ════════════════════════════════════════════════════════ */}
 
       {/* ── MO: SAUDAÇÃO + MÉTRICA DESTAQUE ── */}
-      <div className="sm:hidden relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 rounded-2xl p-5 text-white">
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-white/5 rounded-full" />
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <p className="text-base font-bold text-white">Bom dia, Km</p>
-              <p className="text-xs text-blue-200/70 mt-0.5">Gerir factuação simplificado</p>
-            </div>
-            <div className="inline-block bg-white/15 backdrop-blur-sm rounded-lg px-3 py-1 text-[11px] font-semibold">
-              Set 2026
-            </div>
+      <div className="sm:hidden bg-card border border-border rounded-xl p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <p className="text-[14px] font-semibold text-foreground">Bom dia, Km</p>
+            <p className="text-[11.5px] text-muted-foreground mt-0.5">Gestão de facturação</p>
           </div>
-          <p className="text-[11px] font-medium text-blue-200 uppercase tracking-wider">Faturado este mês</p>
-          <p className="text-3xl font-extrabold tracking-tight mt-1">{formatMoedaAOA(totalFaturadoMes)}</p>
-          <p className="text-[12px] text-blue-100 mt-1">
-            {faturasEsteMes.length} {faturasEsteMes.length === 1 ? "documento emitido" : "documentos emitidos"}
-          </p>
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+            {agora.toLocaleDateString("pt-PT", { month: "short", year: "numeric" })}
+          </div>
         </div>
+        <p className="section-title">Faturado este mês</p>
+        <p className="text-[26px] font-bold tracking-tight text-foreground mt-1.5 leading-none">
+          {formatMoedaAOA(totalFaturadoMes)}
+        </p>
+        <p className="text-[11.5px] text-emerald-600 dark:text-emerald-400 mt-1.5 font-medium">
+          ● {faturasEsteMes.length} {faturasEsteMes.length === 1 ? "documento emitido" : "documentos emitidos"}
+        </p>
       </div>
 
       {/* ── MO: MINI STATS ── */}
@@ -136,6 +171,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── MO: CRIAÇÃO RÁPIDA — scroll horizontal ── */}
+      {canCreate && (
       <div className="sm:hidden">
         <div className="flex items-center justify-between mb-2.5 px-1">
           <h3 className="font-bold text-slate-900 dark:text-white text-base">Criação Rápida</h3>
@@ -144,26 +180,25 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="flex gap-2.5 overflow-x-auto pb-2 -mx-1 px-1 snap-x snap-mandatory scrollbar-hide">
-          {QUICK_TIPOS.map(({ tipo, label, Icon, icon }) => (
+          {QUICK_TIPOS.map(({ tipo, label, Icon, tone, hoverBorder }) => (
             <Link
               key={tipo}
               href={`/faturas/nova?tipo=${tipo}`}
-              className="flex items-center gap-3 flex-shrink-0 snap-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.97]"
+              className={`inline-flex items-center gap-2 flex-shrink-0 snap-start h-9 rounded-lg border border-border bg-card px-3 text-[12.5px] font-semibold text-foreground hover:bg-muted ${hoverBorder} transition-colors duration-150 active:scale-[0.97]`}
             >
-              <span className={`w-9 h-9 rounded-lg ${icon} text-white flex items-center justify-center shadow-sm`}>
-                <Icon size={17} />
-              </span>
-              <span className="text-[13px] font-semibold text-slate-900 dark:text-white whitespace-nowrap">{label}</span>
+              <Icon size={15} className={`${tone} shrink-0`} />
+              <span className="whitespace-nowrap">{label}</span>
             </Link>
           ))}
         </div>
       </div>
+      )}
 
       {/* ── MO: ÚLTIMAS FATURAS ── */}
-      <div className="sm:hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="sm:hidden bg-card border border-border rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Últimas Faturas</h3>
+            <h3 className="font-semibold text-foreground text-[14px]">Documentos recentes</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Documentos emitidos recentemente</p>
           </div>
           <Link href="/faturas" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
@@ -184,58 +219,39 @@ export default function DashboardPage() {
           DESKTOP — ≥ sm (original)
           ════════════════════════════════════════════════════════ */}
 
-      {/* ── DESKTOP: 4 CARDS DE MÉTRICA ── */}
-      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Faturado Este Mês */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Faturado Este Mês</p>
-            <span className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{formatMoedaAOA(totalFaturadoMes)}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{faturasEsteMes.length} doc. emitidos</p>
+      {/* ── DESKTOP: KPIs ── */}
+      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="kpi">
+          <p className="kpi-label">Faturado (mês)</p>
+          <p className="kpi-value">{formatMoedaAOA(totalFaturadoMes)}</p>
+          <p className="kpi-delta text-emerald-600 dark:text-emerald-400">
+            ● {faturasEsteMes.length} {faturasEsteMes.length === 1 ? "documento emitido" : "documentos emitidos"}
+          </p>
         </div>
 
-        {/* Faturas Pendentes */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Faturas Pendentes</p>
-            <span className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-500 dark:text-amber-400 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{faturasPendentes.length}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Aguardam pagamento</p>
+        <div className="kpi">
+          <p className="kpi-label">Pendente</p>
+          <p className="kpi-value">{faturasPendentes.length}</p>
+          <p className="kpi-delta text-amber-600 dark:text-amber-400">
+            ● {formatMoedaAOA(faturasPendentes.reduce((sum, f) => sum + (f.total || 0), 0))} em aberto
+          </p>
         </div>
 
-        {/* Clientes Activos */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Clientes Activos</p>
-            <span className="w-9 h-9 rounded-lg bg-teal-50 dark:bg-teal-900/20 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalClientes}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Base de clientes</p>
+        <div className="kpi">
+          <p className="kpi-label">Clientes ativos</p>
+          <p className="kpi-value">{totalClientes}</p>
+          <p className="kpi-delta text-primary">● Base de clientes</p>
         </div>
 
-        {/* Total de Faturas */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total de Faturas</p>
-            <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalFaturas}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Documentos emitidos</p>
+        <div className="kpi">
+          <p className="kpi-label">Documentos</p>
+          <p className="kpi-value">{totalFaturas}</p>
+          <p className="kpi-delta text-muted-foreground">● Total de facturas emitidas</p>
         </div>
       </div>
 
       {/* ── DESKTOP: CRIAÇÃO RÁPIDA — grid 2×3 ── */}
+      {canCreate && (
       <div className="hidden sm:block">
         <div className="flex items-center justify-between mb-3 px-1">
           <div>
@@ -252,34 +268,34 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {QUICK_TIPOS.map(({ tipo, label, Icon, icon }) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {QUICK_TIPOS.map(({ tipo, label, Icon, tone, hoverBorder }) => (
             <Link
               key={tipo}
               href={`/faturas/nova?tipo=${tipo}`}
-              className="flex flex-col items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.97]"
+              className={`group inline-flex items-center gap-2.5 h-10 rounded-lg border border-border bg-card px-3 text-[13px] font-semibold text-foreground hover:bg-muted ${hoverBorder} transition-colors duration-150 active:scale-[0.98]`}
             >
-              <span className={`w-11 h-11 rounded-xl ${icon} text-white flex items-center justify-center shadow-sm`}>
-                <Icon size={20} />
-              </span>
-              <span className="text-[13px] font-semibold text-slate-900 dark:text-white text-center">{label}</span>
+              <Icon size={16} className={`${tone} shrink-0`} />
+              <span className="truncate">{label}</span>
+              <Plus size={13} className="ml-auto shrink-0 text-muted-foreground/50 group-hover:text-primary transition-colors" />
             </Link>
           ))}
         </div>
       </div>
+      )}
 
       {/* ── DESKTOP: ÚLTIMAS FATURAS ── */}
-      <div className="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="hidden sm:block bg-card border border-border rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-border">
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Últimas Faturas</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Documentos emitidos recentemente</p>
+            <h3 className="panel-title">Documentos recentes</h3>
+            <p className="text-[11.5px] text-muted-foreground mt-0.5">Documentos emitidos recentemente</p>
           </div>
           <Link
             href="/faturas"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+            className="btn-ghost"
           >
-            Ver Todas <ArrowRight size={15} />
+            Ver todas <ArrowRight size={13} />
           </Link>
         </div>
         <div className="p-0">

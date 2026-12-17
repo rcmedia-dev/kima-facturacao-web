@@ -5,10 +5,57 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   KIMA UI — Design System Global CSS
-   Alinhado com DESIGN_SYSTEM.md (Kima Center)
-   © 2026 KIMA SaaS — RC Media
+   FATURAO — Design System Global CSS
+   Estilo "Desktop App": painéis navy, bordas finas, tipografia
+   compacta, acento azul (#2f81f7) e números tabulares.
+   Suporta light + dark (classe `.dark` no <html>).
    ============================================================ */
+
+/* ============================================================
+   1. PALETA — remapeamento das escalas Tailwind usadas no app
+   As páginas usam utilitários como `slate-900`, `blue-600`,
+   `indigo-600`. Aqui essas escalas passam a apontar para a
+   paleta FaturaAO, garantindo consistência global.
+   ============================================================ */
+@theme {
+  /* Neutros frios (linhas, painéis, texto) */
+  --color-slate-50:  #F7F9FD;
+  --color-slate-100: #EEF3FA;
+  --color-slate-200: #E3EAF5;
+  --color-slate-300: #CBD7E8;
+  --color-slate-400: #8EA2C0;
+  --color-slate-500: #64748B;
+  --color-slate-600: #475569;
+  --color-slate-700: #2B3A55;
+  --color-slate-800: #1B2946;
+  --color-slate-900: #111C34;
+  --color-slate-950: #0B1222;
+
+  /* Acento azul FaturaAO */
+  --color-blue-50:  #EAF2FE;
+  --color-blue-100: #D6E6FD;
+  --color-blue-200: #B3D0FB;
+  --color-blue-300: #7FB2FA;
+  --color-blue-400: #4D95F8;
+  --color-blue-500: #2F81F7;
+  --color-blue-600: #1F6FEB;
+  --color-blue-700: #1A5FD0;
+  --color-blue-800: #17509F;
+  --color-blue-900: #163F85;
+  --color-blue-950: #0E2A5C;
+
+  /* Violeta (gradiente do logotipo / notas) */
+  --color-indigo-50:  #F3EDFF;
+  --color-indigo-100: #E9DEFF;
+  --color-indigo-200: #D5C2FE;
+  --color-indigo-300: #B695FC;
+  --color-indigo-400: #9A6BF9;
+  --color-indigo-500: #8B5CF6;
+  --color-indigo-600: #7C3AED;
+  --color-indigo-700: #6D28D9;
+  --color-indigo-800: #5B21B6;
+  --color-indigo-900: #4C1D95;
+}
 
 @theme inline {
   --color-sidebar-ring: var(--sidebar-ring);
@@ -19,6 +66,7 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-muted: var(--sidebar-muted);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -42,94 +90,120 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 24px;
+
+  /* Superfícies elevadas (hover de linhas, inputs, painel-2) */
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* Raios compactos do estilo desktop */
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
   --radius-full: 9999px;
 }
 
 /* ============================================================
-   LIGHT MODE
+   2. LIGHT MODE — fundo cinza-azulado, painéis brancos
    ============================================================ */
 :root {
   color-scheme: light;
-  --background: #F3F4F6;
-  --foreground: #111827;
+  --background: #F4F6FB;
+  --foreground: #0F172A;
   --card: #FFFFFF;
-  --card-foreground: #111827;
+  --card-foreground: #0F172A;
   --popover: #FFFFFF;
-  --popover-foreground: #111827;
-  --primary: #2563EB;
+  --popover-foreground: #0F172A;
+  --panel: #FFFFFF;
+  --panel-2: #F1F5FB;
+  --primary: #1F6FEB;
   --primary-foreground: #FFFFFF;
-  --secondary: #14B8A6;
-  --secondary-foreground: #FFFFFF;
-  --muted: #F1F5F9;
+  --secondary: #EEF3FA;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5FB;
   --muted-foreground: #64748B;
-  --accent: #EFF6FF;
-  --accent-foreground: #2563EB;
-  --destructive: #EF4444;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #2563EB;
-  --chart-1: #2563EB;
-  --chart-2: #14B8A6;
-  --chart-3: #10B981;
-  --chart-4: #F59E0B;
-  --chart-5: #EF4444;
-  --radius: 0.75rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #111827;
-  --sidebar-primary: #2563EB;
+  --accent: #EAF2FE;
+  --accent-foreground: #1F6FEB;
+  --destructive: #DC2626;
+  --success: #1A7F37;
+  --warning: #B45309;
+  --danger: #DC2626;
+  --border: #E3EAF5;
+  --input: #E3EAF5;
+  --ring: #1F6FEB;
+  --chart-1: #1F6FEB;
+  --chart-2: #1A7F37;
+  --chart-3: #2DA44E;
+  --chart-4: #BF8700;
+  --chart-5: #CF222E;
+  --radius: 10px;
+
+  /* A sidebar mantém sempre o aspeto escuro, mesmo no modo claro */
+  --sidebar: #111C34;
+  --sidebar-foreground: #E6EDF7;
+  --sidebar-muted: #8EA2C0;
+  --sidebar-primary: #2F81F7;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EFF6FF;
-  --sidebar-accent-foreground: #2563EB;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #2563EB;
+  --sidebar-accent: rgba(47, 129, 247, 0.15);
+  --sidebar-accent-foreground: #93C5FD;
+  --sidebar-border: #22314F;
+  --sidebar-ring: #2F81F7;
 }
 
 /* ============================================================
-   DARK MODE
+   3. DARK MODE — navy profundo, painéis #111c34
    ============================================================ */
 .dark {
   color-scheme: dark;
   --background: #0F172A;
-  --foreground: #F9FAFB;
-  --card: #1E293B;
-  --card-foreground: #F9FAFB;
-  --popover: #1E293B;
-  --popover-foreground: #F9FAFB;
-  --primary: #2563EB;
+  --foreground: #E6EDF7;
+  --card: #111C34;
+  --card-foreground: #E6EDF7;
+  --popover: #111C34;
+  --popover-foreground: #E6EDF7;
+  --panel: #111C34;
+  --panel-2: #16233F;
+  --primary: #2F81F7;
   --primary-foreground: #FFFFFF;
-  --secondary: #0F172A;
-  --secondary-foreground: #F9FAFB;
-  --muted: #1E293B;
-  --muted-foreground: #94A3B8;
-  --accent: #1E293B;
+  --secondary: #16233F;
+  --secondary-foreground: #E6EDF7;
+  --muted: #16233F;
+  --muted-foreground: #8EA2C0;
+  --accent: #16233F;
   --accent-foreground: #93C5FD;
-  --destructive: #EF4444;
-  --border: #334155;
-  --input: #334155;
-  --ring: #2563EB;
-  --chart-1: #2563EB;
-  --chart-2: #14B8A6;
-  --chart-3: #10B981;
-  --chart-4: #F59E0B;
-  --chart-5: #EF4444;
-  --sidebar: #1E293B;
-  --sidebar-foreground: #F9FAFB;
-  --sidebar-primary: #2563EB;
+  --destructive: #F85149;
+  --success: #2EA043;
+  --warning: #D29922;
+  --danger: #F85149;
+  --border: #22314F;
+  --input: #22314F;
+  --ring: #2F81F7;
+  --chart-1: #2F81F7;
+  --chart-2: #2EA043;
+  --chart-3: #5AD079;
+  --chart-4: #D29922;
+  --chart-5: #F85149;
+  --radius: 10px;
+
+  --sidebar: #111C34;
+  --sidebar-foreground: #E6EDF7;
+  --sidebar-muted: #8EA2C0;
+  --sidebar-primary: #2F81F7;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(37,99,235,0.15);
+  --sidebar-accent: rgba(47, 129, 247, 0.15);
   --sidebar-accent-foreground: #93C5FD;
-  --sidebar-border: #334155;
-  --sidebar-ring: #2563EB;
+  --sidebar-border: #22314F;
+  --sidebar-ring: #2F81F7;
 }
 
 /* ============================================================
-   BASE
+   4. BASE
    ============================================================ */
 @layer base {
   * {
@@ -141,12 +215,20 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
+  }
+  /* Números alinhados em toda a app */
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 28%, transparent);
   }
   ::-webkit-scrollbar {
     width: 6px;
@@ -159,39 +241,257 @@
     background: #CBD5E1;
     border-radius: 9999px;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
-  }
   .dark ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #22314F;
   }
   .dark ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: #2F4266;
   }
 }
 
 /* ============================================================
-   UTILITIES
+   5. COMPONENTES — classes semânticas reutilizadas nas páginas
+   ============================================================ */
+@layer components {
+
+  /* ── Painel / cartão ─────────────────────────────────── */
+  .panel {
+    @apply bg-card border border-border rounded-xl shadow-none;
+  }
+
+  .panel-head {
+    @apply flex items-center justify-between gap-3 px-4 py-3.5 border-b border-border;
+  }
+
+  .panel-title {
+    @apply text-[14.5px] font-semibold text-foreground;
+  }
+
+  .section-title {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80;
+  }
+
+  /* ── Botões ──────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-10 px-3.5 rounded-lg
+           text-[13px] font-semibold text-white
+           bg-primary hover:bg-primary/90
+           shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50
+           transition-colors duration-150
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-10 px-3.5 rounded-lg
+           text-[13px] font-semibold
+           bg-muted text-foreground border border-border
+           hover:bg-muted/70 hover:border-border
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40
+           transition-colors duration-150
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-10 px-3.5 rounded-lg
+           text-[13px] font-semibold
+           bg-transparent border border-border text-foreground
+           hover:border-primary/50 hover:text-primary hover:bg-accent
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40
+           transition-colors duration-150
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-8 px-2.5 rounded-lg
+           text-[12.5px] font-medium text-muted-foreground
+           hover:bg-muted hover:text-foreground
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40
+           transition-colors duration-150;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-10 px-3.5 rounded-lg
+           text-[13px] font-semibold text-white
+           bg-red-600 hover:bg-red-700
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40
+           transition-colors duration-150
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-success {
+    @apply inline-flex items-center justify-center gap-1.5
+           h-10 px-3.5 rounded-lg
+           text-[13px] font-semibold text-white
+           bg-emerald-600 hover:bg-emerald-700
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40
+           transition-colors duration-150
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  /* ── Cartões ─────────────────────────────────────────── */
+  .card-kima {
+    @apply bg-card border border-border rounded-xl p-4
+           transition-colors duration-150;
+  }
+
+  .card-kima-interactive {
+    @apply bg-card border border-border rounded-xl p-4
+           cursor-pointer transition-colors duration-150
+           hover:border-primary/40;
+  }
+
+  /* ── KPI (estilo dashboard desktop) ──────────────────── */
+  .kpi {
+    @apply bg-card border border-border rounded-xl px-4 py-3.5;
+  }
+
+  .kpi-label {
+    @apply text-[12px] font-medium text-muted-foreground;
+  }
+
+  .kpi-value {
+    @apply text-[22px] font-bold tracking-tight text-foreground mt-1.5 leading-none;
+  }
+
+  .kpi-delta {
+    @apply text-[11.5px] font-medium mt-1.5;
+  }
+
+  /* ── Inputs ──────────────────────────────────────────── */
+  .input-kima {
+    @apply w-full h-10 px-3 rounded-lg text-[13px]
+           bg-muted/60 border border-border
+           text-foreground placeholder:text-muted-foreground/70
+           focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary/60
+           transition-colors duration-150;
+  }
+
+  .label-kima {
+    @apply block text-[11.5px] font-medium text-muted-foreground mb-1.5;
+  }
+
+  /* ── Tabela ──────────────────────────────────────────── */
+  .table-kima th {
+    @apply text-[11.5px] font-semibold uppercase tracking-[0.05em] text-left
+           text-muted-foreground
+           bg-muted/40 dark:bg-transparent
+           px-4 py-2.5 border-b border-border;
+  }
+
+  .table-kima td {
+    @apply px-4 py-2.5 text-[12.8px] text-foreground
+           border-b border-border;
+  }
+
+  .table-kima tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table-kima tr:hover td {
+    @apply bg-muted/50;
+  }
+
+  /* ── Números / hash / NIF ────────────────────────────── */
+  .num {
+    font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    @apply text-foreground/80;
+  }
+}
+
+/* ============================================================
+   6. CHIPS DE DOCUMENTO E BADGES (CSS nativo)
+   ============================================================ */
+.doc-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.t-fact { background: #EAF2FE; color: #1F6FEB; }
+.t-rec  { background: #E7F6EC; color: #1A7F37; }
+.t-nc   { background: #FDECEC; color: #B42318; }
+.t-nd   { background: #FDF3E2; color: #9A6700; }
+.t-ne   { background: #F3EDFF; color: #6D28D9; }
+
+.dark .t-fact { background: rgba(47, 129, 247, 0.15); color: #6CB0FF; }
+.dark .t-rec  { background: rgba(46, 160, 67, 0.15);  color: #5AD079; }
+.dark .t-nc   { background: rgba(248, 81, 73, 0.15);  color: #FF8B85; }
+.dark .t-nd   { background: rgba(210, 153, 34, 0.18); color: #E3B552; }
+.dark .t-ne   { background: rgba(124, 58, 237, 0.18); color: #B18CFF; }
+
+.badge-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge-primary, .badge-success, .badge-warning, .badge-danger,
+.badge-teal, .badge-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge-primary { background: #EAF2FE; color: #1F6FEB; }
+.badge-success { background: #E7F6EC; color: #1A7F37; }
+.badge-warning { background: #FDF3E2; color: #9A6700; }
+.badge-danger  { background: #FDECEC; color: #B42318; }
+.badge-teal    { background: #E6F7F5; color: #0F766E; }
+.badge-neutral { background: var(--muted); color: var(--muted-foreground); }
+
+.dark .badge-primary { background: rgba(47, 129, 247, 0.15); color: #6CB0FF; }
+.dark .badge-success { background: rgba(46, 160, 67, 0.15);  color: #5AD079; }
+.dark .badge-warning { background: rgba(210, 153, 34, 0.18); color: #E3B552; }
+.dark .badge-danger  { background: rgba(248, 81, 73, 0.15);  color: #FF8B85; }
+.dark .badge-teal    { background: rgba(20, 184, 166, 0.15); color: #5EEAD4; }
+
+/* ============================================================
+   7. UTILITIES
    ============================================================ */
 @layer utilities {
   .glass {
     backdrop-filter: blur(16px) saturate(180%);
-    background-color: rgba(255,255,255,0.88);
-    border: 1px solid rgba(226,232,240,0.6);
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(227, 234, 245, 0.6);
   }
   .dark .glass {
-    background-color: rgba(15,23,42,0.88);
-    border: 1px solid rgba(51,65,85,0.6);
+    background-color: rgba(17, 28, 52, 0.9);
+    border: 1px solid rgba(34, 49, 79, 0.8);
   }
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(6px);
+    background: rgba(5, 10, 20, 0.6);
+    backdrop-filter: blur(3px);
     z-index: 200;
   }
   .sidebar-transition {
-    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .scrollbar-hide {
     -ms-overflow-style: none;
@@ -200,10 +500,13 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+  .glow-dot {
+    box-shadow: 0 0 8px var(--success);
+  }
 }
 
 /* ============================================================
-   ANIMAÇÕES
+   8. ANIMAÇÕES
    ============================================================ */
 @keyframes kima-fade-in {
   from { opacity: 0; }
@@ -214,12 +517,12 @@
   to   { transform: translateX(0);    opacity: 1; }
 }
 @keyframes kima-scale-in {
-  from { transform: scale(0.95); opacity: 0; }
+  from { transform: scale(0.97); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
 }
 @keyframes kima-slide-up {
-  from { transform: translateY(12px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
 }
 @keyframes kima-float {
   0%   { transform: translateY(0); }
@@ -238,8 +541,8 @@
 
 .animate-fade-in        { animation: kima-fade-in 0.2s ease-out forwards; }
 .animate-slide-in-right { animation: kima-slide-in-right 0.3s cubic-bezier(0.4,0,0.2,1) forwards; }
-.animate-scale-in       { animation: kima-scale-in 0.2s cubic-bezier(0.4,0,0.2,1) forwards; }
-.animate-slide-up       { animation: kima-slide-up 0.25s ease-out forwards; }
+.animate-scale-in       { animation: kima-scale-in 0.15s cubic-bezier(0.4,0,0.2,1) forwards; }
+.animate-slide-up       { animation: kima-slide-up 0.2s ease-out forwards; }
 .animate-kima-float      { animation: kima-float 3.5s ease-in-out infinite; }
 .animate-kima-float-delay { animation: kima-float 4s ease-in-out 0.8s infinite; }
 .animate-kima-float-slow { animation: kima-float 5s ease-in-out 1.6s infinite; }
@@ -249,223 +552,6 @@
 .animate-kima-total      { animation: kima-total-pulse 1.8s ease-in-out infinite; }
 .animate-kima-check      { animation: kima-fade-in 0.5s ease-out 1.2s both infinite; }
 
-/* ============================================================
-   COMPONENTS — apenas @apply com utilitários Tailwind standard
-   ============================================================ */
-@layer components {
-
-  /* Botões */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2
-           font-semibold text-sm text-white
-           bg-gradient-to-r from-blue-600 to-indigo-600
-           hover:from-blue-700 hover:to-indigo-700
-           rounded-xl px-4 h-11 shadow-sm hover:shadow-md
-           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2
-           font-semibold text-sm
-           text-slate-800 bg-slate-100 hover:bg-slate-200
-           dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700
-           rounded-xl px-4 h-11
-           focus:outline-none focus:ring-2 focus:ring-slate-400
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed;
-  }
-
-  .btn-outline {
-    @apply inline-flex items-center justify-center gap-2
-           font-semibold text-sm bg-transparent
-           border border-slate-300 dark:border-slate-700
-           text-slate-700 dark:text-slate-200
-           hover:border-blue-500 hover:text-blue-600
-           dark:hover:border-blue-400 dark:hover:text-blue-400
-           rounded-xl px-4 h-11
-           focus:outline-none focus:ring-2 focus:ring-blue-500
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed;
-  }
-
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2
-           font-medium text-sm
-           text-slate-600 dark:text-slate-300
-           hover:bg-slate-100 dark:hover:bg-slate-800
-           rounded-xl px-3 h-9
-           focus:outline-none focus:ring-2 focus:ring-slate-400
-           transition-all duration-200;
-  }
-
-  .btn-danger {
-    @apply inline-flex items-center justify-center gap-2
-           font-semibold text-sm text-white
-           bg-red-600 hover:bg-red-700
-           rounded-xl px-4 h-11 shadow-sm
-           focus:outline-none focus:ring-2 focus:ring-red-500
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed;
-  }
-
-  .btn-success {
-    @apply inline-flex items-center justify-center gap-2
-           font-semibold text-sm text-white
-           bg-emerald-600 hover:bg-emerald-700
-           rounded-xl px-4 h-11 shadow-sm
-           focus:outline-none focus:ring-2 focus:ring-emerald-500
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed;
-  }
-
-  /* Cards */
-  .card-kima {
-    @apply bg-white dark:bg-slate-900
-           border border-slate-200 dark:border-slate-800
-           rounded-2xl p-5 shadow-sm
-           transition-all duration-200;
-  }
-
-  .card-kima-interactive {
-    @apply bg-white dark:bg-slate-900
-           border border-slate-200 dark:border-slate-800
-           rounded-2xl p-5 shadow-sm
-           transition-all duration-200 cursor-pointer
-           hover:shadow-md hover:-translate-y-0.5
-           hover:border-blue-300 dark:hover:border-blue-600;
-  }
-
-  /* Inputs */
-  .input-kima {
-    @apply w-full px-3.5 py-2.5 rounded-xl text-sm
-           bg-white dark:bg-slate-900
-           border border-slate-300 dark:border-slate-700
-           text-slate-900 dark:text-white
-           placeholder-slate-400 dark:placeholder-slate-500
-           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-           transition-all duration-200;
-  }
-
-  .label-kima {
-    @apply block text-xs font-semibold
-           text-slate-700 dark:text-slate-300 mb-1.5;
-  }
-
-  /* Tabela */
-  .table-kima th {
-    @apply text-xs font-semibold uppercase tracking-wider text-left
-           text-slate-500 dark:text-slate-400
-           bg-slate-50 dark:bg-slate-800/50
-           px-4 py-3;
-  }
-
-  .table-kima td {
-    @apply px-4 py-3 text-sm
-           text-slate-700 dark:text-slate-300
-           border-t border-slate-100 dark:border-slate-800;
-  }
-
-  .table-kima tr:hover td {
-    @apply bg-slate-50 dark:bg-slate-800/40;
-  }
-}
-
-/* ============================================================
-   BADGES — CSS nativo (não usa @apply com var() CSS)
-   ============================================================ */
-.badge-base {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.badge-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: #EFF6FF;
-  color: #2563EB;
-}
-.dark .badge-primary {
-  background-color: rgba(37,99,235,0.15);
-  color: #93C5FD;
-}
-
-.badge-success {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: #ECFDF5;
-  color: #059669;
-}
-.dark .badge-success {
-  background-color: rgba(16,185,129,0.15);
-  color: #6EE7B7;
-}
-
-.badge-warning {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: #FFFBEB;
-  color: #D97706;
-}
-.dark .badge-warning {
-  background-color: rgba(245,158,11,0.15);
-  color: #FCD34D;
-}
-
-.badge-danger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: #FEF2F2;
-  color: #DC2626;
-}
-.dark .badge-danger {
-  background-color: rgba(239,68,68,0.15);
-  color: #FCA5A5;
-}
-
-.badge-teal {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: #F0FDFA;
-  color: #0D9488;
-}
-.dark .badge-teal {
-  background-color: rgba(20,184,166,0.15);
-  color: #5EEAD4;
-}
-
 @keyframes bounce-once {
   0%, 100% { transform: scale(1); }
   30% { transform: scale(1.2); }
@@ -474,4 +560,18 @@
 }
 .animate-bounce-once {
   animation: bounce-once 0.5s ease;
+}
+
+/* ============================================================
+   SEM ELEVAÇÃO — superfícies definidas apenas por bordas
+   Anula a sombra de qualquer utilitário `shadow*` (incluindo
+   valores arbitrários), preservando os anéis de foco, que usam
+   outra camada do box-shadow composto.
+   ============================================================ */
+@layer utilities {
+  [class*="shadow-"],
+  [class~="shadow"] {
+    --tw-shadow: 0 0 #0000 !important;
+    --tw-inset-shadow: 0 0 #0000 !important;
+  }
 }

@@ -1,0 +1,86 @@
+import { test, expect } from "@playwright/test";
+
+import {
+  collectPageErrors,
+  login,
+  resetMock,
+  unexpectedErrors,
+} from "../helpers";
+
+const MAIN_ROUTES = [
+  { path: "/dashboard", marker: "Dashboard" },
+  { path: "/faturas", marker: "Faturas" },
+  { path: "/clientes", marker: "Clientes" },
+  { path: "/fornecedores", marker: "Fornecedores" },
+  { path: "/artigos", marker: "Artigos" },
+  { path: "/despesas", marker: "Despesas" },
+  { path: "/relatorios", marker: "Relatórios" },
+  { path: "/configuracoes", marker: "Configurações" },
+  { path: "/utilizadores", marker: "Utilizadores" },
+  { path: "/agt", marker: "AGT" },
+];
+
+test.beforeEach(async ({ request }) => {
+  await resetMock(request);
+});
+
+test("login válido entra no dashboard", async ({ page }) => {
+  await login(page);
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Clientes" })).toBeVisible();
+});
+
+test("login com email inválido mostra validação e não navega", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.locator("#loginEmail").fill("sem-arroba");
+  await page.locator("#loginPassword").fill("qualquer");
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page.getByText("Introduza um email válido.")).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("login com palavra-passe vazia mostra validação", async ({ page }) => {
+  await page.goto("/login");
+  await page.locator("#loginEmail").fill("admin@kima.ao");
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page.getByText("Introduza a sua palavra-passe.")).toBeVisible();
+});
+
+test("rotas principais carregam sem erros de página", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await login(page);
+
+  for (const route of MAIN_ROUTES) {
+    await page.goto(route.path);
+    await expect(
+      page
+        .getByRole("heading", { name: new RegExp(route.marker, "i") })
+        .filter({ visible: true })
+        .first()
+    ).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("networkidle");
+  }
+
+  expect(unexpectedErrors(errors)).toEqual([]);
+});
+
+test("navegação pela sidebar funciona", async ({ page }) => {
+  await login(page);
+
+  for (const label of ["Clientes", "Artigos & Serviços", "Despesas", "Relatórios"]) {
+    await page.getByRole("link", { name: label, exact: false }).first().click();
+    await expect(page.getByText(label.split(" &")[0], { exact: false }).first()).toBeVisible();
+  }
+});
+
+test("terminar sessão volta ao login", async ({ page }) => {
+  await login(page);
+  await page.getByRole("button", { name: "Menu do utilizador" }).first().click();
+  await page.getByText("Terminar Sessão").click();
+  await page.waitForURL("**/login");
+  await expect(page.getByRole("heading", { name: "Bem-vindo de volta" })).toBeVisible();
+});

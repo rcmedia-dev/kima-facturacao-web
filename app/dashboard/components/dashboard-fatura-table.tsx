@@ -92,13 +92,13 @@ export function DashboardFaturaTable({ faturas }: DashboardFaturaTableProps) {
       {/* ── DESKTOP: Table Layout ──────────────────────────── */}
       <div className="hidden sm:block overflow-x-auto">
         <Table>
-          <TableHeader className="bg-blue-600 text-white">
-            <TableRow className="border-b border-blue-700">
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Nº Fatura</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Cliente</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Data</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Total</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Estado</TableHead>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nº Fatura</TableHead>
+              <TableHead>Cliente</TableHead>
+              <TableHead>Data</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead>Estado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

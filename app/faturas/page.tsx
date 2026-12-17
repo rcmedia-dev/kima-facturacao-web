@@ -1,11 +1,13 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
-import { Plus, FileText, TrendingUp, Clock, CheckCircle2, XCircle } from "lucide-react";
+import { Plus, FileText, TrendingUp, Clock, CheckCircle2, XCircle, Palette } from "lucide-react";
 import Link from "next/link";
 import { FaturaFilters } from "./components/fatura-filters";
 import { FaturaTable } from "./components/fatura-table";
+import { DesignModelos } from "./components/design-modelos";
 import { formatMoedaAOA } from "@/lib/formatters";
+import { usePermissions } from "@/hooks/use-permissions";
 import { useState } from "react";
 
 const TIPOS_TAB = [
@@ -22,6 +24,10 @@ export default function FaturasPage() {
   // Seletores individuais para garantir reatividade correcta no Zustand
   const documentos = useAppStore((s) => s.documentos);
   const getClientePorId = useAppStore((s) => s.getClientePorId);
+  const { can } = usePermissions();
+  const canCreate = can("invoices.create");
+  const canUpdate = can("invoices.update");
+  const canDelete = can("invoices.delete");
 
   const [dataInicio, setDataInicio] = useState<Date | null>(null);
   const [dataFim, setDataFim] = useState<Date | null>(null);
@@ -29,6 +35,7 @@ export default function FaturasPage() {
   const [tipoFiltro, setTipoFiltro] = useState<string>("Todos");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [activeTab, setActiveTab] = useState<"documentos" | "design">("documentos");
 
   // Base dinâmica: filtra por tipo seleccionado na aba (ou todos)
   const documentosBase = tipoFiltro === "Todos"
@@ -89,6 +96,36 @@ export default function FaturasPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
 
+      {/* ── ABAS: DOCUMENTOS / DESIGN & MODELOS ── */}
+      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setActiveTab("documentos")}
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 ${
+            activeTab === "documentos"
+              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          }`}
+        >
+          <FileText size={14} />
+          Documentos
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("design")}
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 ${
+            activeTab === "design"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          }`}
+        >
+          <Palette size={14} />
+          Design &amp; Modelos
+        </button>
+      </div>
+
+      {activeTab === "documentos" ? (
+      <>
       {/* ═══════════════════════════════════════════════════
           MOBILE — < sm  (Segmented + Timeline)
           ═══════════════════════════════════════════════════ */}
@@ -101,11 +138,13 @@ export default function FaturasPage() {
             {todosDocumentos.length} {todosDocumentos.length === 1 ? "documento" : "documentos"}
           </p>
         </div>
-        <Link href="/faturas/nova">
-          <button className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-            <Plus size={18} />
-          </button>
-        </Link>
+        {canCreate && (
+          <Link href="/faturas/nova">
+            <button className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
+              <Plus size={18} />
+            </button>
+          </Link>
+        )}
       </div>
 
       {/* ── MO: SEGMENTED STATUS FILTER ── */}
@@ -254,7 +293,12 @@ export default function FaturasPage() {
 
       {/* ── MO: TABELA (cards) ── */}
       <div className="sm:hidden">
-        <FaturaTable faturas={faturasOrdenadas} itemsPerPage={20} />
+        <FaturaTable
+          faturas={faturasOrdenadas}
+          itemsPerPage={20}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+        />
       </div>
 
       {/* ═══════════════════════════════════════════════════
@@ -274,12 +318,14 @@ export default function FaturasPage() {
             </p>
           </div>
         </div>
-        <Link href="/faturas/nova">
-          <button id="faturas-btn-nova" className="btn-primary">
-            <Plus size={16} />
-            Novo Documento
-          </button>
-        </Link>
+        {canCreate && (
+          <Link href="/faturas/nova">
+            <button id="faturas-btn-nova" className="btn-primary">
+              <Plus size={16} />
+              Novo Documento
+            </button>
+          </Link>
+        )}
       </div>
 
       {/* ── DESKTOP: MÉTRICA / CARTÕES CLICÁVEIS ── */}
@@ -427,8 +473,17 @@ export default function FaturasPage() {
 
       {/* ── DESKTOP: TABELA ── */}
       <div className="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-        <FaturaTable faturas={faturasOrdenadas} itemsPerPage={20} />
+        <FaturaTable
+          faturas={faturasOrdenadas}
+          itemsPerPage={20}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+        />
       </div>
+      </>
+      ) : (
+        <DesignModelos />
+      )}
 
     </div>
   );

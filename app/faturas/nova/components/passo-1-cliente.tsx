@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppStore } from "@/lib/store";
 import { Cliente, TipoDocumento, FaturaLinha } from "@/lib/types";
-import { Plus, UserCheck, ArrowRight, UserPlus, Info, FileSpreadsheet, Search, Check } from "lucide-react";
+import { Plus, UserCheck, ArrowRight, UserPlus, Info, FileSpreadsheet } from "lucide-react";
 import { ClienteFormModal } from "@/app/clientes/components/cliente-form-modal";
 import {
   Select,
@@ -113,7 +113,7 @@ export function Passo1Cliente({
 }: Passo1ClienteProps) {
   const store = useAppStore();
   const [showModal, setShowModal] = useState(false);
-  const [clientesDisponiveis] = useState(store.clientes);
+  const clientesDisponiveis = store.clientes;
 
   const handleSelectClienteId = (id: string | null) => {
     if (!id || id === "__none__") {
@@ -269,27 +269,23 @@ export function Passo1Cliente({
             </div>
           ) : (
             <div className="space-y-2.5">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input className="w-full pl-9 pr-3 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors" placeholder="Pesquisar por nome ou NIF..." />
-              </div>
-              <div className="space-y-2">
-                {clientesDisponiveis.map((cliente) => {
-                  const isSelected = clienteSelecionado?.id === cliente.id;
-                  return (
-                    <button key={cliente.id} type="button" onClick={() => onSelectCliente(cliente)} className={cn("w-full flex items-center gap-3 p-3 rounded-xl border transition-all active:scale-[0.98]", isSelected ? "border-emerald-300 bg-emerald-50 dark:bg-emerald-950/20" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900")}>
-                      <div className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-extrabold text-white shrink-0" style={{ background: isSelected ? "linear-gradient(135deg, #10b981, #059669)" : "linear-gradient(135deg, #3b82f6, #6366f1)" }}>
-                        {cliente.nome.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("")}
-                      </div>
-                      <div className="flex-1 min-w-0 text-left">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{cliente.nome}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">NIF <span className="font-mono">{cliente.nif}</span>{cliente.telefone && ` · ${cliente.telefone}`}</p>
-                      </div>
-                      {isSelected && <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shrink-0"><Check className="w-3 h-3 text-white" /></div>}
-                    </button>
-                  );
-                })}
-              </div>
+              <Select
+                value={clienteSelecionado?.id ?? null}
+                onValueChange={handleSelectClienteId}
+              >
+                <SelectTrigger className="h-12 w-full bg-white text-sm dark:bg-slate-900">
+                  <SelectValue placeholder="Escolha um cliente da lista...">
+                    {clienteSelecionado?.nome}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent sideOffset={4} className="min-w-[280px]">
+                  {clientesDisponiveis.map((cliente) => (
+                    <SelectItem key={cliente.id} value={cliente.id} className="py-2.5">
+                      {cliente.nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <button onClick={() => setShowModal(true)} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600 dark:hover:border-blue-400 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-colors">
                 <Plus className="w-3.5 h-3.5" />Não encontrou? Adicionar cliente manualmente
               </button>
@@ -407,14 +403,19 @@ export function Passo1Cliente({
             </div>
           ) : (
             <div className="space-y-2.5">
-              <Select value={clienteSelecionado?.id ?? ""} onValueChange={handleSelectClienteId}>
-                <SelectTrigger className="w-full bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 h-11 text-sm">
-                  <SelectValue placeholder="Escolha um cliente da lista...">{clienteSelecionado?.nome}</SelectValue>
+              <Select
+                value={clienteSelecionado?.id ?? null}
+                onValueChange={handleSelectClienteId}
+              >
+                <SelectTrigger className="h-11 w-full text-sm">
+                  <SelectValue placeholder="Escolha um cliente da lista...">
+                    {clienteSelecionado?.nome}
+                  </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-[420px]" sideOffset={4}>
+                <SelectContent sideOffset={4} className="min-w-[420px]">
                   {clientesDisponiveis.map((cliente) => (
                     <SelectItem key={cliente.id} value={cliente.id} className="py-2.5">
-                      <div className="flex flex-col"><span className="font-semibold text-sm text-slate-900 dark:text-white">{cliente.nome}</span><span className="text-xs text-slate-400 mt-0.5">NIF: <span className="font-mono">{cliente.nif}</span>{cliente.telefone && ` · ${cliente.telefone}`}</span></div>
+                      {cliente.nome}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -448,7 +449,11 @@ export function Passo1Cliente({
       {showModal && (
         <ClienteFormModal
           onClose={() => setShowModal(false)}
-          onSave={() => { setShowModal(false); const lastCliente = store.clientes[store.clientes.length - 1]; if (lastCliente) onSelectCliente(lastCliente); }}
+          onSave={(novoCliente) => {
+            setShowModal(false);
+            const criado = novoCliente ?? store.clientes[store.clientes.length - 1];
+            if (criado) onSelectCliente(criado);
+          }}
         />
       )}
     </div>

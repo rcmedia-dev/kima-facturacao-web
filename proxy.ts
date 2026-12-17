@@ -7,15 +7,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { getKimaCookieDomain } from '@/lib/kima-cookie-domain';
+import { USE_MOCK_DB } from '@/lib/mock-mode';
 
 const PUBLIC_PATHS = [
   '/login',
   '/primeiro-acesso',
+  '/signup',
   '/acesso-negado',
   '/auth/callback',
   '/api/auth/context',
   '/api/auth/logout',
   '/api/auth/primeiro-acesso',
+  '/api/signup/lookup',
 ];
 
 export async function proxy(request: NextRequest) {
@@ -35,7 +38,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (process.env.NEXT_PUBLIC_USE_MOCK_DB === 'true') {
+  // Modo mock (sem base de dados) → não valida sessão Supabase
+  if (USE_MOCK_DB) {
     return NextResponse.next();
   }
 

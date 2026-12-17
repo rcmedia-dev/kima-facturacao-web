@@ -1,8 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import { USE_MOCK_DB } from '@/lib/mock-mode';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const useMock = process.env.NEXT_PUBLIC_USE_MOCK_DB === 'true';
+const useMock = USE_MOCK_DB;
 
 function createSupabaseClient() {
   if (useMock) {

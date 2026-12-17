@@ -27,6 +27,9 @@ export const artigoSchemaInput = z.object({
   stock: z.number().min(0).default(0),
   stockMinimo: z.number().min(0).default(0),
   ativo: z.boolean().default(true),
+  desconto: z.number().min(0).max(100).default(0),
+  retencao: z.number().min(0).max(100).default(0),
+  motivoIsencao: z.string().optional(),
 });
 
 // Schema com transformação para persistência
@@ -71,6 +74,9 @@ export const faturaLinhaSchema = z.object({
   descricao: z.string(),
   preco: z.number(),
   taxaIVA: z.enum(["0", "7", "14"]).transform(v => parseInt(v) as 0 | 7 | 14),
+  desconto: z.number().min(0).max(100).optional(),
+  retencao: z.number().min(0).max(100).optional(),
+  motivoIsencao: z.string().optional(),
 });
 
 export const empresaSchema = z.object({

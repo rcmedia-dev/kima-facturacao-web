@@ -310,7 +310,7 @@ export async function gerarPDFFaturaAGT(
       doc.rect(MARGIN, y - 4.5, contentWidth, 6, 'F');
     }
     cx = MARGIN;
-    const totalComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+    const totalComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
     const valores: [string, number][] = [
       [linha.descricao, descricaoW],
       [String(linha.quantidade), qtdW],

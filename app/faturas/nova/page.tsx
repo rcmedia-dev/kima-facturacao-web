@@ -69,10 +69,12 @@ function NovaFaturaContent() {
   // Calcular totais
   const subtotal = linhas.reduce((sum, linha) => sum + linha.total, 0);
   const totalIVA = linhas.reduce((sum, linha) => {
-    const baseIVA = linha.quantidade * linha.preco;
-    return sum + (baseIVA * linha.taxaIVA) / 100;
+    return sum + (linha.total * linha.taxaIVA) / 100;
   }, 0);
-  const total = subtotal + totalIVA;
+  const totalRetencao = linhas.reduce((sum, linha) => {
+    return sum + (linha.total * (linha.retencao ?? 0)) / 100;
+  }, 0);
+  const total = subtotal + totalIVA - totalRetencao;
 
   return (
     <div className="w-full px-0 py-0 md:max-w-5xl md:mx-auto md:px-4 md:py-8">
@@ -195,6 +197,7 @@ function NovaFaturaContent() {
                 linhas={linhas}
                 subtotal={subtotal}
                 totalIVA={totalIVA}
+                totalRetencao={totalRetencao}
                 total={total}
                 tipoDocumento={tipoDocumento}
                 dataVencimento={dataVencimento}
@@ -230,6 +233,12 @@ function NovaFaturaContent() {
               <span>IVA</span>
               <span className="font-mono">{formatMoedaAOA(totalIVA)}</span>
             </div>
+            {totalRetencao > 0 && (
+              <div className="flex justify-between py-1 text-[13px] text-slate-500 dark:text-slate-400">
+                <span>Retenção</span>
+                <span className="font-mono">−{formatMoedaAOA(totalRetencao)}</span>
+              </div>
+            )}
           </div>
 
           {/* Caixa total escura */}

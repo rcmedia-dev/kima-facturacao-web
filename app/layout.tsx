@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#2563EB' },
-    { media: '(prefers-color-scheme: dark)', color: '#1D4ED8' },
+    { media: '(prefers-color-scheme: light)', color: '#F4F6FB' },
+    { media: '(prefers-color-scheme: dark)', color: '#0F172A' },
   ],
 }
 
@@ -42,6 +42,12 @@ export default function RootLayout({
   return (
     <html lang="pt-AO" suppressHydrationWarning>
       <head>
+        {/* Tema aplicado antes do primeiro paint (evita flash) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('kima-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,
+          }}
+        />
         {/* KIMA Design System — Fonte Inter */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

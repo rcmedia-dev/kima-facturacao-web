@@ -22,7 +22,21 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { loaded, unauthenticated, can } = usePermissions();
+  const { loaded, unauthenticated, permissions, can, canAccess } =
+    usePermissions();
+
+  // Só bloqueia depois de conhecer as permissões: uma falha no pedido deixa
+  // `permissions` a null e não deve expulsar o utilizador da página (o
+  // servidor continua a validar todas as operações).
+  const semPermissaoRota =
+    loaded &&
+    !unauthenticated &&
+    permissions !== null &&
+    !canAccess(pathname);
+  const semPermissaoExplicita =
+    loaded && requiredPermission !== undefined && !can(requiredPermission as any);
+  const bloqueado =
+    semPermissaoRota || (requiredPermission !== undefined && semPermissaoExplicita);
 
   useEffect(() => {
     if (!loaded) return;
@@ -34,12 +48,11 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
       return;
     }
 
-    // Sem permissão necessária → acesso negado
-    if (requiredPermission && !can(requiredPermission as any)) {
+    // Sem permissão para a rota → acesso negado
+    if (bloqueado) {
       router.replace("/acesso-negado");
-      return;
     }
-  }, [loaded, unauthenticated, requiredPermission, can, pathname, router]);
+  }, [loaded, unauthenticated, bloqueado, pathname, router]);
 
   // Ainda a carregar
   if (!loaded) {
@@ -56,7 +69,7 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
   }
 
   // Sem permissão — não renderiza (vai redirecionar)
-  if (requiredPermission && !can(requiredPermission as any)) {
+  if (bloqueado) {
     return null;
   }
 

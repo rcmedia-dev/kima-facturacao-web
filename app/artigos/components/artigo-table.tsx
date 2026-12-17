@@ -1,22 +1,23 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Artigo } from "@/lib/types";
 import { formatMoedaAOA } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Package, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, ChevronRight as ChevronRightIcon } from "lucide-react";
-import { ArtigoDrawer } from "./artigo-drawer";
+import { Package, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ArtigoTableProps {
   artigos: Artigo[];
+  onView: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   hasQuery?: boolean;
   isSearching?: boolean;
   itemsPerPage?: number;
+  canManage?: boolean;
 }
 
 // Badge de IVA com cor contextual
@@ -42,36 +43,15 @@ function IVABadge({ taxa }: { taxa: number }) {
 
 export function ArtigoTable({
   artigos,
+  onView,
   onEdit,
   onDelete,
   hasQuery = false,
   isSearching = false,
   itemsPerPage = 20,
+  canManage = true,
 }: ArtigoTableProps) {
-  const [selectedArtigo, setSelectedArtigo] = useState<Artigo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  // Transição suave drawer → form: o form só abre quando a animação
-  // de saída do drawer termina (300ms), evitando backdrops sobrepostos.
-  const editTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (editTimer.current !== null) {
-        window.clearTimeout(editTimer.current);
-      }
-    };
-  }, []);
-
-  const handleEditFromDrawer = (id: string) => {
-    setSelectedArtigo(null);
-    if (editTimer.current !== null) {
-      window.clearTimeout(editTimer.current);
-    }
-    editTimer.current = window.setTimeout(() => {
-      editTimer.current = null;
-      onEdit(id);
-    }, 300);
-  };
 
   const totalPages = Math.ceil(artigos.length / itemsPerPage) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
@@ -129,7 +109,7 @@ export function ArtigoTable({
           return (
             <div
               key={artigo.id}
-              onClick={() => setSelectedArtigo(artigo)}
+              onClick={() => onView(artigo.id)}
               className={cn(
                 "mx-4 mb-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm cursor-pointer transition-all active:scale-[0.98] border-l-[3px]",
                 stockStatus === "baixo" ? "border-l-rose-500" : stockStatus === "sem-stock" ? "border-l-emerald-500" : "border-l-emerald-500"
@@ -238,20 +218,20 @@ export function ArtigoTable({
       <div className="hidden sm:block">
         <div className="overflow-x-auto">
           <Table>
-<TableHeader className="bg-blue-600 text-white">
-        <TableRow className="border-b border-blue-700">
-          <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Código</TableHead>
-          <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Descrição</TableHead>
-          <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Preço (AOA)</TableHead>
-          <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-center">IVA</TableHead>
-          <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Ações</TableHead>
+<TableHeader>
+        <TableRow>
+          <TableHead>Código</TableHead>
+          <TableHead>Descrição</TableHead>
+          <TableHead className="text-right">Preço (AOA)</TableHead>
+          <TableHead className="text-center">IVA</TableHead>
+          {canManage && <TableHead className="text-right">Ações</TableHead>}
         </TableRow>
       </TableHeader>
         <TableBody>
           {currentArtigos.map((artigo, index) => (
             <TableRow
               key={artigo.id}
-              onClick={() => setSelectedArtigo(artigo)}
+              onClick={() => onView(artigo.id)}
               className={cn(
                 "cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800/80",
                 index % 2 !== 0 && "bg-slate-50/60 dark:bg-slate-800/20",
@@ -272,6 +252,7 @@ export function ArtigoTable({
               <TableCell className="text-center">
                 <IVABadge taxa={artigo.taxaIVA} />
               </TableCell>
+              {canManage && (
               <TableCell className="text-right">
                 <MenuPrimitive.Root>
                   <MenuPrimitive.Trigger
@@ -288,7 +269,6 @@ export function ArtigoTable({
                           onClick={(e) => {
                             e.stopPropagation();
                             onEdit(artigo.id);
-                            setSelectedArtigo(null);
                           }}
                           className={cn(
                             "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none select-none cursor-pointer transition-colors",
@@ -305,7 +285,6 @@ export function ArtigoTable({
                           onClick={(e) => {
                             e.stopPropagation();
                             onDelete(artigo.id);
-                            setSelectedArtigo(null);
                           }}
                           className={cn(
                             "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 outline-none select-none cursor-pointer transition-colors",
@@ -318,9 +297,10 @@ export function ArtigoTable({
                       </MenuPrimitive.Popup>
                     </MenuPrimitive.Positioner>
                   </MenuPrimitive.Portal>
-                </MenuPrimitive.Root>
-              </TableCell>
-            </TableRow>
+                                  </MenuPrimitive.Root>
+                </TableCell>
+              )}
+              </TableRow>
           ))}
         </TableBody>
         </Table>
@@ -375,8 +355,6 @@ export function ArtigoTable({
         </div>
       </div>
 
-      {/* Drawer de detalhes do artigo */}
-      <ArtigoDrawer artigo={selectedArtigo} onClose={() => setSelectedArtigo(null)} onEdit={handleEditFromDrawer} />
     </>
   );
 }

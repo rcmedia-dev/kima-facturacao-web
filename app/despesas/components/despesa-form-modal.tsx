@@ -12,9 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, Wallet, ReceiptText, Coins, CalendarDays, Landmark, Tag } from "lucide-react";
+import { X, Wallet, Tag, Info } from "lucide-react";
 import { Despesa } from "@/lib/types";
 import { despesaSchemaInput, DespesaFormInput } from "@/lib/schemas";
+import { formatAOA } from "@/lib/formatters";
 import { useState } from "react";
 import { useToastContext } from "@/components/ui/toast";
 import { useAppStore } from "@/lib/store";
@@ -24,6 +25,45 @@ interface DespesaFormModalProps {
   despesa?: Despesa;
   onClose: () => void;
   onSave: () => void;
+  inline?: boolean;
+}
+
+function InlineSection({
+  numero,
+  titulo,
+  descricao,
+  badge,
+  children,
+}: {
+  numero: number;
+  titulo: string;
+  descricao?: string;
+  badge?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-b border-slate-200 p-6 last:border-b-0 dark:border-slate-800">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] border border-slate-200 bg-slate-50 text-[11px] font-extrabold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {numero}
+          </span>
+          <div>
+            <h3 className="text-[13.5px] font-bold text-slate-900 dark:text-white">{titulo}</h3>
+            {descricao && (
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{descricao}</p>
+            )}
+          </div>
+        </div>
+        {badge && (
+          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {badge}
+          </span>
+        )}
+      </div>
+      {children}
+    </section>
+  );
 }
 
 function parseValor(texto: string): number {
@@ -62,6 +102,7 @@ export function DespesaFormModal({
   despesa,
   onClose,
   onSave,
+  inline = false,
 }: DespesaFormModalProps) {
   const store = useAppStore();
   const [isSaving, setIsSaving] = useState(false);
@@ -169,9 +210,11 @@ export function DespesaFormModal({
     }
   };
 
-  const CardHeader = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-      <span className="text-red-500 dark:text-red-400">{icon}</span>
+  const CardHeader = ({ numero, label }: { numero: number; label: string }) => (
+    <div className="flex items-center gap-2.5 border-b border-slate-200 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-[7px] border border-slate-200 bg-slate-50 text-[11px] font-extrabold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        {numero}
+      </span>
       <span className="text-[12.5px] font-bold text-slate-700 dark:text-slate-200">{label}</span>
     </div>
   );
@@ -182,6 +225,289 @@ export function DespesaFormModal({
       {required && <span className="text-red-500"> *</span>}
     </label>
   );
+
+  const isEditing = !!despesa;
+  const titulo = isEditing ? "Editar Despesa" : "Nova Despesa";
+  const fornecedorNome = fornecedorIdValor
+    ? store.getFornecedorPorId(fornecedorIdValor)?.nome
+    : undefined;
+
+  const fieldLabel = "text-[12.5px] font-medium text-slate-700 dark:text-slate-300";
+  const hintClass = "text-[11.5px] text-slate-500 dark:text-slate-400 leading-snug";
+  const controlClass =
+    "h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300";
+  const selectTriggerClass =
+    "h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900 shadow-none hover:border-slate-400 focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+
+  if (inline) {
+    return (
+      <div className="animate-slide-up">
+        {/* Cabeçalho */}
+        <div className="mb-7 flex flex-wrap items-start justify-between gap-5">
+          <div>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.09em] text-slate-500 dark:text-slate-400">
+              Cadastro
+            </p>
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+              {titulo}
+            </h1>
+            <p className="mt-1 text-[13.5px] text-slate-500 dark:text-slate-400">
+              Preenche o essencial — o resto é opcional.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-1.5 text-[13px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <Wallet size={14} />
+            Despesa
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {/* Cartão do formulário */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <form id="despesa-form-inline" onSubmit={handleSubmit(onSubmit)}>
+              {/* Identificação */}
+              <InlineSection numero={1} titulo="Identificação" descricao="O que foi gasto e a quem." badge="Obrigatório">
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel}>
+                    Descrição <span className="text-[12px] text-red-500">*</span>
+                  </label>
+                  <Input
+                    {...register("descricao")}
+                    placeholder="Ex.: Compra de material de escritório"
+                    className={controlClass}
+                  />
+                  <span className={hintClass}>Descrição que identifica a despesa internamente.</span>
+                  {errors.descricao && <p className="text-xs text-red-500">{errors.descricao.message}</p>}
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>Fornecedor</label>
+                    <Select
+                      value={watch("fornecedorId") || ""}
+                      onValueChange={(v) => setValue("fornecedorId", v ? v : undefined)}
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue placeholder="Sem fornecedor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Sem fornecedor</SelectItem>
+                        {store.fornecedores.filter((f) => f.ativo).map((f) => (
+                          <SelectItem key={f.id} value={f.id}>
+                            {f.nome}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Categoria <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Input
+                      {...register("categoria")}
+                      placeholder="Ex.: Escritório, Transporte..."
+                      className={controlClass}
+                    />
+                    {errors.categoria && <p className="text-xs text-red-500">{errors.categoria.message}</p>}
+                  </div>
+                </div>
+              </InlineSection>
+
+              {/* Valor & IVA */}
+              <InlineSection numero={2} titulo="Valor & IVA" descricao="Total calculado automaticamente." badge="Obrigatório">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Valor (AOA) <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Input
+                      inputMode="decimal"
+                      value={valorTexto}
+                      onChange={onValorChange}
+                      placeholder="Ex.: 185.000,00"
+                      className={cn(controlClass, "text-right font-mono")}
+                    />
+                    {errors.valor && <p className="text-xs text-red-500">{errors.valor.message}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Taxa de IVA <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Select
+                      value={taxaIVA}
+                      onValueChange={(value) => setValue("taxaIVA", value as "0" | "7" | "14")}
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">0% (Isento)</SelectItem>
+                        <SelectItem value="7">7%</SelectItem>
+                        <SelectItem value="14">14%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>Total</label>
+                    <div className="flex h-[38px] items-center justify-end rounded-[10px] bg-slate-50 px-3 font-mono text-[13px] font-bold text-slate-800 dark:bg-slate-800/40 dark:text-slate-200">
+                      {new Intl.NumberFormat("pt-AO", { minimumFractionDigits: 2 }).format(totalPreview)}
+                    </div>
+                  </div>
+                </div>
+                <span className={cn(hintClass, "mt-2.5 block")}>
+                  O total é calculado automaticamente somando o IVA ao valor indicado.
+                </span>
+              </InlineSection>
+
+              {/* Pagamento */}
+              <InlineSection numero={3} titulo="Pagamento" descricao="Data, forma e estado.">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Data <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Input type="date" {...register("data")} className={controlClass} />
+                    {errors.data && <p className="text-xs text-red-500">{errors.data.message}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Forma de Pagamento <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Select
+                      value={watch("formaPagamento")}
+                      onValueChange={(value) =>
+                        setValue("formaPagamento", value as Despesa["formaPagamento"])
+                      }
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Numerário">Numerário</SelectItem>
+                        <SelectItem value="Transferência">Transferência</SelectItem>
+                        <SelectItem value="Multicaixa">Multicaixa</SelectItem>
+                        <SelectItem value="POS">POS</SelectItem>
+                        <SelectItem value="Cheque">Cheque</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <label className={fieldLabel}>
+                      Estado <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Select
+                      value={watch("estado")}
+                      onValueChange={(value) => setValue("estado", value as Despesa["estado"])}
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Paga">Paga</SelectItem>
+                        <SelectItem value="Pendente">Pendente</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </InlineSection>
+
+              {/* Observações */}
+              <InlineSection numero={4} titulo="Observações" descricao="Notas adicionais (opcional).">
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel}>Notas adicionais</label>
+                  <textarea
+                    {...register("observacoes")}
+                    rows={3}
+                    placeholder="Notas adicionais sobre a despesa (opcional)"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[13px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 resize-none"
+                  />
+                </div>
+              </InlineSection>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/20">
+                <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[110px]">
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={isSaving} className="min-w-[110px] bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+                  {isSaving ? "A guardar..." : isEditing ? "Guardar alterações" : "Guardar despesa"}
+                </Button>
+              </div>
+            </form>
+          </div>
+
+          {/* Coluna de resumo */}
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <p className="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">
+                  Pré-visualização
+                </p>
+                <p className="mt-1.5 truncate text-[14.5px] font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {descricaoValor || (isEditing ? "Editar despesa" : "Nova despesa")}
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
+                  {categoriaValor || "Sem categoria"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span
+                    className={cn(
+                      "rounded-md border px-2 py-0.5 text-[10.5px] font-semibold",
+                      estadoValor === "Paga"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400"
+                        : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400"
+                    )}
+                  >
+                    {estadoValor}
+                  </span>
+                  <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    IVA {taxaIVA}%
+                  </span>
+                </div>
+              </div>
+              <div className="px-5 py-4">
+                {[
+                  { label: "Valor base", valor: formatAOA(parseValor(valorTexto)) || "—", mono: true },
+                  {
+                    label: "Total",
+                    valor: new Intl.NumberFormat("pt-AO", { minimumFractionDigits: 2 }).format(totalPreview),
+                    mono: true,
+                  },
+                  { label: "Fornecedor", valor: fornecedorNome || "—", mono: false },
+                  { label: "Data", valor: dataValor || "—", mono: false },
+                  { label: "Pagamento", valor: formaPagamentoValor || "—", mono: false },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex justify-between gap-4 py-1.5 text-[13px] text-slate-500 dark:text-slate-400"
+                  >
+                    <span className="shrink-0">{row.label}</span>
+                    <span
+                      className={cn(
+                        "truncate text-right font-medium text-slate-900 dark:text-slate-100",
+                        row.mono && "font-mono text-[12px]"
+                      )}
+                    >
+                      {row.valor}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              <Info size={16} className="mt-px shrink-0 text-slate-400" />
+              <span>
+                <strong className="font-semibold text-slate-900 dark:text-white">Ficheiro em 2 passos:</strong>{" "}
+                identifica a despesa, confirma o pagamento, guarda.
+              </span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -225,7 +551,7 @@ export function DespesaFormModal({
               {/* Hero com total preview */}
               <div
                 className="rounded-[16px] p-5 text-white"
-                style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)", boxShadow: "0 4px 16px rgba(239,68,68,0.3)" }}
+                style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)", boxShadow: "0 4px 16px rgba(59,130,246,0.3)" }}
               >
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[1px] opacity-70">Total</p>
                 <p className="font-mono text-[28px] font-black leading-none">
@@ -408,8 +734,8 @@ export function DespesaFormModal({
           {/* Cabeçalho */}
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-6 py-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/30 shrink-0">
-                <Wallet size={18} className="text-red-500 dark:text-red-400" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0">
+                <Wallet size={18} className="text-slate-600 dark:text-slate-300" />
               </div>
               <div className="min-w-0">
                 <p className="text-base font-bold text-slate-900 dark:text-white">
@@ -429,7 +755,7 @@ export function DespesaFormModal({
           <form id="despesa-form" onSubmit={handleSubmit(onSubmit)} className="flex-1 overflow-y-auto p-6 space-y-3.5">
             {/* Identificação */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<ReceiptText size={15} />} label="Identificação" />
+              <CardHeader numero={1} label="Identificação" />
               <div className="grid grid-cols-2 gap-4 p-4">
                 <div className="space-y-1.5 col-span-2">
                   <Label required>Descrição</Label>
@@ -477,7 +803,7 @@ export function DespesaFormModal({
 
             {/* Valor & IVA */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<Coins size={15} />} label="Valor & IVA" />
+              <CardHeader numero={2} label="Valor & IVA" />
               <div className="grid grid-cols-3 gap-4 p-4">
                 <div className="space-y-1.5 col-span-1">
                   <Label required>Valor (AOA)</Label>
@@ -521,7 +847,7 @@ export function DespesaFormModal({
 
             {/* Pagamento */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<CalendarDays size={15} />} label="Pagamento" />
+              <CardHeader numero={3} label="Pagamento" />
               <div className="grid grid-cols-2 gap-4 p-4">
                 <div className="space-y-1.5">
                   <Label required>Data</Label>
@@ -572,19 +898,19 @@ export function DespesaFormModal({
 
             {/* Observações */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<Landmark size={15} />} label="Observações" />
+              <CardHeader numero={4} label="Observações" />
               <div className="p-4">
                 <textarea
                   {...register("observacoes")}
                   rows={3}
                   placeholder="Notas adicionais sobre a despesa (opcional)"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all duration-200 resize-none"
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-400">
-              <Tag size={15} className="shrink-0 text-red-500 dark:text-red-400" />
+              <Tag size={15} className="shrink-0 text-slate-500 dark:text-slate-400" />
               O total é calculado automaticamente somando o IVA ao valor indicado.
             </div>
           </form>
@@ -594,7 +920,7 @@ export function DespesaFormModal({
             <Button disabled={isSaving} variant="outline" type="button" onClick={onClose}>
               Cancelar
             </Button>
-            <Button disabled={isSaving} type="submit" form="despesa-form">
+            <Button disabled={isSaving} type="submit" form="despesa-form" className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
               {isSaving ? "Salvando..." : despesa ? "Salvar Alterações" : "Criar Despesa"}
             </Button>
           </footer>

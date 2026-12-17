@@ -149,14 +149,24 @@ export function can(permissions: Permission[], permission: Permission): boolean 
  */
 export function canAccessRoute(permissions: Permission[], pathname: string): boolean {
   // Rotas públicas — sempre acessíveis
-  const PUBLIC_PATHS = ['/login', '/primeiro-acesso', '/acesso-negado'];
+  const PUBLIC_PATHS = ['/login', '/primeiro-acesso', '/signup', '/acesso-negado'];
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return true;
 
-  // Verificar permissão da rota
-  const requiredPermission = ROUTE_PERMISSIONS[pathname];
-  if (!requiredPermission) return true; // Rota não mapeada → permitir
+  // Normalizar a barra final (ex: /clientes/ → /clientes)
+  const rota = pathname !== '/' ? pathname.replace(/\/+$/, '') : pathname;
 
-  return can(permissions, requiredPermission);
+  // Correspondência exata (inclui rotas específicas como /faturas/nova)
+  const exata = ROUTE_PERMISSIONS[rota];
+  if (exata) return can(permissions, exata);
+
+  // Rotas filhas/dinâmicas (ex: /faturas/[id] → /faturas): usa o prefixo
+  // estático mais longo para não confundir /faturas/nova com /faturas.
+  const prefixo = Object.keys(ROUTE_PERMISSIONS)
+    .filter((route) => !route.includes('[') && rota.startsWith(route + '/'))
+    .sort((a, b) => b.length - a.length)[0];
+
+  if (!prefixo) return true; // Rota não mapeada → permitir
+  return can(permissions, ROUTE_PERMISSIONS[prefixo]);
 }
 
 /**

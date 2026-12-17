@@ -53,6 +53,9 @@ export async function PUT(
       stock: validatedData.stock,
       stockMinimo: validatedData.stockMinimo,
       ativo: validatedData.ativo,
+      desconto: validatedData.desconto,
+      retencao: validatedData.retencao,
+      motivoIsencao: validatedData.motivoIsencao,
     });
 
     return NextResponse.json({ success: true, data: artigoAtualizado });

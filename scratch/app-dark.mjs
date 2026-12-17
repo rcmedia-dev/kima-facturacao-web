@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+await page.goto('http://localhost:3000/clientes', { waitUntil: 'networkidle' });
+await page.waitForTimeout(500);
+await page.getByRole('button', { name: /modo escuro/i }).first().click();
+await page.getByRole('button', { name: /novo cliente/i }).first().click();
+await page.waitForTimeout(700);
+await page.screenshot({ path: '/tmp/opencode/app-dark-form.png', fullPage: true });
+await browser.close(); console.log('ok');

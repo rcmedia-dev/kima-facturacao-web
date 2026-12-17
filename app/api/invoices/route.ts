@@ -115,13 +115,18 @@ export async function POST(request: Request) {
 
     let subtotal = 0;
     let totalIVA = 0;
+    let totalRetencao = 0;
 
     const linhas = validatedData.linhas.map((linha) => {
-      const valorBase = linha.quantidade * linha.preco;
-      const valorIVA = (valorBase * linha.taxaIVA) / 100;
-      const totalLinha = valorBase + valorIVA;
-      subtotal += valorBase;
+      const valorBruto = linha.quantidade * linha.preco;
+      const desconto = Math.min(100, Math.max(0, linha.desconto ?? 0));
+      const retencao = Math.min(100, Math.max(0, linha.retencao ?? 0));
+      const valorLiquido = valorBruto * (1 - desconto / 100);
+      const valorIVA = (valorLiquido * linha.taxaIVA) / 100;
+      const valorRetencao = (valorLiquido * retencao) / 100;
+      subtotal += valorLiquido;
       totalIVA += valorIVA;
+      totalRetencao += valorRetencao;
 
       return {
         id: crypto.randomUUID(),
@@ -131,11 +136,26 @@ export async function POST(request: Request) {
         preco: linha.preco,
         taxaIVA: Number(linha.taxaIVA) as 0 | 7 | 14,
         unidadeMedida: "UN" as const,
-        total: totalLinha,
+        total: valorLiquido,
+        desconto,
+        retencao,
+        motivoIsencao: linha.motivoIsencao,
       };
     });
 
-    const total = subtotal + totalIVA;
+    const total = subtotal + totalIVA - totalRetencao;
+
+    // Art. 10º f — IVA não liquidado exige motivo de isenção/exclusão
+    if (totalIVA === 0) {
+      const motivoLinha = linhas.find((l) => l.motivoIsencao?.trim())?.motivoIsencao;
+      if (!validatedData.motivoIsencaoIVA?.trim() && !motivoLinha) {
+        const err = Object.assign(
+          new Error("Indique o motivo de isenção/exclusão do IVA (Art. 10º, alínea f — DP 71/25)"),
+          { status: 400 }
+        );
+        throw err;
+      }
+    }
 
     // ── FASE 4 · Validações de retificação / documentos complementares ────────
     // T4.1 (Notas de Crédito), T4.2 (Notas de Débito), Recibo — vinculação ao doc. original (F1/R4)
@@ -318,6 +338,7 @@ export async function POST(request: Request) {
       observacoes: validatedData.observacoes,
       subtotal,
       totalIVA,
+      totalRetencao,
       total,
       hash,
       hashAnterior: hashAnterior ?? undefined,

@@ -5,7 +5,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { X, Truck, UserPlus, Phone, Tag, Landmark, Check, Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { X, Truck, UserPlus, Check, Loader2, MapPin, Hash, Info } from "lucide-react";
 import { Fornecedor } from "@/lib/types";
 import { fornecedorSchema, FornecedorFormInput } from "@/lib/schemas";
 import { validarNIFAngolano } from "@/lib/utils";
@@ -18,6 +25,7 @@ interface FornecedorFormModalProps {
   fornecedor?: Fornecedor;
   onClose: () => void;
   onSave: () => void;
+  inline?: boolean;
 }
 
 function getInitials(nome: string): string {
@@ -29,10 +37,49 @@ function getInitials(nome: string): string {
     .join("");
 }
 
+function InlineSection({
+  numero,
+  titulo,
+  descricao,
+  badge,
+  children,
+}: {
+  numero: number;
+  titulo: string;
+  descricao?: string;
+  badge?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-b border-slate-200 p-6 last:border-b-0 dark:border-slate-800">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] border border-slate-200 bg-slate-50 text-[11px] font-extrabold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {numero}
+          </span>
+          <div>
+            <h3 className="text-[13.5px] font-bold text-slate-900 dark:text-white">{titulo}</h3>
+            {descricao && (
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{descricao}</p>
+            )}
+          </div>
+        </div>
+        {badge && (
+          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {badge}
+          </span>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function FornecedorFormModal({
   fornecedor,
   onClose,
   onSave,
+  inline = false,
 }: FornecedorFormModalProps) {
   const store = useAppStore();
   const [isSaving, setIsSaving] = useState(false);
@@ -117,10 +164,18 @@ export function FornecedorFormModal({
   const isEditing = !!fornecedor;
   const titulo = isEditing ? "Editar Fornecedor" : "Novo Fornecedor";
   const subtitulo = `Preencha os dados abaixo para ${isEditing ? "atualizar" : "registar"} o fornecedor.`;
+  const fieldLabel = "text-[12.5px] font-medium text-slate-700 dark:text-slate-300";
+  const hintClass = "text-[11.5px] text-slate-500 dark:text-slate-400 leading-snug";
+  const controlClass =
+    "h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300";
+  const selectTriggerClass =
+    "h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900 shadow-none hover:border-slate-400 focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
-  const CardHeader = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-      <span className="text-blue-600 dark:text-blue-400">{icon}</span>
+  const CardHeader = ({ numero, label }: { numero: number; label: string }) => (
+    <div className="flex items-center gap-2.5 border-b border-slate-200 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-[7px] border border-slate-200 bg-slate-50 text-[11px] font-extrabold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        {numero}
+      </span>
       <span className="text-[12.5px] font-bold text-slate-700 dark:text-slate-200">{label}</span>
     </div>
   );
@@ -131,6 +186,203 @@ export function FornecedorFormModal({
       {required && <span className="text-red-500"> *</span>}
     </label>
   );
+
+  if (inline) {
+    return (
+      <div className="animate-slide-up">
+        {/* Cabeçalho */}
+        <div className="mb-7 flex flex-wrap items-start justify-between gap-5">
+          <div>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.09em] text-slate-500 dark:text-slate-400">
+              Cadastro
+            </p>
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+              {titulo}
+            </h1>
+            <p className="mt-1 text-[13.5px] text-slate-500 dark:text-slate-400">
+              Preenche o essencial — o resto é opcional.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-1.5 text-[13px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <Truck size={14} />
+            Fornecedor
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {/* Cartão do formulário */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <form id="fornecedor-form" onSubmit={handleSubmit(onSubmit)}>
+              {/* Identificação */}
+              <InlineSection numero={1} titulo="Identificação" descricao="Nome e NIF do fornecedor." badge="Obrigatório">
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel}>
+                    Nome <span className="text-[12px] text-red-500">*</span>
+                  </label>
+                  <Input
+                    {...register("nome")}
+                    placeholder="Ex.: Kianda Distribuição, Lda."
+                    className={controlClass}
+                  />
+                  <span className={hintClass}>Nome que aparece nas faturas de compra e despesas.</span>
+                  {errors.nome && <p className="text-xs text-red-500">{errors.nome.message}</p>}
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      NIF <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Hash size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Input
+                        {...register("nif")}
+                        inputMode="numeric"
+                        placeholder="10 dígitos"
+                        className={cn(controlClass, "pl-8 font-mono")}
+                      />
+                    </div>
+                    {errors.nif ? (
+                      <p className="text-xs text-red-500">{errors.nif.message}</p>
+                    ) : (
+                      <span className={hintClass}>10 dígitos numéricos.</span>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>Estado</label>
+                    <Select
+                      value={ativoValor ? "ativo" : "inativo"}
+                      onValueChange={(value) => setValue("ativo", value === "ativo")}
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue>
+                          {ativoValor ? "Ativo — disponível" : "Inativo"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent side="bottom" align="start">
+                        <SelectItem value="ativo">Ativo — disponível</SelectItem>
+                        <SelectItem value="inativo">Inativo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </InlineSection>
+
+              {/* Contactos */}
+              <InlineSection numero={2} titulo="Contactos" descricao="Telefone, email e morada." badge="Obrigatório">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Telefone <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Input {...register("telefone")} inputMode="tel" placeholder="+244 923 000 000" className={controlClass} />
+                    {errors.telefone && <p className="text-xs text-red-500">{errors.telefone.message}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className={fieldLabel}>
+                      Email <span className="text-[12px] text-red-500">*</span>
+                    </label>
+                    <Input {...register("email")} type="email" placeholder="email@fornecedor.ao" className={controlClass} />
+                    {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-1.5">
+                  <label className={fieldLabel}>
+                    Morada <span className="text-[12px] text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <MapPin size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Input {...register("morada")} placeholder="Rua, número, bairro, município" className={cn(controlClass, "pl-8")} />
+                  </div>
+                  {errors.morada && <p className="text-xs text-red-500">{errors.morada.message}</p>}
+                </div>
+              </InlineSection>
+
+              {/* Dados bancários */}
+              <InlineSection numero={3} titulo="Dados bancários" descricao="Conta para pagamentos.">
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel}>Conta bancária / IBAN</label>
+                  <Input
+                    {...register("bancaria")}
+                    placeholder="AO06.0040.0000.1234.5678.9012.3"
+                    className={cn(controlClass, "font-mono")}
+                  />
+                  <span className={hintClass}>Usado para pagamentos e transferências.</span>
+                </div>
+              </InlineSection>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/20">
+                <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[110px]">
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={isSaving} className="min-w-[110px] bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+                  {isSaving ? "A guardar..." : isEditing ? "Guardar alterações" : "Guardar fornecedor"}
+                </Button>
+              </div>
+            </form>
+          </div>
+
+          {/* Coluna de resumo */}
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <p className="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">
+                  Pré-visualização
+                </p>
+                <p className="mt-1.5 truncate text-[14.5px] font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {nomeValor || (isEditing ? "Editar fornecedor" : "Novo fornecedor")}
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">Fornecedor</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className={cn(
+                    "rounded-md border px-2 py-0.5 text-[10.5px] font-semibold",
+                    ativoValor
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400"
+                      : "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400"
+                  )}>
+                    {ativoValor ? "Ativo" : "Inativo"}
+                  </span>
+                  <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    {nifValor ? `NIF ${nifValor}` : "NIF por preencher"}
+                  </span>
+                </div>
+              </div>
+              <div className="px-5 py-4">
+                {[
+                  { label: "Telefone", valor: telefoneValor || "—", mono: false },
+                  { label: "Email", valor: emailValor || "—", mono: false },
+                  { label: "Morada", valor: moradaValor || "—", mono: false },
+                  { label: "Conta / IBAN", valor: bancariaValor || "—", mono: true },
+                ].map((row) => (
+                  <div key={row.label} className="flex justify-between gap-4 py-1.5 text-[13px] text-slate-500 dark:text-slate-400">
+                    <span className="shrink-0">{row.label}</span>
+                    <span
+                      className={cn(
+                        "truncate text-right font-medium text-slate-900 dark:text-slate-100",
+                        row.mono && "font-mono text-[12px]"
+                      )}
+                    >
+                      {row.valor}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              <Info size={16} className="mt-px shrink-0 text-slate-400" />
+              <span>
+                <strong className="font-semibold text-slate-900 dark:text-white">Ficheiro em 2 passos:</strong>{" "}
+                identifica o fornecedor, confirma os contactos, guarda.
+              </span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -330,11 +582,11 @@ export function FornecedorFormModal({
           {/* Cabeçalho */}
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-6 py-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 shrink-0">
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0">
                 {fornecedor ? (
-                  <Truck size={18} className="text-blue-600 dark:text-blue-400" />
+                  <Truck size={18} className="text-slate-600 dark:text-slate-300" />
                 ) : (
-                  <UserPlus size={18} className="text-blue-600 dark:text-blue-400" />
+                  <UserPlus size={18} className="text-slate-600 dark:text-slate-300" />
                 )}
               </div>
               <div className="min-w-0">
@@ -355,7 +607,7 @@ export function FornecedorFormModal({
           <form id="fornecedor-form" onSubmit={handleSubmit(onSubmit)} className="flex-1 overflow-y-auto p-6 space-y-3.5">
             {/* Identificação */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<Tag size={15} />} label="Identificação" />
+              <CardHeader numero={1} label="Identificação" />
               <div className="grid grid-cols-2 gap-4 p-4">
                 <div className="space-y-1.5 col-span-2">
                   <Label required>Nome</Label>
@@ -388,7 +640,7 @@ export function FornecedorFormModal({
 
             {/* Contactos */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<Phone size={15} />} label="Contactos" />
+              <CardHeader numero={2} label="Contactos" />
               <div className="grid grid-cols-2 gap-4 p-4">
                 <div className="space-y-1.5">
                   <Label required>Telefone</Label>
@@ -429,7 +681,7 @@ export function FornecedorFormModal({
 
             {/* Dados Bancários */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <CardHeader icon={<Landmark size={15} />} label="Dados Bancários" />
+              <CardHeader numero={3} label="Dados Bancários" />
               <div className="grid grid-cols-2 gap-4 p-4">
                 <div className="space-y-1.5 col-span-2">
                   <Label>Conta Bancária / IBAN</Label>
@@ -461,7 +713,7 @@ export function FornecedorFormModal({
             <Button disabled={isSaving} variant="outline" type="button" onClick={onClose}>
               Cancelar
             </Button>
-            <Button disabled={isSaving} type="submit" form="fornecedor-form">
+            <Button disabled={isSaving} type="submit" form="fornecedor-form" className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
               {isSaving ? "Salvando..." : fornecedor ? "Salvar Alterações" : "Criar Fornecedor"}
             </Button>
           </footer>

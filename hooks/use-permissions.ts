@@ -3,11 +3,17 @@
  *
  * Busca permissões do utilizador via API /api/auth/permissions
  * e fornece funções de verificação.
+ *
+ * O estado é partilhado entre todas as instâncias do hook (Sidebar,
+ * ProfileDropdown, ProtectedRoute, páginas): existe um único pedido em
+ * curso, o último resultado com sucesso fica em cache e uma falha de
+ * rede nunca apaga permissões já conhecidas — caso contrário a sidebar
+ * e os separadores desapareciam até à próxima recarga.
  */
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback, useSyncExternalStore } from "react";
 import type { Permission, UserPermissions } from "@/lib/types";
 import { can, canAccessRoute, ALL_PERMISSIONS } from "@/lib/permissions";
 
@@ -34,21 +40,66 @@ interface UsePermissionsReturn {
   reload: () => void;
 }
 
-export function usePermissions(): UsePermissionsReturn {
-  const [data, setData] = useState<UserPermissions | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [unauthenticated, setUnauthenticated] = useState(false);
+// ─── Estado partilhado (fora do React) ──────────────────────────────────────
+interface PermissionsSnapshot {
+  data: UserPermissions | null;
+  loaded: boolean;
+  unauthenticated: boolean;
+}
 
-  const fetchPermissions = useCallback(async () => {
+const INITIAL: PermissionsSnapshot = {
+  data: null,
+  loaded: false,
+  unauthenticated: false,
+};
+
+let snapshot: PermissionsSnapshot = INITIAL;
+let inflight: Promise<void> | null = null;
+
+const listeners = new Set<() => void>();
+
+function emit(next: PermissionsSnapshot) {
+  snapshot = next;
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot(): PermissionsSnapshot {
+  return snapshot;
+}
+
+/**
+ * O estado inicial do SSR é sempre "a carregar" — a cache só é aplicada
+ * no cliente, para não partilhar permissões entre pedidos no servidor.
+ */
+function getServerSnapshot(): PermissionsSnapshot {
+  return INITIAL;
+}
+
+async function loadPermissions(force = false): Promise<void> {
+  if (inflight) return inflight;
+  // Sem sessão, tentamos sempre de novo: um login posterior (o logout limpa
+  // o estado e volta a /login) tem de voltar a carregar as permissões.
+  if (snapshot.loaded && !force && !snapshot.unauthenticated) return;
+
+  inflight = (async () => {
     try {
-      const response = await fetch("/api/auth/permissions");
+      const response = await fetch("/api/auth/permissions", {
+        cache: "no-store",
+      });
+
       if (response.status === 401) {
-        setUnauthenticated(true);
-        setData(null);
-        setLoaded(true);
+        emit({ data: null, loaded: true, unauthenticated: true });
         return;
       }
-      const result = await response.json() as {
+
+      const result = (await response.json()) as {
         userId?: unknown;
         companyId?: unknown;
         isOwner?: unknown;
@@ -56,36 +107,64 @@ export function usePermissions(): UsePermissionsReturn {
         permissions?: unknown;
         error?: unknown;
       };
+
       if (!response.ok || !Array.isArray(result.permissions)) {
-        throw new Error(typeof result.error === "string"
-          ? result.error
-          : "Não foi possível carregar as permissões.");
+        throw new Error(
+          typeof result.error === "string"
+            ? result.error
+            : "Não foi possível carregar as permissões."
+        );
       }
+
       const validPermissions = new Set<string>(ALL_PERMISSIONS);
-      setData({
-        userId: typeof result.userId === "string" ? result.userId : "",
-        companyId: typeof result.companyId === "string" ? result.companyId : "",
-        isOwner: result.isOwner === true,
-        email: typeof result.email === "string" ? result.email : undefined,
-        permissions: result.permissions.filter(
-          (permission: unknown): permission is Permission =>
-            typeof permission === "string" && validPermissions.has(permission)
-        ),
+
+      emit({
+        data: {
+          userId: typeof result.userId === "string" ? result.userId : "",
+          companyId: typeof result.companyId === "string" ? result.companyId : "",
+          isOwner: result.isOwner === true,
+          email: typeof result.email === "string" ? result.email : undefined,
+          permissions: result.permissions.filter(
+            (permission: unknown): permission is Permission =>
+              typeof permission === "string" && validPermissions.has(permission)
+          ),
+        },
+        loaded: true,
+        unauthenticated: false,
       });
-      setUnauthenticated(false);
     } catch (error) {
       console.error("[usePermissions]", error);
-      setUnauthenticated(false);
-      setData(null);
+      // Mantém as permissões anteriores (se existirem) e marca como
+      // carregado para não bloquear a interface indefinidamente.
+      emit({
+        data: snapshot.data,
+        loaded: true,
+        unauthenticated: false,
+      });
     } finally {
-      setLoaded(true);
+      inflight = null;
     }
+  })();
+
+  return inflight;
+}
+
+export function usePermissions(): UsePermissionsReturn {
+  const state = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+  const { data, loaded, unauthenticated } = state;
+
+  // Dispara o pedido partilhado (um só, independentemente do nº de componentes)
+  useEffect(() => {
+    void loadPermissions();
   }, []);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPermissions();
-  }, [fetchPermissions]);
+  const fetchPermissions = useCallback(() => {
+    void loadPermissions(true);
+  }, []);
 
   const canCheck = useCallback(
     (permission: Permission): boolean => {

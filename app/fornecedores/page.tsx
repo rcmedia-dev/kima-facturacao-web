@@ -8,23 +8,34 @@ import { cn } from "@/lib/utils";
 import { FornecedorTable } from "./components/fornecedor-table";
 import { FornecedorFilters } from "./components/fornecedor-filters";
 import { FornecedorFormModal } from "./components/fornecedor-form-modal";
+import { FornecedorDetalhe } from "./components/fornecedor-detalhe";
 import { ConfirmModal } from "@/components/confirm-modal";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export default function FornecedoresPage() {
   const store = useAppStore();
+  const { can } = usePermissions();
+  const canManage = can("suppliers.manage");
   const { success, error } = useToastContext();
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [searchTerm, setSearchTerm] = useState("");
   const [estadoFiltro, setEstadoFiltro] = useState<string>("Todos");
-  const [showModal, setShowModal] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const isMobile = useSyncExternalStore(
+    (cb) => { window.addEventListener("resize", cb); return () => window.removeEventListener("resize", cb); },
+    () => window.innerWidth < 640,
+    () => false
+  );
 
   const handleDelete = async () => {
     if (deleteId) {
       try {
         await store.deleteFornecedor(deleteId);
+        setViewId(null);
         success("Sucesso", "Fornecedor removido com sucesso.");
       } catch (e) {
         error("Erro", `Falha ao remover fornecedor: ${(e as Error).message}`);
@@ -66,12 +77,58 @@ export default function FornecedoresPage() {
   const hasActiveFilters =
     searchTerm !== "" || estadoFiltro !== "Todos";
 
-  const fornecedorParaEditar = editingId ? store.getFornecedorPorId(editingId) : undefined;
-
   const totalFornecedores = store.fornecedores.length;
   const fornecedoresAtivos = store.fornecedores.filter((f) => f.ativo).length;
   const fornecedoresInativos = store.fornecedores.filter((f) => !f.ativo).length;
   const fornecedoresComConta = store.fornecedores.filter((f) => (f.bancaria || "").trim() !== "").length;
+
+  if (showForm) {
+    const fornecedorParaEditarForm = editingId ? store.getFornecedorPorId(editingId) : undefined;
+    if (isMobile) {
+      return (
+        <FornecedorFormModal
+          fornecedor={fornecedorParaEditarForm}
+          onClose={() => { setShowForm(false); setEditingId(null); }}
+          onSave={() => { setShowForm(false); setEditingId(null); }}
+        />
+      );
+    }
+    return (
+      <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
+        <FornecedorFormModal
+          inline
+          fornecedor={fornecedorParaEditarForm}
+          onClose={() => { setShowForm(false); setEditingId(null); }}
+          onSave={() => { setShowForm(false); setEditingId(null); }}
+        />
+      </div>
+    );
+  }
+
+  const fornecedorDetalhe = viewId ? store.getFornecedorPorId(viewId) : undefined;
+  if (fornecedorDetalhe) {
+    return (
+      <>
+        <FornecedorDetalhe
+          fornecedor={fornecedorDetalhe}
+          onBack={() => setViewId(null)}
+          onEdit={() => { setEditingId(fornecedorDetalhe.id); setShowForm(true); }}
+          onDelete={() => setDeleteId(fornecedorDetalhe.id)}
+          canManage={canManage}
+        />
+        {deleteId && (
+          <ConfirmModal
+            title="Remover Fornecedor"
+            description="Tem certeza de que deseja remover este fornecedor? Esta ação é irreversível."
+            confirmText="Remover"
+            variant="danger"
+            onClose={() => setDeleteId(null)}
+            onConfirm={handleDelete}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
@@ -87,12 +144,14 @@ export default function FornecedoresPage() {
             {store.fornecedores.length} {store.fornecedores.length === 1 ? "fornecedor registado" : "fornecedores registados"}
           </p>
         </div>
-        <button
-          onClick={() => { setEditingId(null); setShowModal(true); }}
-          className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
-        >
-          <Plus size={18} />
-        </button>
+        {canManage && (
+          <button
+            onClick={() => { setEditingId(null); setShowForm(true); }}
+            className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
+          >
+            <Plus size={18} />
+          </button>
+        )}
       </div>
 
       {/* ── MO: SEGMENTED ESTADO FILTER ── */}
@@ -169,9 +228,11 @@ export default function FornecedoresPage() {
         <FornecedorTable
           fornecedores={filteredFornecedores}
           allFornecedores={store.fornecedores}
-          onEdit={(id) => { setEditingId(id); setShowModal(true); }}
+          onView={setViewId}
+          onEdit={(id) => { setEditingId(id); setShowForm(true); }}
           onDelete={(id) => setDeleteId(id)}
           hasQuery={hasActiveFilters}
+          canManage={canManage}
         />
       </div>
 
@@ -193,14 +254,16 @@ export default function FornecedoresPage() {
           </div>
         </div>
 
-        <button
-          id="fornecedores-btn-novo"
-          onClick={() => { setEditingId(null); setShowModal(true); }}
-          className="btn-primary"
-        >
-          <Plus size={16} />
-          Novo Fornecedor
-        </button>
+        {canManage && (
+          <button
+            id="fornecedores-btn-novo"
+            onClick={() => { setEditingId(null); setShowForm(true); }}
+            className="btn-primary"
+          >
+            <Plus size={16} />
+            Novo Fornecedor
+          </button>
+        )}
       </div>
 
       {/* ── DESKTOP: MÉTRICAS ── */}
@@ -288,20 +351,13 @@ export default function FornecedoresPage() {
       <div className="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <FornecedorTable
           fornecedores={filteredFornecedores}
-          onEdit={(id) => { setEditingId(id); setShowModal(true); }}
+          onView={setViewId}
+          onEdit={(id) => { setEditingId(id); setShowForm(true); }}
           onDelete={(id) => setDeleteId(id)}
           hasQuery={hasActiveFilters}
+          canManage={canManage}
         />
       </div>
-
-      {/* ── MODAL ────────────────────────────────────── */}
-      {showModal && (
-        <FornecedorFormModal
-          fornecedor={fornecedorParaEditar}
-          onClose={() => { setShowModal(false); setEditingId(null); }}
-          onSave={() => { setShowModal(false); setEditingId(null); }}
-        />
-      )}
 
       {/* ── MODAL DE CONFIRMAÇÃO ─────────────────────── */}
       {deleteId && (

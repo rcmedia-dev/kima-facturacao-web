@@ -101,21 +101,21 @@ export function UtilizadorTable({
     <>
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-blue-600 text-white">
+          <TableHeader>
             <TableRow className="border-b border-blue-700">
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">
+              <TableHead>
                 Utilizador
               </TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">
+              <TableHead>
                 Tipo
               </TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">
+              <TableHead>
                 Estado
               </TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-center">
+              <TableHead className="text-center">
                 Permissões
               </TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right w-[60px]">
+              <TableHead className="text-right w-[60px]">
                 Ações
               </TableHead>
             </TableRow>

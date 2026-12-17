@@ -3,18 +3,33 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useAppStore } from "@/lib/store";
 import { Documento, FaturaLinha, FormaPagamento, TipoCliente } from "@/lib/types";
 import { formatMoedaAOA, formatData, formatDataCompleta } from "@/lib/formatters";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Download, Printer, CreditCard, CheckCircle2, Share2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  Printer,
+  CreditCard,
+  FileText,
+  Mail,
+  Phone,
+} from "lucide-react";
 import Link from "next/link";
 import { gerarPDFFatura } from "@/lib/pdf-generator";
 import { gerarHashFiscal, formatarHash } from "@/lib/fiscal-hash";
+import { usePermissions } from "@/hooks/use-permissions";
 import { LABELS_DOCUMENTO } from "@/lib/constants";
 import { PagamentoModal } from "./components/pagamento-modal";
+import {
+  FichaHero,
+  KpiCard,
+  KpiGrid,
+  LinhaResumo,
+  PainelFicha,
+  type Tom,
+} from "@/components/detalhe-ficha";
 
 function obterRotuloDocumento(tipo?: string, numeroCompleto?: string, serie?: string): string {
   if (tipo) {
@@ -40,6 +55,14 @@ function obterRotuloDocumento(tipo?: string, numeroCompleto?: string, serie?: st
   return tipo || "Factura";
 }
 
+const ESTADO_TOM: Record<string, Tom> = {
+  Pago: "positivo",
+  Processado: "positivo",
+  Pendente: "aviso",
+  Cancelado: "negativo",
+  Rascunho: "neutro",
+};
+
 type FaturaApi = Documento & {
   cliente?: {
     id: string;
@@ -59,6 +82,7 @@ export default function FaturaDetailPage() {
   const params = useParams();
   const store = useAppStore();
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const { can } = usePermissions();
   const [apiFatura, setApiFatura] = useState<FaturaApi | null>(null);
   const [loadingApi, setLoadingApi] = useState(() =>
     Boolean(params.id && !store.getFaturaPorId(params.id as string))
@@ -153,36 +177,6 @@ export default function FaturaDetailPage() {
     );
   }
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "Pago":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            <CheckCircle2 size={12} />
-            Pago
-          </span>
-        );
-      case "Pendente":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-            Pendente
-          </span>
-        );
-      case "Cancelado":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400 border border-red-200 dark:border-red-800">
-            Cancelado
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            {status}
-          </span>
-        );
-    }
-  };
-
   const handleDownloadPDF = async (via: "original" | "2via" = "original") => {
     try {
       const pdf = await gerarPDFFatura(fatura, cliente, store.empresa, { via });
@@ -212,110 +206,94 @@ export default function FaturaDetailPage() {
     setShowPagamentoModal(false);
   };
 
+  const rotulo = obterRotuloDocumento(fatura.tipo, fatura.numeroCompleto, fatura.serie);
+  const numero = fatura.numeroCompleto || `${fatura.serie}/${String(fatura.numero).padStart(6, "0")}`;
+  const totalLinhas = fatura.linhas?.length ?? 0;
+  const pago = fatura.status === "Pago";
+  const cancelado = fatura.status === "Cancelado";
+  const vencido =
+    !pago && !cancelado && new Date(fatura.dataVencimento).getTime() < Date.now();
+  const tomVencimento: Tom = cancelado ? "neutro" : pago ? "positivo" : vencido ? "negativo" : "aviso";
+  const hashExibido = hashFiscal || hashExistente || "";
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* Variação 2: Tela Dividida (Sidebar de Ações & Resumo + Canvas do PDF) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-
-        {/* Sidebar de Ações & Resumo (Coluna Esquerda) */}
-        <aside className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-5">
-          {/* Voltar */}
-          <Link href="/faturas" className="block">
-            <Button variant="outline" className="w-full justify-start rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar aos documentos
-            </Button>
-          </Link>
-
-          {/* Cabeçalho do documento na sidebar */}
-          <div>
-            <div className="mb-2">{getStatusBadge(fatura.status)}</div>
-            <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-              {obterRotuloDocumento(fatura.tipo, fatura.numeroCompleto, fatura.serie)}
-            </p>
-            <h1 className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-              {fatura.numeroCompleto || `${fatura.serie}/${fatura.numero}`}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Emitido a {formatData(new Date(fatura.dataEmissao))}
-            </p>
-          </div>
-
-          {/* Card Escuro de Valor Total */}
-          <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-xl p-4 shadow-sm">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Valor Total
-            </p>
-            <p className="text-2xl font-bold font-mono text-blue-400 mt-1">
-              {formatMoedaAOA(fatura.total)}
-            </p>
-            <p className="text-xs text-slate-300 mt-1">
-              {fatura.status === "Pago" ? (
-                <>
-                  Liquidado a {formatData(new Date(fatura.dataPagamento || fatura.dataEmissao))}
-                </>
-              ) : (
-                <>Vence a {formatData(new Date(fatura.dataVencimento))}</>
-              )}
-            </p>
-          </div>
-
-          {/* Ação Principal: Baixar PDF */}
-          <Button
-            onClick={() => handleDownloadPDF("original")}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-sm text-sm"
+    <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
+      {/* ── Barra de navegação ── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/faturas">
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Baixar Documento
-          </Button>
+            <ArrowLeft size={15} />
+            Voltar aos documentos
+          </button>
+        </Link>
 
-          {/* Ação Secundária: Imprimir */}
-          <Button
-            variant="outline"
-            onClick={handlePrint}
-            className="w-full rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300"
-          >
-            <Printer className="w-4 h-4 mr-2" />
-            Imprimir Documento
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handlePrint}>
+            <Printer size={14} />
+            Imprimir
           </Button>
-
-          {/* Registar Pagamento (se não estiver pago) */}
-          {fatura.status !== "Pago" && (
-            <Button
-              onClick={() => setShowPagamentoModal(true)}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs shadow-sm"
-            >
-              <CreditCard className="w-4 h-4 mr-2" />
-              Registar Pagamento
+          {!pago && !cancelado && can("invoices.update") && (
+            <Button variant="outline" size="sm" onClick={() => setShowPagamentoModal(true)}>
+              <CreditCard size={14} />
+              Registar pagamento
             </Button>
           )}
+          <Button size="sm" onClick={() => handleDownloadPDF("original")}>
+            <Download size={14} />
+            Baixar documento
+          </Button>
+        </div>
+      </div>
 
-          {/* Dados resumidos do cliente */}
-          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-              Cliente
-            </p>
-            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-              {cliente.nome}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              NIF: <span className="font-mono">{cliente.nif}</span>
-            </p>
-            {cliente.telefone && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tel: {cliente.telefone}
-              </p>
-            )}
-            {cliente.email && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                Email: {cliente.email}
-              </p>
-            )}
-          </div>
-        </aside>
+      {/* ── Perfil executivo ── */}
+      <FichaHero
+        icon={<FileText size={26} />}
+        eyebrow={`Ficha de documento · ${rotulo}`}
+        titulo={numero}
+        meta={[cliente.nome, `Emitido a ${formatDataCompleta(fatura.dataEmissao)}`, fatura.formaPagamento]}
+        estado={fatura.status}
+        estadoTom={ESTADO_TOM[fatura.status] ?? "neutro"}
+      />
 
-        {/* Canvas Principal da Fatura (Coluna Direita) */}
-        <main className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <KpiGrid>
+        <KpiCard
+          label="Valor total"
+          value={formatMoedaAOA(fatura.total)}
+          detail={pago ? `Liquidado a ${formatData(fatura.dataPagamento || fatura.dataEmissao)}` : "Com IVA incluído"}
+        />
+        <KpiCard
+          label="Total de IVA"
+          value={formatMoedaAOA(fatura.totalIVA)}
+          detail={`Subtotal ${formatMoedaAOA(fatura.subtotal)}`}
+        />
+        <KpiCard
+          label="Linhas do documento"
+          value={`${totalLinhas} ${totalLinhas === 1 ? "linha" : "linhas"}`}
+          detail="Itens faturados"
+        />
+        <KpiCard
+          label="Vencimento"
+          value={formatData(fatura.dataVencimento)}
+          detail={
+            cancelado
+              ? "Documento cancelado"
+              : pago
+                ? "Documento liquidado"
+                : vencido
+                  ? "Pagamento em atraso"
+                  : "Data limite de pagamento"
+          }
+          tom={tomVencimento}
+        />
+      </KpiGrid>
+
+      {/* ── Corpo: documento + resumo ── */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
+        {/* Canvas do documento */}
+        <main className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 dark:border-slate-800 dark:bg-slate-900">
           {/* Cabeçalho do documento */}
           <div className="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-5">
             <div>
@@ -333,10 +311,10 @@ export default function FaturaDetailPage() {
             </div>
             <div className="text-right">
               <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                {obterRotuloDocumento(fatura.tipo, fatura.numeroCompleto, fatura.serie).toUpperCase()}
+                {rotulo.toUpperCase()}
               </span>
               <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                {fatura.numeroCompleto || `${fatura.serie}/${fatura.numero}`}
+                {numero}
               </p>
             </div>
           </div>
@@ -394,8 +372,15 @@ export default function FaturaDetailPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {totalLinhas === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-6 text-center text-xs text-slate-400">
+                      Sem linhas registadas neste documento.
+                    </TableCell>
+                  </TableRow>
+                )}
                 {fatura.linhas?.map((linha: FaturaLinha) => {
-                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
                   return (
                     <TableRow key={linha.id}>
                       <TableCell className="font-medium text-xs text-slate-900 dark:text-white">
@@ -448,11 +433,84 @@ export default function FaturaDetailPage() {
               Processado por {store.empresa?.softwareNome || "Kima Fatura"} · Certificação AGT{" "}
               {store.empresa?.softwareCertificacaoNumero || "não definido"}
             </p>
-            {(hashFiscal || hashExistente) && (
-              <p className="font-mono text-[10px]">Hash: {formatarHash(hashFiscal ?? hashExistente ?? "", 4, 8)}</p>
+            {hashExibido && (
+              <p className="font-mono text-[10px]">Hash: {formatarHash(hashExibido, 4, 8)}</p>
             )}
           </div>
         </main>
+
+        {/* ── Resumo lateral ── */}
+        <div className="space-y-4 lg:sticky lg:top-5 lg:self-start">
+          <PainelFicha titulo="Cliente">
+            <p className="text-[13px] font-bold text-slate-900 dark:text-white">{cliente.nome}</p>
+            <div className="mt-2.5 space-y-2.5">
+              <p className="font-mono text-[11.5px] text-slate-500 dark:text-slate-400">
+                NIF {cliente.nif}
+              </p>
+              <a
+                href={cliente.telefone ? `tel:${cliente.telefone}` : undefined}
+                className="flex items-center gap-2.5 text-[12.5px] font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
+              >
+                <Phone size={14} className="shrink-0" />
+                <span className="truncate">{cliente.telefone || "Sem telefone"}</span>
+              </a>
+              <a
+                href={cliente.email ? `mailto:${cliente.email}` : undefined}
+                className="flex items-center gap-2.5 text-[12.5px] font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
+              >
+                <Mail size={14} className="shrink-0" />
+                <span className="truncate">{cliente.email || "Sem email"}</span>
+              </a>
+            </div>
+          </PainelFicha>
+
+          <PainelFicha titulo="Registo">
+            <LinhaResumo label="Emitido em" value={formatDataCompleta(fatura.dataEmissao)} />
+            <LinhaResumo label="Vencimento" value={formatDataCompleta(fatura.dataVencimento)} />
+            {fatura.dataPagamento && (
+              <LinhaResumo
+                label="Pago em"
+                value={formatDataCompleta(fatura.dataPagamento)}
+                tom="positivo"
+              />
+            )}
+            <LinhaResumo label="Forma de pagamento" value={fatura.formaPagamento} />
+            <LinhaResumo label="Série" value={fatura.serie || "—"} mono />
+            {fatura.documentoReferenciado && (
+              <LinhaResumo label="Documento de origem" value={fatura.documentoReferenciado} mono />
+            )}
+          </PainelFicha>
+
+          <PainelFicha titulo="Conformidade AGT">
+            <LinhaResumo
+              label="Estado de transmissão"
+              value={fatura.statusAGT || "Pendente"}
+              tom={fatura.statusAGT === "Transmitido" ? "positivo" : fatura.statusAGT === "Erro" || fatura.statusAGT === "Rejeitado" ? "negativo" : "neutro"}
+            />
+            <LinhaResumo
+              label="Hash fiscal"
+              value={hashExibido ? formatarHash(hashExibido, 4, 5) : "A gerar…"}
+              mono
+            />
+            <LinhaResumo
+              label="Certificação"
+              value={store.empresa?.softwareCertificacaoNumero || "Não definida"}
+              mono
+            />
+            <LinhaResumo
+              label="Assinatura digital"
+              value={fatura.assinaturaJWS || fatura.assinadoPor ? "Assinado" : "Pendente"}
+              tom={fatura.assinaturaJWS || fatura.assinadoPor ? "positivo" : "aviso"}
+            />
+          </PainelFicha>
+
+          <div className="rounded-xl border border-blue-200/60 bg-blue-50/60 p-4 dark:border-blue-500/25 dark:bg-blue-500/10">
+            <p className="text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+              Documento emitido com hash fiscal e cadeia de imutabilidade. Os dados de emissão não podem
+              ser alterados; correções fazem-se por nota de crédito ou débito.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Modal de confirmação de pagamento */}

@@ -1,54 +1,36 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Cliente } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Users, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, Phone, Mail, ChevronRight as ChevronRightIcon } from "lucide-react";
-import { ClienteDrawer } from "./cliente-drawer";
 
 interface ClienteTableProps {
   clientes: Cliente[];
+  onView: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   hasQuery?: boolean;
   isSearching?: boolean;
   itemsPerPage?: number;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
 export function ClienteTable({
   clientes,
+  onView,
   onEdit,
   onDelete,
   hasQuery = false,
   isSearching = false,
   itemsPerPage = 20,
+  canEdit = true,
+  canDelete = true,
 }: ClienteTableProps) {
-  const [selectedCliente, setSelectedCliente] = useState<Cliente | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  // Transição suave drawer → form: o form só abre quando a animação
-  // de saída do drawer termina (300ms), evitando backdrops sobrepostos.
-  const editTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (editTimer.current !== null) {
-        window.clearTimeout(editTimer.current);
-      }
-    };
-  }, []);
-
-  const handleEditFromDrawer = (id: string) => {
-    setSelectedCliente(null);
-    if (editTimer.current !== null) {
-      window.clearTimeout(editTimer.current);
-    }
-    editTimer.current = window.setTimeout(() => {
-      editTimer.current = null;
-      onEdit(id);
-    }, 300);
-  };
 
   const totalPages = Math.ceil(clientes.length / itemsPerPage) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
@@ -102,7 +84,7 @@ export function ClienteTable({
           return (
             <div
               key={cliente.id}
-              onClick={() => setSelectedCliente(cliente)}
+              onClick={() => onView(cliente.id)}
               className={cn(
                 "flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 active:bg-slate-50 dark:active:bg-slate-800/30 transition-colors cursor-pointer animate-in fade-in slide-in-from-bottom-1 border-l-[3px]",
                 statusColor
@@ -191,20 +173,22 @@ export function ClienteTable({
       <div className="hidden sm:block">
         <div className="overflow-x-auto">
           <Table>
-          <TableHeader className="bg-blue-600 text-white">
-            <TableRow className="border-b border-blue-700">
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">NIF</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Telefone</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Email</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Ações</TableHead>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>NIF</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead>Email</TableHead>
+              {(canEdit || canDelete) && (
+                <TableHead className="text-right">Ações</TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {currentClientes.map((cliente, index) => (
               <TableRow
                 key={cliente.id}
-                onClick={() => setSelectedCliente(cliente)}
+                onClick={() => onView(cliente.id)}
                 className={cn(
                   "cursor-pointer transition-colors duration-150 border-b border-slate-100 dark:border-slate-800/80",
                   index % 2 !== 0 && "bg-slate-50/60 dark:bg-slate-800/20",
@@ -219,6 +203,7 @@ export function ClienteTable({
                 </TableCell>
                 <TableCell className="text-gray-600">{cliente.telefone}</TableCell>
                 <TableCell className="text-gray-600">{cliente.email}</TableCell>
+                {(canEdit || canDelete) && (
                 <TableCell className="text-right">
                   <MenuPrimitive.Root>
                     <MenuPrimitive.Trigger
@@ -231,11 +216,11 @@ export function ClienteTable({
                     <MenuPrimitive.Portal>
                       <MenuPrimitive.Positioner side="bottom" align="end" sideOffset={6} className="isolate z-50">
                         <MenuPrimitive.Popup className="relative min-w-[180px] origin-(--transform-origin) rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-1.5 animate-scale-in">
+                          {canEdit && (
                           <MenuPrimitive.Item
                             onClick={(e) => {
                               e.stopPropagation();
                               onEdit(cliente.id);
-                              setSelectedCliente(null);
                             }}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none select-none cursor-pointer transition-colors",
@@ -245,14 +230,17 @@ export function ClienteTable({
                             <Pencil size={16} className="text-slate-400 shrink-0" />
                             Editar
                           </MenuPrimitive.Item>
+                          )}
 
-                          <MenuPrimitive.Separator className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                          {canEdit && canDelete && (
+                            <MenuPrimitive.Separator className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                          )}
 
+                          {canDelete && (
                           <MenuPrimitive.Item
                             onClick={(e) => {
                               e.stopPropagation();
                               onDelete(cliente.id);
-                              setSelectedCliente(null);
                             }}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 outline-none select-none cursor-pointer transition-colors",
@@ -262,11 +250,13 @@ export function ClienteTable({
                             <Trash2 size={16} className="shrink-0" />
                             Remover
                           </MenuPrimitive.Item>
+                          )}
                         </MenuPrimitive.Popup>
                       </MenuPrimitive.Positioner>
                     </MenuPrimitive.Portal>
                   </MenuPrimitive.Root>
                 </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
@@ -321,9 +311,6 @@ export function ClienteTable({
           )}
         </div>
       </div>
-
-      {/* Drawer de detalhes do cliente */}
-      <ClienteDrawer cliente={selectedCliente} onClose={() => setSelectedCliente(null)} onEdit={handleEditFromDrawer} />
     </>
   );
 }

@@ -1,9 +1,16 @@
+import { USE_MOCK_DB } from '@/lib/mock-mode';
+
 export type SupabaseAuthSource = 'hub' | 'faturas';
 
 export function getSupabaseAuthConfig(source: SupabaseAuthSource): {
   url: string;
   anonKey: string;
 } {
+  // Modo mock: credenciais fictícias para não depender de configuração real.
+  if (USE_MOCK_DB) {
+    return { url: 'http://mock.local', anonKey: 'mock-anon-key' };
+  }
+
   const config =
     source === 'faturas'
       ? {

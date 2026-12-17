@@ -33,6 +33,7 @@ interface Passo3EmitirProps {
   linhas: FaturaLinha[];
   subtotal: number;
   totalIVA: number;
+  totalRetencao?: number;
   total: number;
   tipoDocumento: TipoDocumento;
   dataVencimento: Date;
@@ -49,6 +50,7 @@ export function Passo3Emitir({
   linhas,
   subtotal,
   totalIVA,
+  totalRetencao,
   total,
   tipoDocumento,
   dataVencimento,
@@ -103,6 +105,9 @@ export function Passo3Emitir({
               descricao: l.descricao,
               preco: l.preco,
               taxaIVA: taxaIVAStr,
+              desconto: l.desconto,
+              retencao: l.retencao,
+              motivoIsencao: l.motivoIsencao,
             };
           }),
           formaPagamento,
@@ -267,7 +272,7 @@ export function Passo3Emitir({
               </TableHeader>
               <TableBody>
                 {linhas.map((linha) => {
-                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
                   return (
                     <TableRow key={linha.id}>
                       <TableCell className="text-xs font-medium text-slate-900 dark:text-white">
@@ -288,7 +293,7 @@ export function Passo3Emitir({
 
           <div className="space-y-3 md:hidden">
             {linhas.map((linha) => {
-              const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+              const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
               return (
                 <div key={linha.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
                   <div className="flex items-start justify-between gap-3">
@@ -323,6 +328,12 @@ export function Passo3Emitir({
                 <span>Total IVA:</span>
                 <span className="font-mono">{formatMoedaAOA(totalIVA)}</span>
               </div>
+              {(totalRetencao ?? 0) > 0 && (
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                  <span>Retenção na fonte:</span>
+                  <span className="font-mono">−{formatMoedaAOA(totalRetencao ?? 0)}</span>
+                </div>
+              )}
               <div className="mt-1 flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900 dark:border-slate-700 dark:text-white">
                 <span>TOTAL A PAGAR:</span>
                 <span className="font-mono text-blue-600 dark:text-blue-400">

@@ -8,24 +8,36 @@ import { cn } from "@/lib/utils";
 import { ClienteTable } from "./components/cliente-table";
 import { ClienteFilters } from "./components/cliente-filters";
 import { ClienteFormModal } from "./components/cliente-form-modal";
+import { ClienteDetalhe } from "./components/cliente-detalhe";
 import { ConfirmModal } from "@/components/confirm-modal";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export default function ClientesPage() {
   const store = useAppStore();
+  const { can } = usePermissions();
+  const canManage = can("customers.manage");
+  const canDelete = can("customers.delete");
   const { success, error } = useToastContext();
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [searchTerm, setSearchTerm] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState<string>("Todos");
   const [estadoFiltro, setEstadoFiltro] = useState<string>("Todos");
-  const [showModal, setShowModal] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const isMobile = useSyncExternalStore(
+    (cb) => { window.addEventListener("resize", cb); return () => window.removeEventListener("resize", cb); },
+    () => window.innerWidth < 640,
+    () => false
+  );
 
   const handleDelete = async () => {
     if (deleteId) {
       try {
         await store.deleteCliente(deleteId);
+        setViewId(null);
         success("Sucesso", "Cliente removido com sucesso.");
       } catch (e) {
         error("Erro", `Falha ao remover cliente: ${(e as Error).message}`);
@@ -69,12 +81,59 @@ export default function ClientesPage() {
   const hasActiveFilters =
     searchTerm !== "" || tipoFiltro !== "Todos" || estadoFiltro !== "Todos";
 
-  const clienteParaEditar = editingId ? store.getClientePorId(editingId) : undefined;
-
   const totalClientes = store.clientes.length;
   const clientesAtivos = store.clientes.filter((c) => c.ativo).length;
   const clientesInativos = store.clientes.filter((c) => !c.ativo).length;
   const clientesPJ = store.clientes.filter((c) => c.tipo === "PJ").length;
+
+  if (showForm) {
+    const clienteParaEditarForm = editingId ? store.getClientePorId(editingId) : undefined;
+    if (isMobile) {
+      return (
+        <ClienteFormModal
+          cliente={clienteParaEditarForm}
+          onClose={() => { setShowForm(false); setEditingId(null); }}
+          onSave={() => { setShowForm(false); setEditingId(null); }}
+        />
+      );
+    }
+    return (
+      <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
+        <ClienteFormModal
+          inline
+          cliente={clienteParaEditarForm}
+          onClose={() => { setShowForm(false); setEditingId(null); }}
+          onSave={() => { setShowForm(false); setEditingId(null); }}
+        />
+      </div>
+    );
+  }
+
+  const clienteDetalhe = viewId ? store.getClientePorId(viewId) : undefined;
+  if (clienteDetalhe) {
+    return (
+      <>
+        <ClienteDetalhe
+          cliente={clienteDetalhe}
+          onBack={() => setViewId(null)}
+          onEdit={() => { setEditingId(clienteDetalhe.id); setShowForm(true); }}
+          onDelete={() => setDeleteId(clienteDetalhe.id)}
+          canEdit={canManage}
+          canDelete={canDelete}
+        />
+        {deleteId && (
+          <ConfirmModal
+            title="Remover Cliente"
+            description="Tem certeza de que deseja remover este cliente? Esta ação é irreversível."
+            confirmText="Remover"
+            variant="danger"
+            onClose={() => setDeleteId(null)}
+            onConfirm={handleDelete}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
@@ -86,12 +145,14 @@ export default function ClientesPage() {
             {store.clientes.length} {store.clientes.length === 1 ? "cliente registado" : "clientes registados"}
           </p>
         </div>
-        <button
-          onClick={() => { setEditingId(null); setShowModal(true); }}
-          className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
-        >
-          <Plus size={18} />
-        </button>
+        {canManage && (
+          <button
+            onClick={() => { setEditingId(null); setShowForm(true); }}
+            className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
+          >
+            <Plus size={18} />
+          </button>
+        )}
       </div>
 
       {/* ── MOBILE SEGMENTED TIPO FILTER ────────────────── */}
@@ -205,14 +266,16 @@ export default function ClientesPage() {
           </div>
         </div>
 
-        <button
-          id="clientes-btn-novo"
-          onClick={() => { setEditingId(null); setShowModal(true); }}
-          className="btn-primary"
-        >
-          <Plus size={16} />
-          Novo Cliente
-        </button>
+        {canManage && (
+          <button
+            id="clientes-btn-novo"
+            onClick={() => { setEditingId(null); setShowForm(true); }}
+            className="btn-primary"
+          >
+            <Plus size={16} />
+            Novo Cliente
+          </button>
+        )}
       </div>
 
       {/* ── MÉTRICAS (DESKTOP ONLY) ──────────────────────── */}
@@ -302,20 +365,14 @@ export default function ClientesPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <ClienteTable
           clientes={filteredClientes}
-          onEdit={(id) => { setEditingId(id); setShowModal(true); }}
+          onView={setViewId}
+          onEdit={(id) => { setEditingId(id); setShowForm(true); }}
           onDelete={(id) => setDeleteId(id)}
           hasQuery={hasActiveFilters}
+          canEdit={canManage}
+          canDelete={canDelete}
         />
       </div>
-
-      {/* ── MODAL ────────────────────────────────────── */}
-      {showModal && (
-        <ClienteFormModal
-          cliente={clienteParaEditar}
-          onClose={() => { setShowModal(false); setEditingId(null); }}
-          onSave={() => { setShowModal(false); setEditingId(null); }}
-        />
-      )}
 
       {/* ── MODAL DE CONFIRMAÇÃO ─────────────────────── */}
       {deleteId && (

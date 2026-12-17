@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/store";
 import { useToastContext } from "@/components/ui/toast";
 import { usePermissions } from "@/hooks/use-permissions";
-import { formatMoedaAOA, formatData } from "@/lib/formatters";
-import { gerarResumoSAFT, exportarSAFTXML, validarDocumentoSAFT, validarEsquemaSAFT, gerarRelatorioDPIVA } from "@/lib/saft-generator";
-import { validarXMLSAFT } from "@/lib/xsd-validator";
-import { FileDown, FileJson, FileSpreadsheet, AlertTriangle, ShieldCheck, CheckCircle2, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
-import { Documento } from "@/lib/types";
+import { formatMoedaAOA } from "@/lib/formatters";
+import { gerarRelatorioDPIVA } from "@/lib/saft-generator";
+import { FileDown, FileSpreadsheet, Loader2, ChevronLeft, ChevronRight, BarChart3 } from "lucide-react";
 
 const MESES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -30,7 +28,7 @@ export default function RelatoriosPage() {
   const router = useRouter();
   const { can, loaded: permsLoaded } = usePermissions();
   const store = useAppStore();
-  const { success, error } = useToastContext();
+  const { success } = useToastContext();
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   // Verificar permissão
@@ -46,7 +44,7 @@ export default function RelatoriosPage() {
 
   const [mes, setMes] = useState(mesAtual);
   const [ano, setAno] = useState(anoAtual);
-  const [activeTab, setActiveTab] = useState<"documentos" | "dpiva" | "validacao">("documentos");
+  const [activeTab, setActiveTab] = useState<"documentos" | "dpiva">("documentos");
 
   const navegarMes = (direcao: -1 | 1) => {
     let novoMes = mes + direcao;
@@ -57,30 +55,6 @@ export default function RelatoriosPage() {
     setAno(novoAno);
   };
 
-  const resumo = useMemo(() => {
-    if (!mounted) return null;
-    return gerarResumoSAFT(
-      store.documentos,
-      store.clientes,
-      store.logs,
-      { nif: store.empresa?.nif || "", nome: store.empresa?.nomeEmpresa || "" },
-      mes,
-      ano,
-      store.artigos
-    );
-  }, [mounted, store.documentos, store.clientes, store.logs, store.empresa, store.artigos, mes, ano]);
-
-  const totalDocumentos = resumo?.documentos.reduce((s, d) => s + d.quantidade, 0) ?? 0;
-  const totalFaturado = resumo?.totalIVA.total ?? 0;
-  const totalIVA = (resumo?.totalIVA.taxa14 ?? 0) + (resumo?.totalIVA.taxa7 ?? 0);
-  const totalClientes = resumo?.clientes.length ?? 0;
-
-  const abreviarValor = (v: number): string => {
-    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(".0", "")}M`;
-    if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
-    return String(v);
-  };
-
   const documentosDoPeriodo = useMemo(() => {
     if (!mounted) return [];
     return store.documentos.filter((d) => {
@@ -89,15 +63,38 @@ export default function RelatoriosPage() {
     });
   }, [mounted, store.documentos, mes, ano]);
 
-  const problemasValidacao = useMemo(() => {
-    if (!documentosDoPeriodo.length) return [];
-    const problemas: { doc: Documento; erros: string[] }[] = [];
-    documentosDoPeriodo.forEach((d) => {
-      const v = validarDocumentoSAFT(d);
-      if (!v.valido) problemas.push({ doc: d, erros: v.erros });
-    });
-    return problemas;
+  const documentosPorTipo = useMemo(() => {
+    const grupos = new Map<string, { tipo: string; serie: string; quantidade: number; total: number }>();
+    for (const d of documentosDoPeriodo) {
+      const key = `${d.tipo}|${d.serie}`;
+      const atual = grupos.get(key);
+      if (atual) {
+        atual.quantidade += 1;
+        atual.total += Number(d.total);
+      } else {
+        grupos.set(key, {
+          tipo: d.tipo,
+          serie: d.serie,
+          quantidade: 1,
+          total: Number(d.total),
+        });
+      }
+    }
+    return Array.from(grupos.values());
   }, [documentosDoPeriodo]);
+
+  const totalDocumentos = documentosDoPeriodo.length;
+  const totalFaturado = documentosDoPeriodo.reduce((s, d) => s + Number(d.total), 0);
+  const totalIVA = documentosDoPeriodo.reduce((s, d) => s + Number(d.totalIVA), 0);
+  const totalClientes = new Set(
+    documentosDoPeriodo.map((d) => d.clienteId).filter(Boolean)
+  ).size;
+
+  const abreviarValor = (v: number): string => {
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(".0", "")}M`;
+    if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
+    return String(v);
+  };
 
   // T3.4 — Modelo DP-IVA (Declaração Periódica de IVA)
   const relatorioDPIVA = useMemo(() => {
@@ -132,7 +129,7 @@ export default function RelatoriosPage() {
     );
   }
 
-  if (!mounted || !resumo) {
+  if (!mounted) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-5 animate-pulse">
         <div className="h-8 w-56 bg-slate-200 dark:bg-slate-800 rounded-xl" />
@@ -140,37 +137,6 @@ export default function RelatoriosPage() {
       </div>
     );
   }
-
-  const exportarXML = () => {
-    // T3.3 — validação sintática/estrutural (XSD) e semântica antes de exportar
-    const esquema = validarEsquemaSAFT(resumo);
-    const xml = exportarSAFTXML(resumo);
-    const estrutural = validarXMLSAFT(xml);
-
-    if (!esquema.valido || !estrutural.valido) {
-      const falhas = [...esquema.erros, ...estrutural.erros];
-      error("SAF-T com problemas", `${falhas.length} erro(s): ${falhas.slice(0, 3).join(" · ")}${falhas.length > 3 ? "…" : ""}`);
-      return;
-    }
-
-    downloadFicheiro(xml, `SAFT_${ano}-${String(mes).padStart(2, "0")}.xml`, "application/xml");
-    success("SAF-T exportado", `XML válido (XSD) — ${resumo.artigos?.length || 0} artigo(s), ${resumo.tabelaImpostos?.length || 0} taxa(s).`);
-  };
-
-  const exportarJSON = () => {
-    downloadFicheiro(JSON.stringify(resumo, null, 2), `SAFT_${ano}-${String(mes).padStart(2, "0")}.json`, "application/json");
-    success("SAF-T exportado", "Ficheiro JSON gerado com sucesso.");
-  };
-
-  const exportarCSV = () => {
-    const linhas = [
-      ["Tipo", "Série", "Quantidade", "Total"],
-      ...resumo.documentos.map((d) => [d.tipo, d.serie, String(d.quantidade), d.total.toFixed(2)]),
-    ];
-    const csv = linhas.map((l) => l.join(";")).join("\n");
-    downloadFicheiro(csv, `SAFT_${ano}-${String(mes).padStart(2, "0")}.csv`, "text/csv");
-    success("SAF-T exportado", "Ficheiro CSV gerado com sucesso.");
-  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
@@ -182,11 +148,11 @@ export default function RelatoriosPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-[18px] font-[800] text-slate-900 dark:text-white">Relatórios & SAF-T</h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Art. 25, DP 71/25</p>
+            <h2 className="text-[18px] font-[800] text-slate-900 dark:text-white">Relatórios</h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Documentos, faturação e IVA</p>
           </div>
           <div className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white">
-            <ShieldCheck size={18} />
+            <BarChart3 size={18} />
           </div>
         </div>
 
@@ -236,34 +202,20 @@ export default function RelatoriosPage() {
         <div className="flex gap-1.5">
           <button onClick={() => setActiveTab("documentos")} className={`flex-1 py-2.5 px-2 rounded-[10px] text-[11px] font-[700] border-[1.5px] text-center transition-all ${activeTab === "documentos" ? "bg-blue-600 text-white border-blue-600 shadow-[0_2px_8px_rgba(59,130,246,0.25)]" : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"}`}>Documentos</button>
           <button onClick={() => setActiveTab("dpiva")} className={`flex-1 py-2.5 px-2 rounded-[10px] text-[11px] font-[700] border-[1.5px] text-center transition-all ${activeTab === "dpiva" ? "bg-blue-600 text-white border-blue-600 shadow-[0_2px_8px_rgba(59,130,246,0.25)]" : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"}`}>DP-IVA</button>
-          <button onClick={() => setActiveTab("validacao")} className={`flex-1 py-2.5 px-2 rounded-[10px] text-[11px] font-[700] border-[1.5px] text-center transition-all ${activeTab === "validacao" ? "bg-blue-600 text-white border-blue-600 shadow-[0_2px_8px_rgba(59,130,246,0.25)]" : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"}`}>Validação</button>
-        </div>
-
-        {/* Export Buttons */}
-        <div className="flex gap-1.5">
-          <button onClick={exportarXML} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-[8px] bg-blue-600 text-white text-[11px] font-[700] border-none cursor-pointer font-[inherit]">
-            <FileDown size={12} /> XML
-          </button>
-          <button onClick={exportarJSON} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-[700] cursor-pointer font-[inherit]">
-            <FileJson size={12} /> JSON
-          </button>
-          <button onClick={exportarCSV} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-[700] cursor-pointer font-[inherit]">
-            <FileSpreadsheet size={12} /> CSV
-          </button>
         </div>
 
         {/* Tab: Documentos */}
         {activeTab === "documentos" && (
           <div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-[500] mb-2">
-              {resumo.documentos.length} tipos de documento
+              {documentosPorTipo.length} tipos de documento
             </p>
-            {resumo.documentos.map((d, i) => {
+            {documentosPorTipo.map((d, i) => {
               const pct = totalDocumentos > 0 ? (d.quantidade / totalDocumentos) * 100 : 0;
               const colors = ["blue", "emerald", "amber", "violet", "rose"];
               const color = colors[i % colors.length];
               return (
-                <div key={i} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[12px] p-3.5 shadow-sm mb-2 border-l-[3px] border-l-blue-500">
+                <div key={`${d.tipo}-${d.serie}-${i}`} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[12px] p-3.5 shadow-sm mb-2 border-l-[3px] border-l-blue-500">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-[700] bg-${color}-50 text-${color}-700 dark:bg-${color}-950/60 dark:text-${color}-400`}>{d.serie}</span>
@@ -280,6 +232,11 @@ export default function RelatoriosPage() {
                 </div>
               );
             })}
+            {documentosPorTipo.length === 0 && (
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[12px] p-6 text-center shadow-sm">
+                <p className="text-[13px] text-slate-400">Sem documentos no período</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -333,66 +290,21 @@ export default function RelatoriosPage() {
             </p>
           </div>
         )}
-
-        {/* Tab: Validação */}
-        {activeTab === "validacao" && (
-          <div>
-            {documentosDoPeriodo.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[12px] p-6 text-center shadow-sm">
-                <p className="text-[13px] text-slate-400">Sem documentos no período</p>
-              </div>
-            ) : problemasValidacao.length === 0 ? (
-              <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-[12px] p-4 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shrink-0">
-                  <CheckCircle2 size={16} />
-                </div>
-                <div>
-                  <p className="text-[12px] font-[700] text-emerald-700 dark:text-emerald-400">Todos válidos</p>
-                  <p className="text-[10px] text-emerald-600/70">{documentosDoPeriodo.length}/{documentosDoPeriodo.length} documentos verificados</p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-[12px] p-3 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-white shrink-0">
-                    <AlertTriangle size={16} />
-                  </div>
-                  <div>
-                    <p className="text-[12px] font-[700] text-amber-700 dark:text-amber-400">{problemasValidacao.length} com problemas</p>
-                    <p className="text-[10px] text-amber-600/70">{documentosDoPeriodo.length - problemasValidacao.length} válidos de {documentosDoPeriodo.length}</p>
-                  </div>
-                </div>
-                {problemasValidacao.map((p) => (
-                  <div key={p.doc.id} className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/40 rounded-[12px] p-3 shadow-sm">
-                    <p className="text-[11px] font-[700] text-slate-900 dark:text-white">
-                      {p.doc.numeroCompleto || p.doc.numero} · {p.doc.tipo}
-                    </p>
-                    <ul className="mt-1 space-y-0.5">
-                      {p.erros.map((e, i) => (
-                        <li key={i} className="text-[10px] text-amber-700 dark:text-amber-400">• {e}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          ALL DESKTOP CONTENT (original, unchanged)
+          ALL DESKTOP CONTENT
           ═══════════════════════════════════════════════════════════════ */}
       <div className="hidden sm:block space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30">
-            <ShieldCheck size={20} className="text-blue-600 dark:text-blue-400" />
+            <BarChart3 size={20} className="text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Relatórios & SAF-T</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Relatórios</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ficheiro Normativo de Inspeção Tributária (Art. 25º — DP 71/25)
+              Resumo de documentos, faturação e IVA do período
             </p>
           </div>
         </div>
@@ -411,17 +323,6 @@ export default function RelatoriosPage() {
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ano</label>
             <input type="number" min={2020} max={2100} value={ano} onChange={(e) => setAno(parseInt(e.target.value, 10) || new Date().getFullYear())} className="input-kima" />
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <button onClick={exportarXML} className="btn-primary h-10 px-4 text-xs">
-              <FileDown className="w-4 h-4 mr-1.5" /> Exportar XML
-            </button>
-            <button onClick={exportarJSON} className="btn-outline h-10 px-4 text-xs">
-              <FileJson className="w-4 h-4 mr-1.5" /> JSON
-            </button>
-            <button onClick={exportarCSV} className="btn-outline h-10 px-4 text-xs">
-              <FileSpreadsheet className="w-4 h-4 mr-1.5" /> CSV
-            </button>
-          </div>
         </div>
 
         {/* Resumo do período */}
@@ -429,35 +330,35 @@ export default function RelatoriosPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Documentos</p>
             <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-              {resumo.documentos.reduce((s, d) => s + d.quantidade, 0)}
+              {totalDocumentos}
             </p>
             <p className="text-xs text-slate-400 mt-1">{MESES[mes - 1]} {ano}</p>
           </div>
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Faturado</p>
             <p className="text-xl font-bold text-slate-900 dark:text-white mt-1 font-mono">
-              {formatMoedaAOA(resumo.totalIVA.total)}
+              {formatMoedaAOA(totalFaturado)}
             </p>
             <p className="text-xs text-slate-400 mt-1">IVA incluído</p>
           </div>
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">IVA Liquidado</p>
             <p className="text-xl font-bold text-slate-900 dark:text-white mt-1 font-mono">
-              {formatMoedaAOA(resumo.totalIVA.taxa14 + resumo.totalIVA.taxa7)}
+              {formatMoedaAOA(totalIVA)}
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              IVA 7%: {formatMoedaAOA(resumo.totalIVA.taxa7)} · IVA 14%: {formatMoedaAOA(resumo.totalIVA.taxa14)}
+              IVA 7%: {formatMoedaAOA(relatorioDPIVA?.impostoApurado.taxa7 ?? 0)} · IVA 14%: {formatMoedaAOA(relatorioDPIVA?.impostoApurado.taxa14 ?? 0)}
             </p>
           </div>
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Clientes</p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{resumo.clientes.length}</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{totalClientes}</p>
             <p className="text-xs text-slate-400 mt-1">com documentos no período</p>
           </div>
         </div>
 
         {/* Detalhe por tipo */}
-        {resumo.documentos.length > 0 && (
+        {documentosPorTipo.length > 0 && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 font-bold text-slate-900 dark:text-white text-sm">
               Documentos por tipo
@@ -473,8 +374,8 @@ export default function RelatoriosPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {resumo.documentos.map((d, i) => (
-                    <tr key={i}>
+                  {documentosPorTipo.map((d, i) => (
+                    <tr key={`${d.tipo}-${d.serie}-${i}`}>
                       <td className="px-5 py-2.5 font-medium text-slate-900 dark:text-white">{d.tipo}</td>
                       <td className="px-5 py-2.5 font-mono">{d.serie}</td>
                       <td className="px-5 py-2.5 text-center font-mono">{d.quantidade}</td>
@@ -542,40 +443,6 @@ export default function RelatoriosPage() {
             </div>
           </div>
         )}
-
-        {/* Validação / problemas */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 font-bold text-slate-900 dark:text-white text-sm">
-            {problemasValidacao.length === 0 ? (
-              <><CheckCircle2 className="w-4 h-4 text-emerald-500" /> Documentos do período</>
-            ) : (
-              <><AlertTriangle className="w-4 h-4 text-amber-500" /> Documentos com problemas de conformidade</>
-            )}
-          </div>
-          <div className="p-5">
-            {documentosDoPeriodo.length === 0 ? (
-              <p className="text-sm text-slate-400">Sem documentos no período selecionado.</p>
-            ) : problemasValidacao.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Todos os {documentosDoPeriodo.length} documentos do período passaram na validação SAF-T
-                (número, cliente/fornecedor, data, linhas e taxas de IVA).
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {problemasValidacao.map((p) => (
-                  <div key={p.doc.id} className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 text-xs">
-                    <p className="font-bold text-amber-900 dark:text-amber-300">
-                      {p.doc.numeroCompleto || p.doc.numero} · {p.doc.tipo} · {formatData(new Date(p.doc.dataEmissao))}
-                    </p>
-                    <ul className="mt-1 list-disc list-inside text-amber-800 dark:text-amber-400 space-y-0.5">
-                      {p.erros.map((e, i) => <li key={i}>{e}</li>)}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );

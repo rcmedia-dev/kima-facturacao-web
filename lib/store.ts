@@ -87,8 +87,11 @@ function normalizarArtigo(a: ArtigoRaw): Artigo {
     ...a,
     preco: Number(a.preco),
     taxaIVA: Number(a.taxaIVA) as 0 | 7 | 14,
-    stock: Number(a.stock),
-    stockMinimo: Number(a.stockMinimo),
+         stock: Number(a.stock),
+     stockMinimo: Number(a.stockMinimo),
+     desconto: a.desconto != null ? Number(a.desconto) : undefined,
+     retencao: a.retencao != null ? Number(a.retencao) : undefined,
+     motivoIsencao: a.motivoIsencao || undefined,
     dataCriacao: new Date(a.dataCriacao!),
     ultimaAtualizacao: new Date(a.ultimaAtualizacao!),
   };
@@ -122,12 +125,15 @@ function normalizarDocumento(d: DocumentoRaw): Documento {
     dataVencimento: new Date(d.dataVencimento!),
     dataPagamento: d.dataPagamento ? new Date(d.dataPagamento) : undefined,
     dataAtualizacao: new Date(d.dataAtualizacao!),
-    linhas: (d.linhas || []).map((l: LinhaRaw) => ({
+          linhas: (d.linhas || []).map((l: LinhaRaw) => ({
       ...l,
       quantidade: Number(l.quantidade),
       preco: Number(l.preco),
       taxaIVA: Number(l.taxaIVA) as 0 | 7 | 14,
       total: Number(l.total),
+      desconto: l.desconto != null ? Number(l.desconto) : undefined,
+      retencao: l.retencao != null ? Number(l.retencao) : undefined,
+      motivoIsencao: l.motivoIsencao || undefined,
     })),
   };
 }
@@ -514,29 +520,29 @@ export const useAppStore = create<AppStore>((set, get) => ({
       const [clientesRes, artigosRes, fornecedoresRes, despesasRes, documentosRes, empresa] =
         await Promise.all([
           permissions.has("customers.view")
-            ? apiFetch<{ data: ClienteRaw[]; total: number }>("/api/clients?limit=200")
-            : Promise.resolve({ data: [], total: 0 }),
+            ? apiFetch<ClienteRaw[]>("/api/clients?limit=200")
+            : Promise.resolve([]),
           permissions.has("articles.view")
-            ? apiFetch<{ data: ArtigoRaw[]; total: number }>("/api/products?limit=200")
-            : Promise.resolve({ data: [], total: 0 }),
+            ? apiFetch<ArtigoRaw[]>("/api/products?limit=200")
+            : Promise.resolve([]),
           permissions.has("suppliers.view")
-            ? apiFetch<{ data: FornecedorRaw[]; total: number }>("/api/suppliers?limit=200")
-            : Promise.resolve({ data: [], total: 0 }),
+            ? apiFetch<FornecedorRaw[]>("/api/suppliers?limit=200")
+            : Promise.resolve([]),
           permissions.has("expenses.view")
-            ? apiFetch<{ data: DespesaRaw[]; total: number }>("/api/expenses?limit=200")
-            : Promise.resolve({ data: [], total: 0 }),
+            ? apiFetch<DespesaRaw[]>("/api/expenses?limit=200")
+            : Promise.resolve([]),
           permissions.has("invoices.view")
-            ? apiFetch<{ data: DocumentoRaw[]; total: number }>("/api/invoices?limit=50")
-            : Promise.resolve({ data: [], total: 0 }),
+            ? apiFetch<DocumentoRaw[]>("/api/invoices?limit=50")
+            : Promise.resolve([]),
           apiFetch<ConfiguracaoEmpresa | null>("/api/company"),
         ]);
 
       set({
-        clientes: (clientesRes.data || []).map(normalizarCliente),
-        artigos: (artigosRes.data || []).map(normalizarArtigo),
-        fornecedores: (fornecedoresRes.data || []).map(normalizarFornecedor),
-        despesas: (despesasRes.data || []).map(normalizarDespesa),
-        documentos: (documentosRes.data || []).map(normalizarDocumento),
+        clientes: (clientesRes || []).map(normalizarCliente),
+        artigos: (artigosRes || []).map(normalizarArtigo),
+        fornecedores: (fornecedoresRes || []).map(normalizarFornecedor),
+        despesas: (despesasRes || []).map(normalizarDespesa),
+        documentos: (documentosRes || []).map(normalizarDocumento),
         empresa: empresa || null,
         _loaded: true,
       });

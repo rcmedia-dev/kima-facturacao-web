@@ -62,6 +62,16 @@ function validPermissions(permissions: string[]): boolean {
   );
 }
 
+function generateInvitationCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = randomBytes(8);
+  let compact = '';
+  for (const byte of bytes) {
+    compact += alphabet[byte % alphabet.length];
+  }
+  return `KIMA-${compact.slice(0, 4)}-${compact.slice(4, 8)}`;
+}
+
 export async function GET(request: Request) {
   try {
     const { session, response } = await getAdminSession(request);
@@ -151,6 +161,8 @@ export async function POST(request: Request) {
 
     const token = randomBytes(32).toString('base64url');
     const tokenHash = createHash('sha256').update(token).digest('hex');
+    const inviteCode = generateInvitationCode();
+    const codeHash = createHash('sha256').update(inviteCode).digest('hex');
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
     const { data: invitationId, error } = await db.rpc(
       'create_employee_invitation',
@@ -159,6 +171,7 @@ export async function POST(request: Request) {
         p_email: parsed.data.email.toLowerCase(),
         p_full_name: parsed.data.fullName,
         p_token_hash: tokenHash,
+        p_code_hash: codeHash,
         p_expires_at: expiresAt,
         p_invited_by: session.userId,
         p_permission_codes: parsed.data.permissions,
@@ -181,6 +194,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       invitationId,
       inviteUrl: inviteUrl.toString(),
+      inviteCode,
       expiresAt,
     }, { headers: PRIVATE_NO_STORE_HEADERS });
   } catch (error: unknown) {

@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import './globals.css';
 import { Sidebar } from '@/components/sidebar';
+import { ProfileDropdown } from '@/components/profile-dropdown';
 import { ProtectedRoute } from '@/components/protected-route';
 import { useStoreInit } from '@/hooks/use-store-init';
 import { cn } from '@/lib/utils';
 import { ToastProvider } from '@/components/ui/toast';
 
-const AUTH_PATHS = ['/login', '/primeiro-acesso', '/acesso-negado'];
+const AUTH_PATHS = ['/login', '/primeiro-acesso', '/signup', '/acesso-negado'];
 
 export function LayoutClient({
   children,
@@ -26,7 +27,7 @@ export function LayoutClient({
   if (isAuthPage) {
     return (
       <ToastProvider>
-        <div className="min-h-screen bg-[#F3F4F6] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 antialiased">
+        <div className="min-h-screen bg-background text-foreground antialiased">
           {children}
         </div>
       </ToastProvider>
@@ -35,36 +36,45 @@ export function LayoutClient({
 
   return (
     <ToastProvider>
-      <ProtectedRoute>
-        <div className="min-h-screen bg-[#F3F4F6] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 antialiased">
-          <Sidebar
-            collapsed={collapsed}
-            onToggleCollapse={() => setCollapsed(!collapsed)}
-            mobileOpen={mobileOpen}
-            onCloseMobile={() => setMobileOpen(false)}
-          />
+      <div className="min-h-screen bg-background text-foreground antialiased">
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed(!collapsed)}
+          mobileOpen={mobileOpen}
+          onCloseMobile={() => setMobileOpen(false)}
+        />
 
-          <div
-            className={cn(
-              'flex flex-col min-h-screen transition-all duration-300 ease-in-out',
-              collapsed ? 'md:pl-20' : 'md:pl-[280px]'
-            )}
-          >
-            <div className="md:hidden sticky top-0 z-30 flex items-center h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div
+          className={cn(
+            'flex flex-col min-h-screen transition-all duration-300 ease-in-out',
+            collapsed ? 'md:pl-20' : 'md:pl-[280px]'
+          )}
+        >
+          <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-3 h-14 px-3 bg-card/95 backdrop-blur border-b border-border">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={() => setMobileOpen(true)}
-                className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 aria-label="Abrir menu"
               >
-                <Menu size={20} />
+                <Menu size={19} />
               </button>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-extrabold text-[11px] shrink-0">
+                  K
+                </div>
+                <span className="text-[13px] font-bold text-foreground truncate">
+                  Kima <span className="text-primary">Factura</span>
+                </span>
+              </div>
             </div>
-            <main className="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-              {children}
-            </main>
+            <ProfileDropdown />
           </div>
+          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <ProtectedRoute>{children}</ProtectedRoute>
+          </main>
         </div>
-      </ProtectedRoute>
+      </div>
     </ToastProvider>
   );
 }

@@ -4,13 +4,22 @@ import { z } from 'zod';
 
 import { db } from '@/db/client';
 import { hasActiveCompanyModuleAccess } from '@/lib/auth-context';
+import {
+  isValidInvitationCode,
+  normalizeInvitationCode,
+} from '@/lib/invitation-code';
 import { createSupabaseRequestClient } from '@/lib/supabase-request';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 
-const acceptSchema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-  password: z.string().min(8).max(128).optional(),
-});
+const acceptSchema = z
+  .object({
+    token: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
+    code: z.string().trim().min(1).max(32).optional(),
+    password: z.string().min(8).max(128).optional(),
+  })
+  .refine((data) => Boolean(data.token || data.code), {
+    message: 'Indique o código ou o link do convite.',
+  });
 
 export async function POST(request: Request) {
   try {
@@ -29,17 +38,32 @@ export async function POST(request: Request) {
       );
     }
 
+    const code = parsed.data.code
+      ? normalizeInvitationCode(parsed.data.code)
+      : null;
+    if (code && !isValidInvitationCode(code)) {
+      return NextResponse.json(
+        { error: 'O formato do código de convite não é válido.' },
+        { status: 400 }
+      );
+    }
+
     const tokenHash = createHash('sha256')
-      .update(parsed.data.token)
+      .update(parsed.data.token || code || '')
       .digest('hex');
-    const { data: invitation, error: invitationError } = await db
+    let invitationQuery = db
       .from('employee_invitations')
       .select('email, full_name, company_id')
-      .eq('token_hash', tokenHash)
       .is('accepted_at', null)
       .is('revoked_at', null)
-      .gt('expires_at', new Date().toISOString())
-      .maybeSingle();
+      .gt('expires_at', new Date().toISOString());
+
+    invitationQuery = parsed.data.token
+      ? invitationQuery.eq('token_hash', tokenHash)
+      : invitationQuery.eq('code_hash', tokenHash);
+
+    const { data: invitation, error: invitationError } =
+      await invitationQuery.maybeSingle();
 
     if (invitationError) throw invitationError;
     if (!invitation) {

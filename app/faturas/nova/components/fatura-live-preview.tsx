@@ -141,9 +141,10 @@ export function FaturaLivePreview({
                     </tr>
                   ) : (
                     linhas.map((linha, idx) => {
-                      const base = linha.quantidade * linha.preco;
+                      const base = linha.total;
                       const valIva = (base * linha.taxaIVA) / 100;
-                      const totLinha = base + valIva;
+                      const valRet = (base * (linha.retencao ?? 0)) / 100;
+                      const totLinha = base + valIva - valRet;
                       return (
                         <tr key={linha.id || idx} className="hover:bg-slate-50/60 transition-colors">
                           <td className="py-2.5 px-3 font-medium text-slate-900 max-w-[140px] truncate">

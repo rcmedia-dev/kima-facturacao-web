@@ -37,6 +37,9 @@ type LinhaRow = {
   taxa_iva: number;
   unidade_medida: string;
   total: string | number;
+  desconto?: string | number | null;
+  retencao?: string | number | null;
+  motivo_isencao?: string | null;
 };
 
 function mapearLinha(r: LinhaRow): FaturaLinha {
@@ -49,6 +52,9 @@ function mapearLinha(r: LinhaRow): FaturaLinha {
     taxaIVA: Number(r.taxa_iva) as 0 | 7 | 14,
     unidadeMedida: r.unidade_medida as FaturaLinha['unidadeMedida'],
     total: Number(r.total),
+    desconto: r.desconto != null ? Number(r.desconto) : undefined,
+    retencao: r.retencao != null ? Number(r.retencao) : undefined,
+    motivoIsencao: r.motivo_isencao || undefined,
   };
 }
 
@@ -120,6 +126,9 @@ function mapearArtigo(r: any): Artigo {
     ultimaAtualizacao: new Date(r.updated_at || r.created_at),
     ativo: r.ativo,
     tipo: r.tipo || 'Produto',
+    desconto: r.desconto != null ? Number(r.desconto) : undefined,
+    retencao: r.retencao != null ? Number(r.retencao) : undefined,
+    motivoIsencao: r.motivo_isencao || undefined,
   };
 }
 
@@ -140,6 +149,7 @@ function mapearDocumento(r: any): Documento {
     observacoes: r.observacoes || '',
     subtotal: Number(r.subtotal),
     totalIVA: Number(r.total_iva),
+    totalRetencao: r.total_retencao != null ? Number(r.total_retencao) : undefined,
     total: Number(r.total),
     dataPagamento: r.data_pagamento ? new Date(r.data_pagamento) : undefined,
     hash: r.hash || undefined,
@@ -542,6 +552,9 @@ export async function criarArtigo(
       stock_minimo: String(artigo.stockMinimo ?? 0),
       fornecedor_id: artigo.fornecedorId || null,
       ativo: artigo.ativo ?? true,
+      desconto: artigo.desconto ?? 0,
+      retencao: artigo.retencao ?? 0,
+      motivo_isencao: artigo.motivoIsencao || null,
     })
     .select()
     .single();
@@ -572,6 +585,9 @@ export async function atualizarArtigo(
     stock_minimo: artigo.stockMinimo !== undefined ? String(artigo.stockMinimo) : undefined,
     fornecedor_id: artigo.fornecedorId !== undefined ? artigo.fornecedorId || null : undefined,
     ativo: artigo.ativo,
+    desconto: artigo.desconto,
+    retencao: artigo.retencao,
+    motivo_isencao: artigo.motivoIsencao !== undefined ? artigo.motivoIsencao || null : undefined,
   };
 
   const { data, error } = await db
@@ -733,6 +749,7 @@ export async function criarDocumento(
     observacoes: documento.observacoes || null,
     subtotal: String(documento.subtotal),
     total_iva: String(documento.totalIVA),
+    total_retencao: String(documento.totalRetencao ?? 0),
     total: String(documento.total),
     data_pagamento: documento.dataPagamento ? documento.dataPagamento.toISOString() : null,
     documento_referenciado: documento.documentoReferenciado || null,
@@ -822,6 +839,9 @@ export async function criarDocumento(
         taxa_iva: l.taxaIVA,
         unidade_medida: l.unidadeMedida || 'UN',
         total: String(l.total),
+        desconto: l.desconto ?? 0,
+        retencao: l.retencao ?? 0,
+        motivo_isencao: l.motivoIsencao || null,
       }))
     );
     if (linhasError) throw new Error(linhasError.message);

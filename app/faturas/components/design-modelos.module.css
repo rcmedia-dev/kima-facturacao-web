@@ -1,0 +1,749 @@
+/* ══════════════════════════════════════════════════════════════
+   Folha A4 real (794 × 1123 px ≈ 210 × 297 mm @ 96dpi)
+   Escopada via CSS Module — usada apenas em Design & Modelos.
+   ══════════════════════════════════════════════════════════════ */
+
+.sheet {
+  width: 794px;
+  min-height: 1123px;
+  background: #fff;
+  color: #0f172a;
+  position: relative;
+  overflow: hidden;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sheetInner {
+  padding: 48px 52px 30px;
+  display: flex;
+  flex-direction: column;
+  min-height: 1123px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  padding-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  flex: none;
+  background: var(--c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+}
+
+.brandInfo {
+  min-width: 0;
+}
+
+.brandName {
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.brandLine {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.doc {
+  text-align: right;
+  flex: none;
+}
+
+.docType {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--c);
+  line-height: 1;
+}
+
+.docNum {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-top: 5px;
+}
+
+.docRows {
+  margin-top: 9px;
+  display: grid;
+  gap: 2px;
+}
+
+.docRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.docRow b {
+  color: #334155;
+  font-weight: 700;
+  min-width: 72px;
+  text-align: left;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 20px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.cardLabel {
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--c);
+  margin-bottom: 7px;
+}
+
+.cardName {
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.cardLine {
+  font-size: 10.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.items {
+  margin-top: 6px;
+}
+
+.items table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.items th {
+  text-align: left;
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 9px 8px;
+  background: #f1f5f9;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.items .thR,
+.items .tdR {
+  text-align: right;
+}
+
+.items .thC,
+.items .tdC {
+  text-align: center;
+}
+
+.items td {
+  padding: 10px 8px;
+  font-size: 11px;
+  border-bottom: 1px solid #eef2f7;
+  vertical-align: top;
+  color: #334155;
+}
+
+.items .tdDesc {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 28px;
+  margin-top: 22px;
+  align-items: start;
+}
+
+.noteTitle {
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.notes p {
+  margin: 0 0 14px;
+  font-size: 10.5px;
+  color: #475569;
+  line-height: 1.5;
+  max-width: 340px;
+}
+
+.bank {
+  font-size: 10.5px;
+  color: #475569;
+}
+
+.iban {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 2px;
+}
+
+.totals {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.trow {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.trow + .trow {
+  border-top: 1px solid #f1f5f9;
+}
+
+.trow b {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  color: #334155;
+}
+
+.total {
+  background: color-mix(in srgb, var(--c) 10%, white);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 12.5px;
+  border-top: 1.5px solid color-mix(in srgb, var(--c) 40%, white);
+}
+
+.total b {
+  color: var(--c);
+  font-size: 13.5px;
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.hash {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  min-width: 0;
+}
+
+.qr {
+  width: 52px;
+  height: 52px;
+  border-radius: 7px;
+  flex: none;
+  background:
+    linear-gradient(90deg, #0f172a 25%, transparent 25% 50%, #0f172a 50% 75%, transparent 75%) 0 0 / 16px 16px,
+    linear-gradient(#0f172a 25%, transparent 25% 50%, #0f172a 50% 75%, transparent 75%) 0 0 / 16px 16px,
+    #fff;
+  border: 3px solid #0f172a;
+}
+
+.footLabel {
+  font-size: 8.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.foot .mono {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.tiny {
+  font-size: 8.5px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.sign {
+  text-align: center;
+  flex: none;
+}
+
+.signLine {
+  width: 168px;
+  border-bottom: 1px solid #94a3b8;
+  height: 34px;
+  margin-bottom: 5px;
+}
+
+.pageFoot {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 8.5px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ═══ Variantes ═══ */
+
+.tplClassico::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: var(--c);
+}
+.tplClassico .card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 14px;
+}
+.tplClassico .items th {
+  background: var(--c);
+  color: #fff;
+  border-bottom: 0;
+}
+.tplClassico .foot {
+  background: var(--c);
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  padding: 16px 18px;
+  margin-top: 26px;
+}
+.tplClassico .foot .mono,
+.tplClassico .foot .tiny,
+.tplClassico .foot .footLabel {
+  color: rgba(255, 255, 255, 0.85);
+}
+.tplClassico .qr {
+  border-color: #fff;
+  background-color: #fff;
+}
+
+.tplModerno .head {
+  border-bottom: 2px solid var(--c);
+  padding-bottom: 20px;
+}
+.tplModerno .items th {
+  background: transparent;
+  color: #94a3b8;
+  border-bottom: 1.5px solid #cbd5e1;
+}
+.tplModerno .items td {
+  border-bottom: 1px solid #f1f5f9;
+}
+.tplModerno .totals {
+  border: 0;
+  background: transparent;
+}
+.tplModerno .trow {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tplModerno .total {
+  background: transparent;
+  border-top: 2px solid var(--c);
+}
+
+.tplExecutivo .head {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, white), #fff);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+}
+.tplExecutivo .logo {
+  border-radius: 999px;
+}
+.tplExecutivo .card {
+  border-left: 4px solid var(--c);
+  background: #f8fafc;
+  border-radius: 0 9px 9px 0;
+  padding: 14px 16px;
+}
+.tplExecutivo .items th {
+  background: color-mix(in srgb, var(--c) 12%, white);
+  color: var(--c);
+}
+.tplExecutivo .total {
+  background: var(--c);
+  color: #fff;
+  border-top: 0;
+}
+.tplExecutivo .total b {
+  color: #fff;
+}
+
+.tplCompacto {
+  font-size: 11.5px;
+}
+.tplCompacto .sheetInner {
+  padding: 30px 32px 24px;
+}
+.tplCompacto::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: var(--c);
+}
+.tplCompacto .head {
+  padding-bottom: 12px;
+}
+.tplCompacto .logo {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  border-radius: 9px;
+}
+.tplCompacto .brandName {
+  font-size: 15px;
+}
+.tplCompacto .docType {
+  font-size: 15px;
+}
+.tplCompacto .parties {
+  padding: 12px 0;
+  gap: 12px;
+}
+.tplCompacto .items th {
+  padding: 6px 7px;
+}
+.tplCompacto .items td {
+  padding: 6px 7px;
+  font-size: 10.5px;
+}
+.tplCompacto .bottom {
+  margin-top: 14px;
+  grid-template-columns: 1fr 250px;
+  gap: 18px;
+}
+.tplCompacto .notes p {
+  margin-bottom: 8px;
+}
+.tplCompacto .foot {
+  padding-top: 14px;
+  margin-top: 18px;
+}
+.tplCompacto .pageFoot {
+  margin-top: 10px;
+}
+
+.tplStudio::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 12px;
+  background: var(--c);
+}
+.tplStudio .sheetInner {
+  padding-left: 68px;
+  padding-top: 56px;
+}
+.tplStudio .head {
+  border-bottom: 0;
+  padding-bottom: 34px;
+}
+.tplStudio .brandName {
+  font-size: 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.tplStudio .logo {
+  border-radius: 0;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+}
+.tplStudio .parties {
+  border-top: 0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 0 26px;
+  margin-bottom: 10px;
+}
+.tplStudio .items th {
+  background: transparent;
+  border-bottom: 2px solid var(--c);
+  color: #94a3b8;
+}
+.tplStudio .items td {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 11px 8px;
+}
+.tplStudio .totals {
+  border: 0;
+  background: transparent;
+}
+.tplStudio .trow {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tplStudio .total {
+  background: transparent;
+  border-top: 2px solid var(--c);
+}
+
+.tplNordic {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.tplNordic .head {
+  border-top: 3px double var(--c);
+  border-bottom: 1px solid #cbd5e1;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.tplNordic .brandName {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  font-size: 20px;
+}
+.tplNordic .logo {
+  border-radius: 0;
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+.tplNordic .docType {
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.tplNordic .docNum,
+.tplNordic .mono {
+  font-family: ui-monospace, monospace;
+}
+.tplNordic .parties {
+  border-top: 0;
+  padding: 22px 0;
+}
+.tplNordic .cardLabel {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.tplNordic .items th {
+  background: transparent;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  color: #64748b;
+  font-weight: 700;
+}
+.tplNordic .items td {
+  border-bottom: 1px solid #eef2f7;
+}
+.tplNordic .totals {
+  border: 0;
+  background: transparent;
+}
+.tplNordic .trow {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tplNordic .total {
+  background: transparent;
+  border-top: 1px solid #cbd5e1;
+}
+.tplNordic .foot {
+  border-top: 3px double var(--c);
+}
+
+.tplBold .sheetInner {
+  padding: 0 0 30px;
+}
+.tplBold .head {
+  background: var(--c);
+  color: #fff;
+  padding: 38px 52px 30px;
+  margin: 0;
+}
+.tplBold .brandName {
+  color: #fff;
+  font-size: 22px;
+}
+.tplBold .brandLine {
+  color: rgba(255, 255, 255, 0.8);
+}
+.tplBold .logo {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tplBold .docType {
+  color: #fff;
+}
+.tplBold .docNum {
+  color: rgba(255, 255, 255, 0.85);
+}
+.tplBold .docRow {
+  color: rgba(255, 255, 255, 0.7);
+}
+.tplBold .docRow b {
+  color: #fff;
+}
+.tplBold .badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.tplBold .parties {
+  margin: 0 52px;
+  border-top: 0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 22px 0;
+}
+.tplBold .cardLabel {
+  color: var(--c);
+}
+.tplBold .items {
+  margin: 0 52px;
+}
+.tplBold .items th {
+  background: #0f172a;
+  color: #fff;
+  border-bottom: 0;
+}
+.tplBold .bottom {
+  margin: 22px 52px 0;
+}
+.tplBold .total {
+  background: #0f172a;
+  color: #fff;
+  border-top: 0;
+}
+.tplBold .total b {
+  color: #fff;
+}
+.tplBold .foot {
+  margin: auto 52px 0;
+  border-top: 0;
+  background: var(--c);
+  color: #fff;
+  border-radius: 9px;
+  padding: 16px 18px;
+}
+.tplBold .foot .mono,
+.tplBold .foot .tiny,
+.tplBold .foot .footLabel {
+  color: rgba(255, 255, 255, 0.85);
+}
+.tplBold .qr {
+  border-color: #fff;
+}
+.tplBold .pageFoot {
+  margin: 16px 52px 0;
+}
+
+.tplGrid .parties {
+  gap: 14px;
+  border-top: 0;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.tplGrid .card {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 9px;
+  padding: 14px;
+}
+.tplGrid .doc {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 9px;
+  padding: 14px;
+  min-width: 220px;
+}
+.tplGrid .docRow b {
+  min-width: 74px;
+}
+.tplGrid .items th {
+  background: var(--c);
+  color: #fff;
+  border-bottom: 0;
+}
+.tplGrid .items td {
+  border-bottom: 1px solid #eef2f7;
+}
+.tplGrid .totals {
+  border: 0;
+  background: transparent;
+  display: grid;
+  gap: 0;
+}
+.tplGrid .trow {
+  border: 1px solid #e2e8f0;
+  border-bottom: 0;
+  padding: 8px 14px;
+}
+.tplGrid .trow + .trow {
+  border-top: 0;
+}
+.tplGrid .total {
+  border: 1.5px solid var(--c);
+  background: color-mix(in srgb, var(--c) 8%, white);
+}

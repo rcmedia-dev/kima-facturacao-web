@@ -4,30 +4,30 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-xl font-semibold text-sm whitespace-nowrap transition-all duration-200 outline-none select-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg font-semibold text-[13px] whitespace-nowrap transition-colors duration-150 outline-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm hover:shadow-md",
+          "bg-primary hover:bg-primary/90 text-primary-foreground shadow-none",
         outline:
-          "border border-slate-300 dark:border-slate-700 bg-transparent text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:border-blue-400 dark:hover:text-blue-400",
+          "border border-border bg-transparent text-foreground hover:border-primary/50 hover:text-primary hover:bg-accent",
         secondary:
-          "bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 focus:ring-slate-400",
+          "bg-muted text-foreground border border-border hover:bg-muted/70",
         ghost:
-          "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-slate-400",
+          "text-muted-foreground hover:bg-muted hover:text-foreground",
         destructive:
-          "bg-red-600 hover:bg-red-700 text-white shadow-sm focus:ring-red-500",
+          "bg-red-600 hover:bg-red-700 text-white shadow-none",
         success:
-          "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm focus:ring-emerald-500",
-        link: "text-blue-600 dark:text-blue-400 underline-offset-4 hover:underline",
+          "bg-emerald-600 hover:bg-emerald-700 text-white shadow-none",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-4 py-2.5 gap-2",
-        xs: "h-8 px-2.5 text-xs rounded-lg gap-1",
-        sm: "h-9 px-3 text-xs rounded-xl gap-1.5",
-        lg: "h-13 px-6 py-3 text-base rounded-xl gap-2",
-        icon: "size-10 rounded-xl",
+        default: "h-10 px-3.5 py-2 gap-1.5",
+        xs: "h-7 px-2 text-[11.5px] rounded-md gap-1",
+        sm: "h-8 px-2.5 text-xs rounded-lg gap-1.5",
+        lg: "h-11 px-5 py-2.5 text-sm rounded-lg gap-2",
+        icon: "size-9 rounded-lg",
         "icon-xs": "size-7 rounded-lg",
         "icon-sm": "size-8 rounded-lg",
         "icon-lg": "size-11 rounded-xl",

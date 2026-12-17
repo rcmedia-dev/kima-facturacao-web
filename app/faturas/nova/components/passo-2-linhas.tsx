@@ -20,6 +20,12 @@ import {
 
 import { TipoDocumento } from "@/lib/types";
 
+function parseNumero(texto: string): number {
+  const normalizado = texto.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  const valor = parseFloat(normalizado);
+  return isNaN(valor) ? 0 : valor;
+}
+
 interface Passo2LinhasProps {
   linhas: FaturaLinha[];
   onUpdateLinhas: (linhas: FaturaLinha[]) => void;
@@ -42,11 +48,35 @@ export function Passo2Linhas({
   const store = useAppStore();
   const [artigoId, setArtigoId] = useState<string>("");
   const [quantidade, setQuantidade] = useState<string>("1");
+  const [descricao, setDescricao] = useState<string>("");
+  const [precoTexto, setPrecoTexto] = useState<string>("");
+  const [desconto, setDesconto] = useState<string>("0");
+  const [retencao, setRetencao] = useState<string>("0");
+  const [taxaIVA, setTaxaIVA] = useState<"0" | "7" | "14">("14");
+  const [motivoIsencao, setMotivoIsencao] = useState<string>("");
   const [showArtigoModal, setShowArtigoModal] = useState(false);
 
   const isRetificacao = tipoDocumento === "NotaCredito" || tipoDocumento === "NotaDebito";
 
   const quantidadeNumerica = parseInt(quantidade, 10) || 0;
+  const precoNumerico = parseNumero(precoTexto);
+  const descontoNumerico = Math.min(100, Math.max(0, parseNumero(desconto)));
+  const retencaoNumerica = Math.min(100, Math.max(0, parseNumero(retencao)));
+  const totalLiquidoPreview = quantidadeNumerica * precoNumerico * (1 - descontoNumerico / 100);
+  const totalLinhaPreview =
+    totalLiquidoPreview * (1 + Number(taxaIVA) / 100) * (1 - retencaoNumerica / 100);
+
+  const selecionarArtigo = (id: string) => {
+    setArtigoId(id);
+    const artigo = store.getArtigoPorId(id);
+    if (!artigo) return;
+    setDescricao(artigo.descricao);
+    setPrecoTexto(String(artigo.preco).replace(".", ","));
+    setDesconto(String(artigo.desconto ?? 0));
+    setRetencao(String(artigo.retencao ?? 0));
+    setTaxaIVA(String(artigo.taxaIVA) as "0" | "7" | "14");
+    setMotivoIsencao(artigo.motivoIsencao ?? "");
+  };
 
   const handleAddLinha = () => {
     if (!artigoId || quantidadeNumerica <= 0) return;
@@ -57,17 +87,26 @@ export function Passo2Linhas({
     const novaLinha: FaturaLinha = {
       id: `linha-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       artigoId: artigo.id,
-      descricao: artigo.descricao,
+      descricao: descricao.trim() || artigo.descricao,
       quantidade: quantidadeNumerica,
-      preco: artigo.preco,
-      taxaIVA: artigo.taxaIVA,
+      preco: precoNumerico,
+      taxaIVA: Number(taxaIVA) as 0 | 7 | 14,
       unidadeMedida: artigo.unidadeMedida || "UN",
-      total: quantidadeNumerica * artigo.preco,
+      total: totalLiquidoPreview,
+      desconto: descontoNumerico,
+      retencao: retencaoNumerica,
+      motivoIsencao: motivoIsencao.trim() || undefined,
     };
 
     onUpdateLinhas([...linhas, novaLinha]);
     setArtigoId("");
     setQuantidade("1");
+    setDescricao("");
+    setPrecoTexto("");
+    setDesconto("0");
+    setRetencao("0");
+    setTaxaIVA("14");
+    setMotivoIsencao("");
   };
 
   const handleDeleteLinha = (id: string) => {
@@ -78,9 +117,10 @@ export function Passo2Linhas({
   const totalIVA = linhas.reduce((sum, l) => {
     return sum + (l.total * l.taxaIVA) / 100;
   }, 0);
-  const total = subtotal + totalIVA;
-
-  const artigoSelecionado = artigoId ? store.getArtigoPorId(artigoId) : null;
+  const totalRetencao = linhas.reduce((sum, l) => {
+    return sum + (l.total * (l.retencao ?? 0)) / 100;
+  }, 0);
+  const total = subtotal + totalIVA - totalRetencao;
 
   return (
     <div className="space-y-5">
@@ -138,7 +178,7 @@ export function Passo2Linhas({
         ) : (
           <>
             <div className="w-full">
-              <Select value={artigoId} onValueChange={(v) => setArtigoId(v ?? "")}>
+              <Select value={artigoId} onValueChange={(v) => selecionarArtigo(v ?? "")}>
                 <SelectTrigger className="h-11 w-full border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950">
                   <SelectValue placeholder="Escolha um artigo ou serviço...">
                     {artigoId ? (() => {
@@ -178,47 +218,123 @@ export function Passo2Linhas({
               Não encontrou? Adicionar novo artigo
             </button>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  Quantidade
-                </label>
-                <Input
-                  inputMode="numeric"
-                  value={quantidade}
-                  onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, ""))}
-                  className="h-11 border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950"
-                />
-              </div>
+            {artigoId && (
+              <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/40">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    Descrição dos bens ou serviços
+                  </label>
+                  <Input
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                    placeholder="Descrição a imprimir no documento"
+                    className="h-11 border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950"
+                  />
+                </div>
 
-              <Button
-                onClick={handleAddLinha}
-                disabled={!artigoId || quantidadeNumerica <= 0}
-                className="h-11 whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700"
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Adicionar Linha
-              </Button>
-            </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Quantidade
+                    </label>
+                    <Input
+                      inputMode="numeric"
+                      value={quantidade}
+                      onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, ""))}
+                      className="h-11 border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Preço unitário (AOA)
+                    </label>
+                    <Input
+                      inputMode="decimal"
+                      value={precoTexto}
+                      onChange={(e) => setPrecoTexto(e.target.value.replace(/[^\d.,]/g, ""))}
+                      placeholder="0"
+                      className="h-11 border-slate-300 bg-white text-right font-mono text-sm dark:border-slate-700 dark:bg-slate-950"
+                    />
+                  </div>
+                </div>
 
-            {artigoSelecionado && (
-              <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                <span>
-                  Preço unit.:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {formatMoedaAOA(artigoSelecionado.preco)}
-                  </strong>{" "}
-                  · IVA:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {artigoSelecionado.taxaIVA}%
-                  </strong>
-                </span>
-                <span>
-                  Subtotal da linha:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {formatMoedaAOA(artigoSelecionado.preco * quantidadeNumerica)}
-                  </strong>
-                </span>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Desconto (%)
+                    </label>
+                    <Input
+                      inputMode="decimal"
+                      value={desconto}
+                      onChange={(e) => setDesconto(e.target.value.replace(/[^\d.,]/g, ""))}
+                      placeholder="0"
+                      className="h-11 border-slate-300 bg-white text-right font-mono text-sm dark:border-slate-700 dark:bg-slate-950"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Retenção na fonte (%)
+                    </label>
+                    <Input
+                      inputMode="decimal"
+                      value={retencao}
+                      onChange={(e) => setRetencao(e.target.value.replace(/[^\d.,]/g, ""))}
+                      placeholder="0"
+                      className="h-11 border-slate-300 bg-white text-right font-mono text-sm dark:border-slate-700 dark:bg-slate-950"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Taxa de IVA
+                    </label>
+                    <Select
+                      value={taxaIVA}
+                      onValueChange={(v) => setTaxaIVA((v ?? "14") as "0" | "7" | "14")}
+                    >
+                      <SelectTrigger className="h-11 w-full border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">0% (Isento / não sujeito)</SelectItem>
+                        <SelectItem value="7">7%</SelectItem>
+                        <SelectItem value="14">14%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {taxaIVA === "0" && (
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                        Motivo de isenção / exclusão
+                      </label>
+                      <Input
+                        value={motivoIsencao}
+                        onChange={(e) => setMotivoIsencao(e.target.value)}
+                        placeholder="ex: Isento ao abrigo do Art. 12.º do CIVA"
+                        className="h-11 border-slate-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-950"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Total a pagar da linha:{" "}
+                    <strong className="font-mono text-slate-900 dark:text-white">
+                      {formatMoedaAOA(totalLinhaPreview)}
+                    </strong>
+                  </div>
+                  <Button
+                    onClick={handleAddLinha}
+                    disabled={!artigoId || quantidadeNumerica <= 0}
+                    className="h-11 whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    Adicionar Linha
+                  </Button>
+                </div>
               </div>
             )}
           </>
@@ -246,13 +362,15 @@ export function Passo2Linhas({
                   <TableHead className="text-center text-xs font-semibold">Qtd</TableHead>
                   <TableHead className="text-right text-xs font-semibold">Preço Unit.</TableHead>
                   <TableHead className="text-center text-xs font-semibold">IVA</TableHead>
+                  <TableHead className="text-center text-xs font-semibold">Desc.</TableHead>
+                  <TableHead className="text-center text-xs font-semibold">Ret.</TableHead>
                   <TableHead className="text-right text-xs font-semibold">Total c/ IVA</TableHead>
                   <TableHead className="w-14 text-center text-xs font-semibold" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {linhas.map((linha) => {
-                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+                  const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
                   return (
                     <TableRow key={linha.id} className="hover:bg-blue-50/20 dark:hover:bg-blue-950/20">
                       <TableCell className="text-sm font-medium text-slate-900 dark:text-white">
@@ -273,6 +391,12 @@ export function Passo2Linhas({
                         >
                           {linha.taxaIVA}%
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-center text-xs font-mono text-slate-500">
+                        {linha.desconto ? `${linha.desconto}%` : "—"}
+                      </TableCell>
+                      <TableCell className="text-center text-xs font-mono text-slate-500">
+                        {linha.retencao ? `${linha.retencao}%` : "—"}
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm font-bold text-slate-900 dark:text-white">
                         {formatMoedaAOA(totalLinhaComIVA)}
@@ -295,7 +419,7 @@ export function Passo2Linhas({
 
           <div className="space-y-3 md:hidden">
             {linhas.map((linha) => {
-              const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+              const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
               return (
                 <div key={linha.id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex items-start justify-between gap-3">
@@ -355,6 +479,12 @@ export function Passo2Linhas({
               <span>IVA</span>
               <span className="font-mono">{formatMoedaAOA(totalIVA)}</span>
             </div>
+            {totalRetencao > 0 && (
+              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                <span>Retenção na fonte</span>
+                <span className="font-mono">−{formatMoedaAOA(totalRetencao)}</span>
+              </div>
+            )}
             <div className="flex justify-between font-bold text-base text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700 pt-2 mt-1">
               <span>TOTAL</span>
               <span className="font-mono text-blue-600 dark:text-blue-400">

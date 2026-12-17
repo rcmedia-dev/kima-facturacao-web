@@ -14,9 +14,11 @@ import {
   ChevronRight,
   BarChart3,
   UserCog,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProfileDropdown } from "@/components/profile-dropdown";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { usePermissions } from "@/hooks/use-permissions";
 import type { Permission } from "@/lib/types";
 
@@ -30,7 +32,7 @@ interface SidebarProps {
 interface NavItem {
   href: string;
   label: string;
-  icon: any;
+  icon: LucideIcon;
   permission?: Permission;
 }
 
@@ -54,7 +56,7 @@ const navItems: { section: string; items: NavItem[] }[] = [
     section: "Financeiro",
     items: [
       { href: "/despesas",    label: "Despesas",           icon: Wallet, permission: "expenses.view" },
-      { href: "/relatorios",  label: "Relatórios & SAF-T", icon: BarChart3, permission: "reports.view" },
+      { href: "/relatorios",  label: "Relatórios", icon: BarChart3, permission: "reports.view" },
     ],
   },
   {
@@ -81,8 +83,11 @@ export function Sidebar({
       ...group,
       items: group.items.filter((item) => {
         if (!item.permission) return true;
-        if (!loaded) return false;
-        if (!permissions) return false;
+        // Enquanto as permissões não estão disponíveis mostramos o menu
+        // completo (as rotas continuam a ser protegidas no servidor e no
+        // ProtectedRoute). Evita que a sidebar fique vazia se o pedido
+        // de permissões falhar ou demorar.
+        if (!loaded || !permissions) return true;
         return permissions.includes(item.permission);
       }),
     }))
@@ -93,36 +98,39 @@ export function Sidebar({
       {/* Overlay Mobile */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/70 backdrop-blur-sm md:hidden animate-fade-in"
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm md:hidden animate-fade-in"
           onClick={onCloseMobile}
         />
       )}
 
-      {/* Sidebar Container — 280px conforme Design System */}
+      {/* Sidebar Container */}
       <aside
         className={cn(
           "fixed top-0 bottom-0 left-0 z-50 flex flex-col",
-          "bg-blue-600",
-          "border-r border-blue-700/50",
-          "shadow-sm sidebar-transition",
+          "bg-sidebar text-sidebar-foreground",
+          "border-r border-sidebar-border",
+          "sidebar-transition",
           collapsed ? "w-20" : "w-[280px]",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
         {/* ── HEADER / BRAND ─────────────────────────────── */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-sidebar-border">
           <Link
             href="/dashboard"
-            className="flex items-center gap-3 overflow-hidden font-bold transition-opacity hover:opacity-90"
+            className="flex items-center gap-2.5 overflow-hidden transition-opacity hover:opacity-90"
             onClick={onCloseMobile}
           >
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-white text-blue-700 font-extrabold text-base shadow-md shrink-0">
+            <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-extrabold text-[13px] shadow-sm shrink-0">
               K
             </div>
             {!collapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold tracking-tight text-white truncate">
-                  Kima <span className="text-blue-100">Factura</span>
+                <span className="text-[15px] font-bold tracking-tight text-sidebar-foreground truncate leading-tight">
+                  Kima <span className="text-blue-400">Factura</span>
+                </span>
+                <span className="text-[10.5px] text-sidebar-muted truncate">
+                  Facturação Certificada · AGT
                 </span>
               </div>
             )}
@@ -130,21 +138,24 @@ export function Sidebar({
 
           <button
             onClick={onToggleCollapse}
-            className="hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors"
+            className="hidden md:flex items-center justify-center w-7 h-7 rounded-md text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
             title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
           >
-            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
           </button>
         </div>
 
         {/* ── NAVEGAÇÃO PRINCIPAL ────────────────────────── */}
-        <nav className="flex-1 px-4 py-4 space-y-6 overflow-y-auto">
-          {filteredNavItems.map((group) => (
-            <div key={group.section}>
+        <nav className="flex-1 px-3 py-3 overflow-y-auto">
+          {filteredNavItems.map((group, groupIndex) => (
+            <div key={group.section} className={groupIndex > 0 ? "mt-5" : undefined}>
               {!collapsed && (
-                <p className="text-[10px] font-semibold text-blue-100/90 uppercase tracking-wider px-3 mb-2">
+                <p className="text-[10.5px] font-semibold text-sidebar-muted/80 uppercase tracking-[0.08em] px-2.5 pb-1.5">
                   {group.section}
                 </p>
+              )}
+              {collapsed && groupIndex > 0 && (
+                <div className="h-px bg-sidebar-border mx-2 mb-2" />
               )}
 
               <div className="space-y-0.5">
@@ -161,22 +172,21 @@ export function Sidebar({
                       onClick={onCloseMobile}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group relative",
+                        "flex items-center gap-2.5 rounded-lg text-[13.5px] transition-colors duration-150 group relative",
+                        collapsed ? "justify-center px-0 h-10" : "px-2.5 py-2.5",
                         isActive
-                          ? "bg-white text-blue-700 shadow-sm font-semibold"
-                          : "text-blue-50 hover:bg-white/15 hover:text-white"
+                          ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                          : "text-sidebar-muted font-medium hover:bg-sidebar-accent hover:text-sidebar-foreground"
                       )}
                     >
                       <Icon
                         size={18}
                         className={cn(
                           "shrink-0 transition-colors",
-                          isActive
-                            ? "text-blue-600"
-                            : "text-blue-100 group-hover:text-white"
+                          isActive ? "text-primary-foreground" : "text-sidebar-muted group-hover:text-sidebar-foreground"
                         )}
                       />
-                      {!collapsed && <span>{item.label}</span>}
+                      {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   );
                 })}
@@ -186,7 +196,8 @@ export function Sidebar({
         </nav>
 
         {/* ── RODAPÉ ─────────────────────────────────────── */}
-        <div className="px-4 py-4 border-t border-white/10">
+        <div className="px-3 py-3 border-t border-sidebar-border space-y-1">
+          <ThemeToggle collapsed={collapsed} />
           <ProfileDropdown collapsed={collapsed} variant="sidebar" />
         </div>
       </aside>

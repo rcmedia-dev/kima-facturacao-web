@@ -8,23 +8,30 @@ import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { MoreVertical, CheckCircle2, Clock, Trash2, ChevronLeft, ChevronRight, FileText, AlertTriangle } from "lucide-react";
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useToastContext } from "@/components/ui/toast";
-import { FaturaDrawer } from "./fatura-drawer";
 import { emissaoForaDoPrazo } from "@/lib/utils";
 import { AGTStatusBadge } from "@/components/agt-status-badge";
 
 interface FaturaTableProps {
   faturas: Fatura[];
   itemsPerPage?: number;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
-export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
+export function FaturaTable({
+  faturas,
+  itemsPerPage = 20,
+  canUpdate = true,
+  canDelete = true,
+}: FaturaTableProps) {
   const getClientePorId = useAppStore((s) => s.getClientePorId);
   const deleteFatura = useAppStore((s) => s.deleteFatura);
   const updateFatura = useAppStore((s) => s.updateFatura);
   const { success, error } = useToastContext();
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedFatura, setSelectedFatura] = useState<Fatura | null>(null);
 
   const totalPages = Math.ceil(faturas.length / itemsPerPage) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
@@ -135,7 +142,7 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
               return (
                 <div
                   key={fatura.id}
-                  onClick={() => setSelectedFatura(fatura)}
+                  onClick={() => router.push(`/faturas/${fatura.id}`)}
                   className={cn(
                     "mx-4 mb-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm cursor-pointer transition-all active:scale-[0.98] border-l-[3px]",
                     statusColor
@@ -219,16 +226,18 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
       <div className="hidden sm:block">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-blue-600 text-white">
-              <TableRow className="border-b border-blue-700">
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Nº Documento</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Cliente</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Data Emissão</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Vencimento</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Total (AOA)</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-center">Status</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-center">AGT</TableHead>
-                <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-center w-20">Ações</TableHead>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nº Documento</TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Data Emissão</TableHead>
+                <TableHead>Vencimento</TableHead>
+                <TableHead className="text-right">Total (AOA)</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-center">AGT</TableHead>
+                {(canUpdate || canDelete) && (
+                  <TableHead className="text-center w-20">Ações</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -239,7 +248,7 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
                 return (
                   <TableRow
                     key={fatura.id}
-                    onClick={() => setSelectedFatura(fatura)}
+                    onClick={() => router.push(`/faturas/${fatura.id}`)}
                     className={cn(
                       "cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800/80",
                       index % 2 !== 0 && "bg-slate-50/60 dark:bg-slate-800/20",
@@ -277,6 +286,7 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
                     <TableCell className="text-center whitespace-nowrap">
                       <AGTStatusBadge estado={fatura.statusAGT as any} />
                     </TableCell>
+                    {(canUpdate || canDelete) && (
                     <TableCell className="text-center">
                       <MenuPrimitive.Root>
                         <MenuPrimitive.Trigger
@@ -294,6 +304,8 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
                             className="isolate z-50"
                           >
                             <MenuPrimitive.Popup className="relative min-w-[190px] origin-(--transform-origin) rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-1.5 animate-scale-in">
+                              {canUpdate && (
+                              <>
                               <MenuPrimitive.Item
                                 onClick={async (e) => {
                                   e.stopPropagation();
@@ -330,9 +342,14 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
                                 <Clock size={16} className="shrink-0" />
                                 Fatura pendente
                               </MenuPrimitive.Item>
+                              </>
+                              )}
 
-                              <MenuPrimitive.Separator className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                              {canUpdate && canDelete && (
+                                <MenuPrimitive.Separator className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                              )}
 
+                              {canDelete && (
                               <MenuPrimitive.Item
                                 onClick={async (e) => {
                                   e.stopPropagation();
@@ -353,11 +370,13 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
                                 <Trash2 size={16} className="shrink-0" />
                                 Eliminar fatura
                               </MenuPrimitive.Item>
+                              )}
                             </MenuPrimitive.Popup>
                           </MenuPrimitive.Positioner>
                         </MenuPrimitive.Portal>
                       </MenuPrimitive.Root>
                     </TableCell>
+                    )}
                   </TableRow>
                 );
               })}
@@ -414,8 +433,6 @@ export function FaturaTable({ faturas, itemsPerPage = 20 }: FaturaTableProps) {
         </div>
       </div>
 
-      {/* Drawer de detalhes da fatura */}
-      <FaturaDrawer fatura={selectedFatura} onClose={() => setSelectedFatura(null)} />
     </div>
   );
 }

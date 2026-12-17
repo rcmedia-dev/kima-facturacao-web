@@ -70,6 +70,9 @@ export interface Artigo {
   ultimaAtualizacao: Date;
   ativo: boolean;
   tipo?: TipoArtigo; // Produto | Serviço
+  desconto?: number; // % de desconto por omissão aplicado às linhas do documento
+  retencao?: number; // % de retenção na fonte por omissão (0 quando não aplicável)
+  motivoIsencao?: string; // Motivo de isenção/exclusão quando taxaIVA = 0
 }
 
 export interface MovimentoStock {
@@ -89,8 +92,11 @@ export interface FaturaLinha {
   quantidade: number;
   preco: number; // preço unitário
   taxaIVA: 0 | 7 | 14;
-  total: number;
+  total: number; // valor líquido da linha (quantidade × preço, já com desconto), sem IVA
   unidadeMedida: UnidadeMedida;
+  desconto?: number; // % de desconto sobre o valor bruto
+  retencao?: number; // % de retenção na fonte sobre o valor líquido
+  motivoIsencao?: string; // Motivo de isenção/exclusão quando taxaIVA = 0
 }
 
 export interface Documento {
@@ -121,6 +127,7 @@ export interface Documento {
   observacoes: string;
   subtotal: number;
   totalIVA: number;
+  totalRetencao?: number; // Total retido na fonte (deduzido ao total a pagar)
   total: number;
   dataPagamento?: Date;
   hash?: string; // Código hash fiscal (Art. 10º j — DP 71/25)

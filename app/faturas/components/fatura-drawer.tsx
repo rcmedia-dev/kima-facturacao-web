@@ -234,7 +234,7 @@ export function FaturaDrawer({ fatura, onClose }: FaturaDrawerProps) {
                         </TableHeader>
                         <TableBody>
                           {displayFatura.linhas?.map((linha) => {
-                            const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100;
+                            const totalLinhaComIVA = linha.total + (linha.total * linha.taxaIVA) / 100 - (linha.total * (linha.retencao ?? 0)) / 100;
                             return (
                               <TableRow key={linha.id}>
                                 <TableCell className="text-xs font-medium whitespace-normal">{linha.descricao}</TableCell>

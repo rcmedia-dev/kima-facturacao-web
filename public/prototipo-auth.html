@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kima Factura — Acesso</title>
+<meta name="theme-color" content="#F4F6FB" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("kima-auth-theme");
+      var d = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (d) document.documentElement.dataset.theme = "dark";
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-2: #475569;
+    --muted: #94a3b8;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --primary: #2563eb;
+    --primary-700: #1d4ed8;
+    --primary-50: #eff6ff;
+    --emerald: #059669;
+    --emerald-50: #ecfdf5;
+    --red: #dc2626;
+    --ring: rgba(37, 99, 235, 0.18);
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    --bg: #070b14;
+    --surface: #0f172a;
+    --surface-2: #0b1220;
+    --text: #e2e8f0;
+    --text-2: #94a3b8;
+    --muted: #64748b;
+    --line: #1e293b;
+    --line-strong: #334155;
+    --primary: #3b82f6;
+    --primary-700: #2563eb;
+    --primary-50: rgba(37, 99, 235, 0.14);
+    --emerald: #34d399;
+    --emerald-50: rgba(16, 185, 129, 0.12);
+    --red: #f87171;
+    --ring: rgba(59, 130, 246, 0.28);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  button, input { font: inherit; }
+  .icon { width: 18px; height: 18px; flex: none; }
+  [hidden] { display: none !important; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100dvh;
+  }
+
+  /* ── Painel de marca ─────────────────────────────────────────── */
+  .brand {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 34px;
+    padding: 42px clamp(32px, 4vw, 58px);
+    color: #fff;
+    background: linear-gradient(168deg, #070c18 0%, #0b1730 48%, #12245c 100%);
+  }
+  .brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.16) 1px, transparent 0);
+    background-size: 24px 24px;
+    opacity: 0.45;
+  }
+  .orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+  .orb-a { width: 380px; height: 380px; top: -130px; right: -100px; background: rgba(37, 99, 235, 0.55); }
+  .orb-b { width: 300px; height: 300px; bottom: 16%; left: -130px; background: rgba(99, 102, 241, 0.3); }
+  .orb-c { width: 240px; height: 240px; top: 34%; right: 16%; background: rgba(16, 185, 129, 0.18); }
+
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; width: fit-content; }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--primary-700);
+    font-size: 22px;
+    font-weight: 900;
+  }
+  .logo-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .logo-text b { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .logo-text b em { font-style: normal; color: #93c5fd; }
+  .logo-text small {
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(191, 219, 254, 0.65);
+  }
+
+  .brand-main { position: relative; z-index: 1; max-width: 520px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(147, 197, 253, 0.18);
+    background: rgba(147, 197, 253, 0.08);
+    color: #bfdbfe;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+  .brand h1 {
+    margin: 20px 0 14px;
+    font-size: clamp(31px, 3.3vw, 45px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  .brand h1 span {
+    background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-main > p {
+    margin: 0;
+    max-width: 440px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: rgba(203, 213, 225, 0.78);
+  }
+  .features { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 15px; }
+  .features li { display: flex; align-items: flex-start; gap: 12px; }
+  .fi {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: #93c5fd;
+  }
+  .fi .icon { width: 16px; height: 16px; }
+  .features strong { display: block; font-size: 13.5px; font-weight: 600; color: #f1f5f9; }
+  .features small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: rgba(148, 163, 184, 0.82); }
+
+  .invoice-wrap { margin-top: 32px; max-width: 360px; animation: floaty 7s ease-in-out infinite; }
+  .invoice {
+    position: relative;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #fff;
+    color: #0f172a;
+    transform: rotate(-1.4deg);
+  }
+  .inv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .inv-brand { display: flex; align-items: center; gap: 9px; }
+  .inv-logo {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .inv-brand b { display: block; font-size: 9.5px; letter-spacing: -0.01em; }
+  .inv-brand span { display: block; margin-top: 1px; font-size: 7px; font-weight: 600; letter-spacing: 0.05em; color: #94a3b8; }
+  .inv-badge {
+    padding: 4px 7px;
+    border-radius: 999px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .inv-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-bottom: 10px; border-bottom: 1px solid #eef2f7; }
+  .inv-meta div { font-size: 7px; color: #94a3b8; }
+  .inv-meta b { display: block; margin-top: 2px; font-size: 8.5px; color: #0f172a; }
+  .inv-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 8px; }
+  .inv-row span:first-child { color: #64748b; }
+  .inv-row b { font-variant-numeric: tabular-nums; }
+  .inv-total { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef2f7; }
+  .inv-total span { font-size: 8px; font-weight: 600; color: #64748b; }
+  .inv-total b { font-size: 13px; letter-spacing: -0.02em; }
+  .inv-bar {
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 4px;
+    opacity: 0.8;
+    background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 7px, transparent 7px 9px);
+  }
+  .inv-chip {
+    position: absolute;
+    top: -14px;
+    right: -16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(15, 23, 42, 0.9);
+    color: #e2e8f0;
+    font-size: 8.5px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+  }
+  .inv-chip .icon { width: 11px; height: 11px; color: #34d399; }
+
+  .brand-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 10.5px;
+    color: rgba(148, 163, 184, 0.7);
+  }
+  .cert { display: flex; align-items: center; gap: 7px; font-weight: 600; color: #a7f3d0; }
+  .cert .icon { width: 14px; height: 14px; }
+
+  /* ── Painel do formulário ───────────────────────────────────── */
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 26px clamp(22px, 4.5vw, 64px) 20px;
+    background:
+      radial-gradient(900px 520px at 110% -10%, rgba(37, 99, 235, 0.07), transparent 60%),
+      var(--bg);
+  }
+  .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
+  .mobile-logo { display: none; align-items: center; gap: 10px; text-decoration: none; }
+  .mobile-logo .logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 18px;
+  }
+  .mobile-logo b { display: block; font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .mobile-logo small {
+    display: block;
+    margin-top: 1px;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-left: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s, transform 0.18s;
+  }
+  .theme-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+  .theme-toggle:active { transform: scale(0.96); }
+  .theme-toggle svg { width: 17px; height: 17px; }
+  .theme-toggle .sun { display: none; }
+  [data-theme="dark"] .theme-toggle .sun { display: block; }
+  [data-theme="dark"] .theme-toggle .moon { display: none; }
+
+  .form-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 486px;
+    margin: 0 auto;
+    padding: 34px 0 26px;
+  }
+  .card {
+    position: relative;
+    padding: 34px 34px 30px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--surface);
+  }
+  .view { display: none; animation: view-in 0.35s ease both; }
+  .view.is-active { display: block; }
+  .view-head { margin-bottom: 24px; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--primary-50);
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .kicker .icon { width: 12px; height: 12px; }
+  .view-head h2 { margin: 0; font-size: clamp(24px, 2.2vw, 29px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; }
+  .view-head p { margin: 9px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-2); }
+
+  .form { display: flex; flex-direction: column; gap: 15px; }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .label { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .auto-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .label-link { font-size: 12px; font-weight: 600; color: var(--primary); text-decoration: none; }
+  .label-link:hover { text-decoration: underline; }
+
+  .control {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    overflow: hidden;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: border-color 0.18s, background 0.18s;
+  }
+  .control > .icon { margin-left: 15px; color: var(--muted); transition: color 0.18s; }
+  .control input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 14px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .control input::placeholder { color: var(--muted); font-weight: 400; }
+  .control:focus-within { border-color: var(--primary); }
+  .control:focus-within > .icon { color: var(--primary); }
+  .control.is-invalid { border-color: var(--red); }
+  .control.is-valid { border-color: rgba(5, 150, 105, 0.55); background: var(--emerald-50); }
+  .control.is-valid > .icon { color: var(--emerald); }
+  .control--readonly { background: var(--surface-2); }
+  .control--readonly input { cursor: default; }
+  .control--readonly input::placeholder { font-size: 12px; }
+  .eye {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 100%;
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .eye:hover { color: var(--text); }
+  .eye .icon { width: 17px; height: 17px; }
+  .eye .eye-off { display: none; }
+  .eye.is-visible .eye-on { display: none; }
+  .eye.is-visible .eye-off { display: block; }
+
+  .hint { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .hint .icon { width: 13px; height: 13px; }
+  .hint.is-success { color: var(--emerald); }
+  .hint.is-error { color: var(--red); }
+  .spinner {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 99, 235, 0.25);
+    border-top-color: var(--primary);
+    animation: spin 0.7s linear infinite;
+  }
+  .spinner--light { border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+
+  .strength { margin-top: 1px; }
+  .meter { display: flex; gap: 5px; }
+  .meter i { height: 4px; flex: 1; border-radius: 99px; background: var(--line); transition: background 0.2s; }
+  .strength-label { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+  .strength-label b { font-weight: 700; color: var(--muted); }
+  .strength[data-level="1"] .meter i:nth-child(-n + 1) { background: #dc2626; }
+  .strength[data-level="1"] .strength-label b { color: #dc2626; }
+  .strength[data-level="2"] .meter i:nth-child(-n + 2) { background: #d97706; }
+  .strength[data-level="2"] .strength-label b { color: #d97706; }
+  .strength[data-level="3"] .meter i:nth-child(-n + 3) { background: #2563eb; }
+  .strength[data-level="3"] .strength-label b { color: #2563eb; }
+  .strength[data-level="4"] .meter i { background: #059669; }
+  .strength[data-level="4"] .strength-label b { color: #059669; }
+
+  .alert {
+    display: none;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .alert.is-visible { display: flex; }
+  .alert .icon { width: 16px; height: 16px; margin-top: 1px; }
+  .alert.is-error { background: rgba(220, 38, 38, 0.07); border-color: rgba(220, 38, 38, 0.22); color: #b91c1c; }
+  .alert.is-success { background: var(--emerald-50); border-color: rgba(5, 150, 105, 0.22); color: var(--emerald); }
+  .alert.is-info { background: var(--primary-50); border-color: rgba(37, 99, 235, 0.2); color: var(--primary); }
+  [data-theme="dark"] .alert.is-error { color: #fca5a5; border-color: rgba(248, 113, 113, 0.3); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 52px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.16s, background 0.16s, opacity 0.16s, border-color 0.16s;
+  }
+  .btn .icon { width: 17px; height: 17px; transition: transform 0.16s; }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-primary:hover .icon { transform: translateX(2px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-ghost { border-color: var(--line-strong); background: transparent; color: var(--text-2); }
+  .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+  .sep { height: 1px; margin: 22px 0 16px; background: var(--line); }
+  .invite-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .invite-line .icon { width: 14px; height: 14px; color: var(--primary); }
+  .invite-line a { color: var(--primary); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .invite-line a:hover { text-decoration: underline; }
+  .swap { margin: 22px 0 0; text-align: center; font-size: 12.5px; color: var(--text-2); }
+  .swap a { color: var(--primary); font-weight: 700; text-decoration: none; }
+  .swap a:hover { text-decoration: underline; }
+
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 13px;
+    border: 1px solid rgba(37, 99, 235, 0.16);
+    border-radius: 14px;
+    background: var(--primary-50);
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .banner .icon { width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+  .banner b { color: var(--text); }
+
+  .demo { margin: 0; text-align: center; font-size: 10.5px; color: var(--muted); }
+  .demo code {
+    padding: 2px 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+  }
+
+  .signup-steps { display: flex; align-items: center; gap: 8px; margin: -2px 0 18px; padding: 0; list-style: none; }
+  .signup-steps li { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .signup-steps li.step-line { flex: 1; min-width: 6px; height: 1px; padding: 0; border: 0; background: var(--line); }
+  .step-dot { display: grid; place-items: center; width: 21px; height: 21px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 9.5px; font-weight: 800; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .signup-steps li.is-active { color: var(--primary); }
+  .signup-steps li.is-active .step-dot { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .signup-steps li.is-done { color: var(--emerald); }
+  .signup-steps li.is-done .step-dot { border-color: rgba(5, 150, 105, 0.45); background: var(--emerald-50); color: var(--emerald); }
+
+  .signup-step { display: flex; flex-direction: column; gap: 15px; }
+  .nif-check { align-items: center; text-align: center; padding: 24px 0 8px; animation: view-in 0.25s ease both; }
+  .scan-ring { position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--primary); }
+  .scan-ring::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--primary); border-right-color: var(--primary); animation: spin 0.9s linear infinite; }
+  .scan-ring .icon { width: 28px; height: 28px; animation: pulse 1.2s ease-in-out infinite; }
+  .nif-check b { font-size: 14px; font-weight: 700; color: var(--text); }
+  .nif-check span { margin-top: 4px; font-size: 12px; color: var(--text-2); }
+  .scan-bar { width: 100%; max-width: 300px; height: 4px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: var(--line); }
+  .scan-bar i { display: block; width: 38%; height: 100%; border-radius: 999px; background: var(--primary); animation: scan 1.1s ease-in-out infinite; }
+
+  .company-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); animation: view-in 0.35s ease both; }
+  .company-head { display: flex; align-items: flex-start; gap: 11px; }
+  .company-avatar { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid rgba(5, 150, 105, 0.25); border-radius: 13px; background: var(--emerald-50); color: var(--emerald); }
+  .company-avatar .icon { width: 20px; height: 20px; }
+  .company-body { flex: 1; min-width: 0; }
+  .company-body b { display: block; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+  .company-body small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .verified { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border: 1px solid rgba(5, 150, 105, 0.25); border-radius: 999px; background: var(--emerald-50); color: var(--emerald); font-size: 8.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+  .verified .icon { width: 11px; height: 11px; }
+  .company-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .company-meta dt { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .company-meta dd { margin: 3px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
+  .company-actions { display: flex; flex-direction: column; gap: 8px; }
+
+  .company-summary { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid rgba(5, 150, 105, 0.22); border-radius: 12px; background: var(--emerald-50); animation: view-in 0.3s ease both; }
+  .company-summary > .icon { width: 16px; height: 16px; flex: none; color: var(--emerald); }
+  .company-summary div { flex: 1; min-width: 0; }
+  .company-summary b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--text); }
+  .company-summary small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--text-2); }
+  .company-summary button { padding: 4px; border: 0; background: transparent; color: var(--primary); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .company-summary button:hover { text-decoration: underline; }
+
+  @keyframes pulse { 0%, 100% { opacity: 0.55; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes scan { 0% { transform: translateX(-110%); } 100% { transform: translateX(360%); } }
+
+  .view.is-complete > .view-head,
+  .view.is-complete > .signup-steps,
+  .view.is-complete > .banner,
+  .view.is-complete > .form,
+  .view.is-complete > .legal,
+  .view.is-complete > .swap,
+  .view.is-complete > .demo { display: none; }
+  .view.is-complete > .success { display: block; }
+  .success { display: none; padding: 8px 0 2px; text-align: center; animation: view-in 0.3s ease both; }
+  .success-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border: 1px solid rgba(5, 150, 105, 0.25);
+    border-radius: 50%;
+    background: var(--emerald-50);
+    color: var(--emerald);
+  }
+  .success-icon .icon { width: 28px; height: 28px; }
+  .success h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .success p { max-width: 330px; margin: 8px auto 20px; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+
+  .legal { margin: 18px 0 0; text-align: center; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+  .legal a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+  .panel-foot { display: flex; align-items: center; justify-content: center; gap: 7px; padding-top: 8px; font-size: 10.5px; color: var(--muted); }
+  .panel-foot .icon { width: 12px; height: 12px; color: var(--emerald); }
+
+  /* ── Controlo do protótipo e toast ──────────────────────────── */
+  .proto {
+    position: fixed;
+    top: 22px;
+    right: 72px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #e2e8f0;
+    backdrop-filter: blur(10px);
+  }
+  .proto span {
+    padding: 0 7px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(148, 163, 184, 0.8);
+  }
+  .proto a {
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .proto a:hover { background: rgba(148, 163, 184, 0.16); color: #fff; }
+  .proto a.is-active { background: #2563eb; color: #fff; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+  .toast .icon { width: 15px; height: 15px; color: #34d399; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes view-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+  @media (max-height: 880px) and (min-width: 1024px) {
+    .invoice-wrap { display: none; }
+  }
+  @media (max-width: 1023px) {
+    .shell { grid-template-columns: 1fr; }
+    .brand { display: none; }
+    .mobile-logo { display: flex; }
+    .panel { padding: 18px clamp(16px, 5vw, 40px) 16px; }
+    .form-wrap { padding: 28px 0 22px; justify-content: flex-start; }
+  }
+  @media (max-width: 720px) {
+    .proto { left: 50%; right: auto; top: auto; bottom: 12px; transform: translateX(-50%); }
+    .panel { padding-bottom: 66px; }
+    .toast { bottom: 70px; }
+  }
+  @media (max-width: 540px) {
+    .card { padding: 24px 20px 22px; border-radius: 22px; }
+    .view-head { margin-bottom: 20px; }
+    .form { gap: 13px; }
+    .control, .btn { height: 50px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      <path d="M12 14.5v2" />
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3l18 18" />
+      <path d="M10.6 6.1A10.9 10.9 0 0 1 12 6c6 0 9.5 6 9.5 6a17.8 17.8 0 0 1-2.3 3" />
+      <path d="M6.6 6.6C4 8.4 2.5 12 2.5 12S6 18 12 18a10.4 10.4 0 0 0 4.1-.8" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 21V5.5A1.5 1.5 0 0 1 5.5 4h7A1.5 1.5 0 0 1 14 5.5V21" />
+      <path d="M14 10h4.5A1.5 1.5 0 0 1 20 11.5V21" />
+      <path d="M2.5 21h19" />
+      <path d="M7.5 8h3M7.5 12h3M7.5 16h3M17 14h.01M17 18h.01" />
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 9-9M17 6l2 2M14 9l2 2" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12.5 4.5 4.5L19 6.5" />
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 5 6v5.5c0 4.4 3 8.1 7 9.5 4-1.4 7-5.1 7-9.5V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V4M4 20h16" />
+      <path d="M8 16v-4M12 16V8M16 16v-6" />
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3.5 20a5.5 5.5 0 0 1 11 0" />
+      <path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.5a5.5 5.5 0 0 1 3.5 5.5" />
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5M12 16h.01" />
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+    </symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <!-- ── Marca ─────────────────────────────────────────────────── -->
+  <aside class="brand">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+
+    <a class="logo" href="#login">
+      <span class="logo-mark">K</span>
+      <span class="logo-text">
+        <b>Kima <em>Factura</em></b>
+        <small>Facturação certificada · AGT</small>
+      </span>
+    </a>
+
+    <div class="brand-main">
+      <span class="eyebrow"><span class="dot"></span> Plataforma de facturação</span>
+      <h1>Faturação simples.<br /><span>Gestão completa.</span></h1>
+      <p>Emita documentos fiscais conformes, acompanhe as suas vendas e tenha toda a empresa a funcionar num só lugar.</p>
+
+      <ul class="features">
+        <li>
+          <span class="fi"><svg class="icon"><use href="#i-file" /></svg></span>
+          <div><strong>Documentos conformes com a AGT</strong><small>Faturas, faturas-recibo e notas com validade fiscal.</small></div>
+        </li>
+        <li>
+          <span class="fi"><svg class="icon"><use href="#i-users" /></svg></span>
+          <div><strong>Toda a equipa a trabalhar junta</strong><small>Convide colaboradores e defina acessos por função.</small></div>
+        </li>
+        <li>
+          <span class="fi"><svg class="icon"><use href="#i-chart" /></svg></span>
+          <div><strong>Visão clara do negócio</strong><small>Faturação, pendentes e IVA em tempo real.</small></div>
+        </li>
+      </ul>
+
+      <div class="invoice-wrap">
+        <div class="invoice">
+          <div class="inv-chip"><svg class="icon"><use href="#i-shield" /></svg> Certificado AGT</div>
+          <div class="inv-head">
+            <div class="inv-brand">
+              <span class="inv-logo">K</span>
+              <div><b>KIMA SOLUÇÕES, LDA</b><span>NIF 5417082910</span></div>
+            </div>
+            <span class="inv-badge">PAGA</span>
+          </div>
+          <div class="inv-meta">
+            <div>DOCUMENTO<b>FT 2026/000001</b></div>
+            <div>EMISSÃO<b>09/09/2026</b></div>
+            <div>TOTAL<b>1.197.000,00 Kz</b></div>
+          </div>
+          <div class="inv-row"><span>Consultoria em Gestão Financeira</span><b>450.000,00 Kz</b></div>
+          <div class="inv-row"><span>Licenciamento Anual — Kima Fatura</span><b>180.000,00 Kz</b></div>
+          <div class="inv-row"><span>Formação de Utilizadores</span><b>150.000,00 Kz</b></div>
+          <div class="inv-total"><span>Total a pagar</span><b>1.197.000,00 Kz</b></div>
+          <div class="inv-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-foot">
+      <span class="cert"><svg class="icon"><use href="#i-shield" /></svg> Certificado AGT</span>
+      <span>© 2026 KIMA SaaS · RC Media</span>
+    </div>
+  </aside>
+
+  <!-- ── Formulários ───────────────────────────────────────────── -->
+  <main class="panel">
+    <div class="panel-top">
+      <a class="mobile-logo" href="#login">
+        <span class="logo-mark">K</span>
+        <span><b>Kima Factura</b><small>Facturação certificada · AGT</small></span>
+      </a>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Alternar modo claro e escuro">
+        <svg class="icon sun"><use href="#i-sun" /></svg>
+        <svg class="icon moon"><use href="#i-moon" /></svg>
+      </button>
+    </div>
+
+    <div class="form-wrap">
+      <div class="card">
+        <!-- ── LOGIN ─────────────────────────────────────────────── -->
+        <section class="view" data-view="login">
+          <header class="view-head">
+            <span class="kicker"><svg class="icon"><use href="#i-shield" /></svg> Acesso seguro</span>
+            <h2>Bem-vindo de volta</h2>
+            <p>Entre com o email e a palavra-passe da sua conta Kima.</p>
+          </header>
+
+          <form class="form" id="loginForm" novalidate>
+            <div class="alert" data-alert></div>
+
+            <div class="field">
+              <label class="label" for="loginEmail">Email</label>
+              <div class="control" data-control="loginEmail">
+                <svg class="icon"><use href="#i-mail" /></svg>
+                <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="nome@empresa.co.ao" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="loginPassword">Palavra-passe</label>
+                <a class="label-link" href="#" data-demo-action="Recuperação de palavra-passe disponível em breve.">Esqueceu-se?</a>
+              </div>
+              <div class="control" data-control="loginPassword">
+                <svg class="icon"><use href="#i-lock" /></svg>
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Introduza a sua palavra-passe" />
+                <button class="eye" type="button" data-eye="loginPassword" aria-label="Mostrar palavra-passe">
+                  <svg class="icon eye-on"><use href="#i-eye" /></svg>
+                  <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" type="submit">
+              <span class="spinner spinner--light" hidden></span>
+              <span class="btn-label">Entrar</span>
+              <svg class="icon"><use href="#i-arrow" /></svg>
+            </button>
+          </form>
+
+          <div class="sep"></div>
+          <p class="invite-line">
+            <svg class="icon"><use href="#i-key" /></svg>
+            Tem um código de convite?
+            <a href="#ativacao">Ativar conta</a>
+          </p>
+
+          <p class="swap">Ainda não tem conta? <a href="#registo">Criar conta da empresa</a></p>
+        </section>
+
+        <!-- ── REGISTO ───────────────────────────────────────────── -->
+        <section class="view" data-view="registo">
+          <header class="view-head">
+            <span class="kicker"><svg class="icon"><use href="#i-building" /></svg> Registo de empresa</span>
+            <h2>Criar conta</h2>
+            <p data-signup-subtitle>Comece por identificar a sua empresa. O nome é preenchido automaticamente a partir do NIF.</p>
+          </header>
+
+          <ol class="signup-steps" data-signup-steps>
+            <li data-step-indicator="nif" class="is-active"><span class="step-dot">1</span> NIF</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li data-step-indicator="empresa"><span class="step-dot">2</span> Empresa</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li data-step-indicator="conta"><span class="step-dot">3</span> Conta</li>
+          </ol>
+
+          <form class="form" id="registoForm" novalidate>
+            <div class="alert" data-alert></div>
+
+            <div class="signup-step" data-signup-panel="nif">
+              <div class="field">
+                <label class="label" for="registoNif">NIF da empresa</label>
+                <div class="control" data-control="registoNif">
+                  <svg class="icon"><use href="#i-hash" /></svg>
+                  <input id="registoNif" name="nif" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Ex.: 5417082910" />
+                </div>
+                <p class="hint" data-nif-hint>
+                  <svg class="icon"><use href="#i-info" /></svg>
+                  <span>Introduza os 10 dígitos do NIF para consultar a empresa.</span>
+                </p>
+              </div>
+
+              <button class="btn btn-primary" type="button" id="validarNifBtn" disabled>
+                <span class="spinner spinner--light" hidden></span>
+                <span class="btn-label">Validar NIF</span>
+                <svg class="icon"><use href="#i-arrow" /></svg>
+              </button>
+              <p class="demo">Demonstração: use o NIF <code>5417082910</code></p>
+            </div>
+
+            <div class="signup-step nif-check" data-signup-panel="validando" hidden>
+              <div class="scan-ring"><svg class="icon"><use href="#i-hash" /></svg></div>
+              <b>A validar o NIF…</b>
+              <span>A consultar o registo e a situação da empresa.</span>
+              <div class="scan-bar"><i></i></div>
+            </div>
+
+            <div class="signup-step" data-signup-panel="empresa" hidden>
+              <div class="company-card">
+                <div class="company-head">
+                  <span class="company-avatar"><svg class="icon"><use href="#i-building" /></svg></span>
+                  <div class="company-body">
+                    <b data-empresa-nome>—</b>
+                    <small>Contribuinte validado</small>
+                  </div>
+                  <span class="verified"><svg class="icon"><use href="#i-check" /></svg> NIF validado</span>
+                </div>
+                <dl class="company-meta">
+                  <div><dt>NIF</dt><dd data-empresa-nif>—</dd></div>
+                  <div><dt>Situação</dt><dd>Ativa</dd></div>
+                </dl>
+              </div>
+              <div class="company-actions">
+                <button class="btn btn-primary" type="button" id="confirmarEmpresaBtn">
+                  <span class="btn-label">Confirmar empresa</span>
+                  <svg class="icon"><use href="#i-arrow" /></svg>
+                </button>
+                <button class="btn btn-ghost" type="button" id="voltarNifBtn">Usar outro NIF</button>
+              </div>
+            </div>
+
+            <div class="signup-step" data-signup-panel="conta" hidden>
+              <div class="company-summary">
+                <svg class="icon"><use href="#i-check" /></svg>
+                <div>
+                  <b data-resumo-nome>—</b>
+                  <small>NIF <span data-resumo-nif>—</span> · validado</small>
+                </div>
+                <button type="button" id="alterarEmpresaBtn">Alterar</button>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label class="label" for="registoEmpresa">Nome da empresa</label>
+                  <span class="auto-tag">Automático</span>
+                </div>
+                <div class="control control--readonly" data-control="registoEmpresa">
+                  <svg class="icon"><use href="#i-building" /></svg>
+                  <input id="registoEmpresa" name="empresa" type="text" readonly placeholder="Preenchido a partir do NIF" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="registoEmail">Email da empresa</label>
+                <div class="control" data-control="registoEmail">
+                  <svg class="icon"><use href="#i-mail" /></svg>
+                  <input id="registoEmail" name="email" type="email" autocomplete="email" placeholder="geral@empresa.co.ao" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="registoPassword">Palavra-passe</label>
+                <div class="control" data-control="registoPassword">
+                  <svg class="icon"><use href="#i-lock" /></svg>
+                  <input id="registoPassword" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" data-strength="registo" />
+                  <button class="eye" type="button" data-eye="registoPassword" aria-label="Mostrar palavra-passe">
+                    <svg class="icon eye-on"><use href="#i-eye" /></svg>
+                    <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                  </button>
+                </div>
+                <div class="strength" data-strength-meter="registo" data-level="0">
+                  <div class="meter"><i></i><i></i><i></i><i></i></div>
+                  <div class="strength-label"><span>Segurança da palavra-passe</span><b>—</b></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="registoConfirm">Confirmar palavra-passe</label>
+                <div class="control" data-control="registoConfirm">
+                  <svg class="icon"><use href="#i-lock" /></svg>
+                  <input id="registoConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a palavra-passe" />
+                  <button class="eye" type="button" data-eye="registoConfirm" aria-label="Mostrar palavra-passe">
+                    <svg class="icon eye-on"><use href="#i-eye" /></svg>
+                    <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                  </button>
+                </div>
+                <p class="hint" data-match-hint="registo" hidden></p>
+              </div>
+
+              <button class="btn btn-primary" type="submit">
+                <span class="spinner spinner--light" hidden></span>
+                <span class="btn-label">Criar conta</span>
+                <svg class="icon"><use href="#i-arrow" /></svg>
+              </button>
+
+              <p class="legal">Ao criar a conta, aceita os <a href="#" data-demo-action="Termos de utilização (protótipo).">Termos de utilização</a> e a <a href="#" data-demo-action="Política de privacidade (protótipo).">Política de privacidade</a>.</p>
+            </div>
+          </form>
+
+          <p class="swap">Já tem conta? <a href="#login">Entrar</a></p>
+
+          <div class="success" data-success="registo">
+            <div class="success-icon"><svg class="icon"><use href="#i-check" /></svg></div>
+            <h3>Conta criada com sucesso</h3>
+            <p>Enviámos um email de confirmação para a empresa. Depois de confirmar, já pode entrar no Kima Faturas.</p>
+            <a class="btn btn-primary" href="#login"><span class="btn-label">Ir para o login</span><svg class="icon"><use href="#i-arrow" /></svg></a>
+          </div>
+        </section>
+
+        <!-- ── ATIVAÇÃO ──────────────────────────────────────────── -->
+        <section class="view" data-view="ativacao">
+          <header class="view-head">
+            <span class="kicker"><svg class="icon"><use href="#i-key" /></svg> Ativação de colaborador</span>
+            <h2>Ativar conta</h2>
+            <p>Introduza o código de convite e defina a palavra-passe do seu acesso.</p>
+          </header>
+
+          <div class="banner">
+            <svg class="icon"><use href="#i-info" /></svg>
+            <div>O código é enviado pelo <b>administrador da empresa</b>. Cada código só pode ser usado uma vez.</div>
+          </div>
+
+          <form class="form" id="ativacaoForm" novalidate>
+            <div class="alert" data-alert></div>
+
+            <div class="field">
+              <label class="label" for="ativacaoCodigo">Código de convite</label>
+              <div class="control" data-control="ativacaoCodigo">
+                <svg class="icon"><use href="#i-key" /></svg>
+                <input id="ativacaoCodigo" name="codigo" type="text" autocomplete="one-time-code" maxlength="14" spellcheck="false" placeholder="KIMA-XXXX-XXXX" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase" />
+              </div>
+              <p class="hint"><svg class="icon"><use href="#i-info" /></svg><span>Formato: 4 grupos de 4 caracteres separados por hífen.</span></p>
+            </div>
+
+            <div class="field">
+              <label class="label" for="ativacaoPassword">Palavra-passe</label>
+              <div class="control" data-control="ativacaoPassword">
+                <svg class="icon"><use href="#i-lock" /></svg>
+                <input id="ativacaoPassword" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" data-strength="ativacao" />
+                <button class="eye" type="button" data-eye="ativacaoPassword" aria-label="Mostrar palavra-passe">
+                  <svg class="icon eye-on"><use href="#i-eye" /></svg>
+                  <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <div class="strength" data-strength-meter="ativacao" data-level="0">
+                <div class="meter"><i></i><i></i><i></i><i></i></div>
+                <div class="strength-label"><span>Segurança da palavra-passe</span><b>—</b></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="ativacaoConfirm">Confirmar palavra-passe</label>
+              <div class="control" data-control="ativacaoConfirm">
+                <svg class="icon"><use href="#i-lock" /></svg>
+                <input id="ativacaoConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a palavra-passe" />
+                <button class="eye" type="button" data-eye="ativacaoConfirm" aria-label="Mostrar palavra-passe">
+                  <svg class="icon eye-on"><use href="#i-eye" /></svg>
+                  <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <p class="hint" data-match-hint="ativacao" hidden></p>
+            </div>
+
+            <button class="btn btn-primary" type="submit">
+              <span class="spinner spinner--light" hidden></span>
+              <span class="btn-label">Ativar conta</span>
+              <svg class="icon"><use href="#i-arrow" /></svg>
+            </button>
+          </form>
+
+          <p class="demo">Demonstração: use o código <code>KIMA-2026-AB12</code></p>
+          <p class="swap"><a href="#login"><svg class="icon" style="width:13px;height:13px;vertical-align:-2px"><use href="#i-arrow-left" /></svg> Voltar ao login</a></p>
+
+          <div class="success" data-success="ativacao">
+            <div class="success-icon"><svg class="icon"><use href="#i-check" /></svg></div>
+            <h3>Conta ativada</h3>
+            <p>O seu acesso foi ativado. Já pode entrar no Kima Faturas com o email associado ao convite.</p>
+            <a class="btn btn-primary" href="#login"><span class="btn-label">Ir para o login</span><svg class="icon"><use href="#i-arrow" /></svg></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="panel-foot">
+      <svg class="icon"><use href="#i-shield" /></svg>
+      Ligação segura · Dados encriptados · Kima Faturas
+    </footer>
+  </main>
+</div>
+
+<nav class="proto" aria-label="Navegação do protótipo">
+  <span>Protótipo</span>
+  <a href="#login" data-proto-link="login">Login</a>
+  <a href="#registo" data-proto-link="registo">Registo</a>
+  <a href="#ativacao" data-proto-link="ativacao">Ativação</a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg class="icon"><use href="#i-check" /></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    /* ── Navegação entre ecrãs ───────────────────────────────── */
+    var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+    var protoLinks = Array.prototype.slice.call(document.querySelectorAll("[data-proto-link]"));
+    var titles = {
+      login: "Entrar — Kima Factura",
+      registo: "Criar conta — Kima Factura",
+      ativacao: "Ativar conta — Kima Factura"
+    };
+
+    function resetCompleted(view) {
+      if (!view.classList.contains("is-complete")) return;
+      view.classList.remove("is-complete");
+      if (view.getAttribute("data-view") === "registo") resetSignupFlow();
+      Array.prototype.slice.call(view.querySelectorAll("form")).forEach(function (form) {
+        form.hidden = false;
+      });
+    }
+
+    function applyView(name) {
+      if (!titles[name]) name = "login";
+      views.forEach(function (view) {
+        var active = view.getAttribute("data-view") === name;
+        if (!active) resetCompleted(view);
+        view.classList.toggle("is-active", active);
+      });
+      protoLinks.forEach(function (link) {
+        link.classList.toggle("is-active", link.getAttribute("data-proto-link") === name);
+      });
+      document.title = titles[name];
+    }
+
+    function syncView() {
+      applyView((location.hash || "#login").replace("#", ""));
+    }
+
+    window.addEventListener("hashchange", syncView);
+    syncView();
+
+    /* ── Tema claro / escuro ─────────────────────────────────── */
+    var themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) {
+        delete document.documentElement.dataset.theme;
+      } else {
+        document.documentElement.dataset.theme = "dark";
+      }
+      try {
+        localStorage.setItem("kima-auth-theme", dark ? "light" : "dark");
+      } catch (e) {}
+    });
+
+    /* ── Toast de demonstração ───────────────────────────────── */
+    var toast = document.getElementById("toast");
+    var toastText = document.getElementById("toastText");
+    var toastTimer = null;
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("is-visible");
+      }, 2800);
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-demo-action]")).forEach(function (el) {
+      el.addEventListener("click", function (event) {
+        event.preventDefault();
+        showToast(el.getAttribute("data-demo-action"));
+      });
+    });
+
+    /* ── Mostrar / ocultar palavras-passe ────────────────────── */
+    Array.prototype.slice.call(document.querySelectorAll("[data-eye]")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var input = document.getElementById(button.getAttribute("data-eye"));
+        if (!input) return;
+        var visible = input.type === "text";
+        input.type = visible ? "password" : "text";
+        button.classList.toggle("is-visible", !visible);
+        button.setAttribute("aria-label", visible ? "Mostrar palavra-passe" : "Ocultar palavra-passe");
+      });
+    });
+
+    /* ── Alertas dentro dos formulários ──────────────────────── */
+    function showAlert(form, type, message) {
+      var alert = form.querySelector("[data-alert]");
+      if (!alert) return;
+      alert.className = "alert is-visible is-" + type;
+      var icon = type === "success" ? "i-check" : type === "info" ? "i-info" : "i-alert";
+      alert.innerHTML =
+        '<svg class="icon"><use href="#' + icon + '"></use></svg><span>' +
+        message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") +
+        "</span>";
+    }
+
+    function clearAlert(form) {
+      var alert = form.querySelector("[data-alert]");
+      if (alert) {
+        alert.className = "alert";
+        alert.innerHTML = "";
+      }
+    }
+
+    function markInvalid(input, invalid) {
+      var control = input.closest(".control");
+      if (control) control.classList.toggle("is-invalid", !!invalid);
+    }
+
+    function setLoading(button, loading, label) {
+      var spinner = button.querySelector(".spinner");
+      var text = button.querySelector(".btn-label");
+      if (loading) {
+        button.disabled = true;
+        if (spinner) spinner.hidden = false;
+        if (text && label) text.textContent = label;
+      } else {
+        button.disabled = false;
+        if (spinner) spinner.hidden = true;
+        if (text && label) text.textContent = label;
+      }
+    }
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    /* ── Força da palavra-passe ──────────────────────────────── */
+    function strengthScore(value) {
+      if (!value) return 0;
+      var score = 1;
+      if (value.length >= 8) score = 2;
+      if (value.length >= 10 || (/[A-Z]/.test(value) && /[0-9]/.test(value))) score = Math.max(score, 3);
+      if (value.length >= 12 && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value)) score = 4;
+      return score;
+    }
+
+    var strengthLabels = ["—", "Fraca", "Média", "Boa", "Forte"];
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-strength]")).forEach(function (input) {
+      var key = input.getAttribute("data-strength");
+      var meter = document.querySelector('[data-strength-meter="' + key + '"]');
+      if (!meter) return;
+      var label = meter.querySelector(".strength-label b");
+      input.addEventListener("input", function () {
+        var score = strengthScore(input.value);
+        meter.setAttribute("data-level", String(score));
+        label.textContent = strengthLabels[score];
+      });
+    });
+
+    /* ── Confirmação de palavra-passe ────────────────────────── */
+    function bindMatch(passwordId, confirmId, key) {
+      var password = document.getElementById(passwordId);
+      var confirm = document.getElementById(confirmId);
+      var hint = document.querySelector('[data-match-hint="' + key + '"]');
+      if (!password || !confirm || !hint) return;
+      function update() {
+        if (!confirm.value) {
+          hint.hidden = true;
+          hint.className = "hint";
+          markInvalid(confirm, false);
+          return;
+        }
+        var match = password.value === confirm.value;
+        hint.hidden = false;
+        hint.className = "hint " + (match ? "is-success" : "is-error");
+        hint.innerHTML =
+          '<svg class="icon"><use href="#' + (match ? "i-check" : "i-alert") + '"></use></svg><span>' +
+          (match ? "As palavras-passe coincidem." : "As palavras-passe não coincidem.") +
+          "</span>";
+        markInvalid(confirm, !match);
+      }
+      password.addEventListener("input", update);
+      confirm.addEventListener("input", update);
+    }
+
+    bindMatch("registoPassword", "registoConfirm", "registo");
+    bindMatch("ativacaoPassword", "ativacaoConfirm", "ativacao");
+
+    /* ── Registo em passos: NIF → empresa → conta ────────────── */
+    var EMPRESAS = {
+      "5417082910": "KIMA SOLUÇÕES, LDA",
+      "5001234567": "ATLÂNTICO LOGÍSTICA, LDA",
+      "5009998887": "NOVA ERA COMÉRCIO, LDA"
+    };
+
+    function nifValido(nif) {
+      if (/^\d{9}$/.test(nif)) return true;
+      if (!/^\d{10}$/.test(nif)) return false;
+      if (nif.charAt(0) === "5" || nif.charAt(0) === "0") return true;
+      var pesos = [10, 9, 8, 7, 6, 5, 4, 3, 2];
+      var soma = 0;
+      for (var i = 0; i < 9; i++) soma += parseInt(nif.charAt(i), 10) * pesos[i];
+      var check = 11 - (soma % 11);
+      if (check >= 10) check = 0;
+      return check === parseInt(nif.charAt(9), 10);
+    }
+
+    var registoForm = document.getElementById("registoForm");
+    var nifInput = document.getElementById("registoNif");
+    var companyInput = document.getElementById("registoEmpresa");
+    var nifHint = document.querySelector("[data-nif-hint]");
+    var validarNifBtn = document.getElementById("validarNifBtn");
+    var signupPanels = Array.prototype.slice.call(document.querySelectorAll("[data-signup-panel]"));
+    var stepIndicators = Array.prototype.slice.call(document.querySelectorAll("[data-step-indicator]"));
+    var empresaNomeEls = {
+      card: document.querySelector("[data-empresa-nome]"),
+      cardNif: document.querySelector("[data-empresa-nif]"),
+      resumo: document.querySelector("[data-resumo-nome]"),
+      resumoNif: document.querySelector("[data-resumo-nif]")
+    };
+    var empresaValidada = "";
+    var nifValidado = "";
+    var nifTimer = null;
+
+    function setNifHint(state, message) {
+      if (!nifHint) return;
+      nifHint.className = "hint" + (state ? " is-" + state : "");
+      var icon = state === "success" ? "i-check" : state === "error" ? "i-alert" : "i-info";
+      nifHint.innerHTML =
+        (state === "loading" ? '<span class="spinner"></span>' : '<svg class="icon"><use href="#' + icon + '"></use></svg>') +
+        "<span>" + message + "</span>";
+    }
+
+    var signupSubtitle = document.querySelector("[data-signup-subtitle]");
+    var signupSubtitles = {
+      nif: "Comece por identificar a sua empresa. O nome é preenchido automaticamente a partir do NIF.",
+      validando: "Estamos a consultar o registo e a situação da empresa.",
+      empresa: "Confirme os dados da empresa encontrados a partir do NIF.",
+      conta: "Complete os dados de acesso da empresa."
+    };
+
+    function setSignupStep(step) {
+      if (signupSubtitle && signupSubtitles[step]) signupSubtitle.textContent = signupSubtitles[step];
+      signupPanels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-signup-panel") !== step;
+      });
+      stepIndicators.forEach(function (indicator) {
+        var key = indicator.getAttribute("data-step-indicator");
+        indicator.classList.remove("is-active", "is-done");
+        if (step === "nif" && key === "nif") indicator.classList.add("is-active");
+        if (step === "validando" || step === "empresa") {
+          if (key === "nif") indicator.classList.add("is-done");
+          if (key === "empresa") indicator.classList.add("is-active");
+        }
+        if (step === "conta") {
+          if (key !== "conta") indicator.classList.add("is-done");
+          if (key === "conta") indicator.classList.add("is-active");
+        }
+      });
+    }
+
+    function voltarAoNif() {
+      clearTimeout(nifTimer);
+      clearAlert(registoForm);
+      setNifHint("", "Prima «Validar NIF» para consultar os dados da empresa.");
+      setSignupStep("nif");
+      nifInput.focus();
+      nifInput.select();
+    }
+
+    if (nifInput && validarNifBtn) {
+      nifInput.addEventListener("input", function () {
+        var digits = nifInput.value.replace(/\D/g, "").slice(0, 10);
+        if (nifInput.value !== digits) nifInput.value = digits;
+        validarNifBtn.disabled = digits.length !== 10;
+        markInvalid(nifInput, false);
+        empresaValidada = "";
+        nifValidado = "";
+        if (companyInput) companyInput.value = "";
+        clearAlert(registoForm);
+
+        if (!digits) {
+          setNifHint("", "Introduza os 10 dígitos do NIF para consultar a empresa.");
+        } else if (digits.length < 10) {
+          setNifHint("", "Continue a introduzir o NIF (" + digits.length + "/10).");
+        } else {
+          setNifHint("", "Prima «Validar NIF» para consultar os dados da empresa.");
+        }
+      });
+
+      validarNifBtn.addEventListener("click", function () {
+        var nif = nifInput.value;
+        clearAlert(registoForm);
+        if (!nifValido(nif)) {
+          markInvalid(nifInput, true);
+          setNifHint("error", "NIF inválido. Confirme os dígitos introduzidos.");
+          showAlert(registoForm, "error", "Não foi possível validar o NIF introduzido.");
+          return;
+        }
+
+        markInvalid(nifInput, false);
+        nifValidado = nif;
+        setNifHint("", "NIF válido. A consultar a empresa…");
+        setSignupStep("validando");
+
+        nifTimer = setTimeout(function () {
+          var nome = EMPRESAS[nif] || "EMPRESA REGISTADA, LDA";
+          empresaValidada = nome;
+          if (companyInput) {
+            companyInput.value = nome;
+            var companyControl = companyInput.closest(".control");
+            if (companyControl) companyControl.classList.add("is-valid");
+          }
+          if (empresaNomeEls.card) empresaNomeEls.card.textContent = nome;
+          if (empresaNomeEls.cardNif) empresaNomeEls.cardNif.textContent = nif;
+          if (empresaNomeEls.resumo) empresaNomeEls.resumo.textContent = nome;
+          if (empresaNomeEls.resumoNif) empresaNomeEls.resumoNif.textContent = nif;
+          setSignupStep("empresa");
+        }, 1600);
+      });
+    }
+
+    var confirmarEmpresaBtn = document.getElementById("confirmarEmpresaBtn");
+    if (confirmarEmpresaBtn) {
+      confirmarEmpresaBtn.addEventListener("click", function () {
+        clearAlert(registoForm);
+        setSignupStep("conta");
+        var email = document.getElementById("registoEmail");
+        if (email) setTimeout(function () { email.focus(); }, 60);
+      });
+    }
+
+    var voltarNifBtn = document.getElementById("voltarNifBtn");
+    if (voltarNifBtn) voltarNifBtn.addEventListener("click", voltarAoNif);
+    var alterarEmpresaBtn = document.getElementById("alterarEmpresaBtn");
+    if (alterarEmpresaBtn) alterarEmpresaBtn.addEventListener("click", voltarAoNif);
+
+    function resetSignupFlow() {
+      clearTimeout(nifTimer);
+      if (nifInput) nifInput.value = "";
+      if (companyInput) companyInput.value = "";
+      var email = document.getElementById("registoEmail");
+      var password = document.getElementById("registoPassword");
+      var confirm = document.getElementById("registoConfirm");
+      if (email) email.value = "";
+      if (password) { password.value = ""; password.type = "password"; }
+      if (confirm) { confirm.value = ""; confirm.type = "password"; }
+      if (validarNifBtn) validarNifBtn.disabled = true;
+      empresaValidada = "";
+      nifValidado = "";
+      var companyControl = companyInput ? companyInput.closest(".control") : null;
+      if (companyControl) companyControl.classList.remove("is-valid");
+      [nifInput, email, password, confirm].forEach(function (input) {
+        if (input) markInvalid(input, false);
+      });
+      setNifHint("", "Introduza os 10 dígitos do NIF para consultar a empresa.");
+      var matchHint = document.querySelector('[data-match-hint="registo"]');
+      if (matchHint) { matchHint.hidden = true; matchHint.className = "hint"; }
+      var meter = document.querySelector('[data-strength-meter="registo"]');
+      if (meter) {
+        meter.setAttribute("data-level", "0");
+        var label = meter.querySelector(".strength-label b");
+        if (label) label.textContent = "—";
+      }
+      setSignupStep("nif");
+      clearAlert(registoForm);
+    }
+
+    setSignupStep("nif");
+
+    /* ── Formulário de login ─────────────────────────────────── */
+    var loginForm = document.getElementById("loginForm");
+    var loginButton = loginForm.querySelector('button[type="submit"]');
+    loginForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearAlert(loginForm);
+      var email = document.getElementById("loginEmail");
+      var password = document.getElementById("loginPassword");
+      var invalid = false;
+
+      if (!isValidEmail(email.value.trim())) {
+        markInvalid(email, true);
+        invalid = true;
+      } else {
+        markInvalid(email, false);
+      }
+      if (!password.value.trim()) {
+        markInvalid(password, true);
+        invalid = true;
+      } else {
+        markInvalid(password, false);
+      }
+
+      if (invalid) {
+        showAlert(loginForm, "error", "Preencha o email e a palavra-passe para continuar.");
+        return;
+      }
+
+      setLoading(loginButton, true, "A entrar…");
+      setTimeout(function () {
+        setLoading(loginButton, false, "Entrar");
+        showAlert(loginForm, "success", "Protótipo: credenciais aceites. A sessão seria iniciada agora.");
+      }, 1000);
+    });
+
+    /* ── Formulário de registo ───────────────────────────────── */
+    var registoButton = registoForm.querySelector('button[type="submit"]');
+
+    registoForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearAlert(registoForm);
+
+      if (!empresaValidada || !nifValidado) {
+        setSignupStep("nif");
+        showAlert(registoForm, "error", "Valide o NIF da empresa antes de criar a conta.");
+        return;
+      }
+
+      var email = document.getElementById("registoEmail");
+      var password = document.getElementById("registoPassword");
+      var confirm = document.getElementById("registoConfirm");
+      var invalid = false;
+
+      if (!isValidEmail(email.value.trim())) {
+        markInvalid(email, true);
+        invalid = true;
+      } else {
+        markInvalid(email, false);
+      }
+      if (password.value.length < 8) {
+        markInvalid(password, true);
+        invalid = true;
+      } else {
+        markInvalid(password, false);
+      }
+      if (!confirm.value || confirm.value !== password.value) {
+        markInvalid(confirm, true);
+        invalid = true;
+      } else {
+        markInvalid(confirm, false);
+      }
+
+      if (invalid) {
+        showAlert(registoForm, "error", "Verifique o email e as palavras-passe antes de continuar.");
+        return;
+      }
+
+      setLoading(registoButton, true, "A criar conta…");
+      setTimeout(function () {
+        setLoading(registoButton, false, "Criar conta");
+        registoForm.closest(".view").classList.add("is-complete");
+      }, 1200);
+    });
+
+    /* ── Formulário de ativação ──────────────────────────────── */
+    var ativacaoForm = document.getElementById("ativacaoForm");
+    var ativacaoButton = ativacaoForm.querySelector('button[type="submit"]');
+    var CODIGOS = ["KIMA-2026-AB12", "KIMA-2026-XY99"];
+
+    var codigoInput = document.getElementById("ativacaoCodigo");
+    codigoInput.addEventListener("input", function () {
+      var value = codigoInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 14);
+      codigoInput.value = value;
+      markInvalid(codigoInput, false);
+    });
+
+    ativacaoForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearAlert(ativacaoForm);
+
+      var codigo = document.getElementById("ativacaoCodigo");
+      var password = document.getElementById("ativacaoPassword");
+      var confirm = document.getElementById("ativacaoConfirm");
+      var invalid = false;
+
+      if (CODIGOS.indexOf(codigo.value.trim().toUpperCase()) === -1) {
+        markInvalid(codigo, true);
+        invalid = true;
+      } else {
+        markInvalid(codigo, false);
+      }
+      if (password.value.length < 8) {
+        markInvalid(password, true);
+        invalid = true;
+      } else {
+        markInvalid(password, false);
+      }
+      if (!confirm.value || confirm.value !== password.value) {
+        markInvalid(confirm, true);
+        invalid = true;
+      } else {
+        markInvalid(confirm, false);
+      }
+
+      if (invalid) {
+        showAlert(ativacaoForm, "error", "Código inválido ou dados incompletos. Confirme o código e as palavras-passe.");
+        return;
+      }
+
+      setLoading(ativacaoButton, true, "A ativar…");
+      setTimeout(function () {
+        setLoading(ativacaoButton, false, "Ativar conta");
+        ativacaoForm.closest(".view").classList.add("is-complete");
+      }, 1100);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,56 +1,36 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Fornecedor } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Truck, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, Phone, Mail, ChevronRight as ChevronRightIcon } from "lucide-react";
-import { FornecedorDrawer } from "./fornecedor-drawer";
 
 interface FornecedorTableProps {
   fornecedores: Fornecedor[];
   allFornecedores?: Fornecedor[];
+  onView: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   hasQuery?: boolean;
   isSearching?: boolean;
   itemsPerPage?: number;
+  canManage?: boolean;
 }
 
 export function FornecedorTable({
   fornecedores,
   allFornecedores,
+  onView,
   onEdit,
   onDelete,
   hasQuery = false,
   isSearching = false,
   itemsPerPage = 20,
+  canManage = true,
 }: FornecedorTableProps) {
-  const [selectedFornecedor, setSelectedFornecedor] = useState<Fornecedor | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  // Transição suave drawer → form: o form só abre quando a animação
-  // de saída do drawer termina (300ms), evitando backdrops sobrepostos.
-  const editTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (editTimer.current !== null) {
-        window.clearTimeout(editTimer.current);
-      }
-    };
-  }, []);
-
-  const handleEditFromDrawer = (id: string) => {
-    setSelectedFornecedor(null);
-    if (editTimer.current !== null) {
-      window.clearTimeout(editTimer.current);
-    }
-    editTimer.current = window.setTimeout(() => {
-      editTimer.current = null;
-      onEdit(id);
-    }, 300);
-  };
 
   const totalPages = Math.ceil(fornecedores.length / itemsPerPage) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
@@ -120,7 +100,7 @@ export function FornecedorTable({
               {grupo.items.map((fornecedor, index) => (
                 <div
                   key={fornecedor.id}
-                  onClick={() => setSelectedFornecedor(fornecedor)}
+                  onClick={() => onView(fornecedor.id)}
                   className={cn(
                     "flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 active:bg-slate-50 dark:active:bg-slate-800/30 transition-colors cursor-pointer animate-in fade-in slide-in-from-bottom-1 border-l-[3px]",
                     fornecedor.ativo ? "border-l-emerald-500" : "border-l-rose-400"
@@ -211,20 +191,20 @@ export function FornecedorTable({
       <div className="hidden sm:block">
         <div className="overflow-x-auto">
           <Table>
-          <TableHeader className="bg-blue-600 text-white">
-            <TableRow className="border-b border-blue-700">
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">NIF</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Telefone</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider">Email</TableHead>
-              <TableHead className="font-semibold text-xs text-white uppercase tracking-wider text-right">Ações</TableHead>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>NIF</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead>Email</TableHead>
+              {canManage && <TableHead className="text-right">Ações</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {currentFornecedores.map((fornecedor, index) => (
               <TableRow
                 key={fornecedor.id}
-                onClick={() => setSelectedFornecedor(fornecedor)}
+                onClick={() => onView(fornecedor.id)}
                 className={cn(
                   "cursor-pointer transition-colors duration-150 border-b border-slate-100 dark:border-slate-800/80",
                   index % 2 !== 0 && "bg-slate-50/60 dark:bg-slate-800/20",
@@ -239,6 +219,7 @@ export function FornecedorTable({
                 </TableCell>
                 <TableCell className="text-gray-600">{fornecedor.telefone}</TableCell>
                 <TableCell className="text-gray-600">{fornecedor.email}</TableCell>
+                {canManage && (
                 <TableCell className="text-right">
                   <MenuPrimitive.Root>
                     <MenuPrimitive.Trigger
@@ -255,7 +236,6 @@ export function FornecedorTable({
                             onClick={(e) => {
                               e.stopPropagation();
                               onEdit(fornecedor.id);
-                              setSelectedFornecedor(null);
                             }}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none select-none cursor-pointer transition-colors",
@@ -272,7 +252,6 @@ export function FornecedorTable({
                             onClick={(e) => {
                               e.stopPropagation();
                               onDelete(fornecedor.id);
-                              setSelectedFornecedor(null);
                             }}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 outline-none select-none cursor-pointer transition-colors",
@@ -287,6 +266,7 @@ export function FornecedorTable({
                     </MenuPrimitive.Portal>
                   </MenuPrimitive.Root>
                 </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
@@ -341,9 +321,6 @@ export function FornecedorTable({
           )}
         </div>
       </div>
-
-      {/* Drawer de detalhes do fornecedor */}
-      <FornecedorDrawer fornecedor={selectedFornecedor} onClose={() => setSelectedFornecedor(null)} onEdit={handleEditFromDrawer} />
     </>
   );
 }

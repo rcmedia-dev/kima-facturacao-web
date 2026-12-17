@@ -32,6 +32,9 @@ const KIMA_TABLES = new Set([
   'company_settings',
   'chaves_assinatura_agt',
   'fila_envio_agt',
+  'employees',
+  'employee_permissions',
+  'employee_invitations',
 ]);
 
 function resolveSchema(table: string, defaultSchema: string): string {
@@ -126,6 +129,10 @@ class MockSupabaseClient {
   from(table: string): MockQueryBuilder {
     const schema = resolveSchema(table, this._defaultSchema);
     return new MockQueryBuilder(table, schema);
+  }
+
+  rpc(fn: string, params?: Record<string, any>): MockQueryBuilder {
+    return new MockQueryBuilder(fn, 'kima_facturas').rpc(fn, params);
   }
 
   get auth() {

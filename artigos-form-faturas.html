@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Novo Artigo · Kima Factura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ══════════════════════════════════════════════════
+     Layout e medidas do formulário original (shadcn/ui)
+     Cores: paleta da tela de Faturas (app/globals.css)
+     ══════════════════════════════════════════════════ */
+  :root {
+    /* Base colors */
+    --background: #F4F6FB;
+    --foreground: #0F172A;
+    --card: #FFFFFF;
+    --card-foreground: #0F172A;
+    --popover: #FFFFFF;
+    --popover-foreground: #0F172A;
+    --primary: #1F6FEB;
+    --primary-foreground: #FFFFFF;
+    --secondary: #EEF3FA;
+    --secondary-foreground: #0F172A;
+    --muted: #F1F5FB;
+    --muted-foreground: #64748B;
+    --accent: #EAF2FE;
+    --accent-foreground: #1F6FEB;
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
+    --border: #E3EAF5;
+    --input: #E3EAF5;
+    --ring: #1F6FEB;
+    --radius: 10px;
+
+    /* Brand accents */
+    --brand: #1F6FEB;
+    --brand-foreground: #ffffff;
+    --brand-soft: #EAF2FE;
+    --success: #1A7F37;
+    --success-soft: #E7F6EC;
+    --warning: #B45309;
+    --warning-soft: #FDF3E2;
+
+    /* Sidebar sempre navy, como nas Faturas */
+    --sidebar: #111C34;
+    --sidebar-foreground: #E6EDF7;
+    --sidebar-muted: #8EA2C0;
+    --sidebar-border: #22314F;
+    --sidebar-accent: rgba(47, 129, 247, 0.15);
+    --sidebar-accent-foreground: #93C5FD;
+
+    /* Sem elevação — superfícies definidas por bordas */
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+
+  html.dark {
+    --background: #0F172A;
+    --foreground: #E6EDF7;
+    --card: #111C34;
+    --card-foreground: #E6EDF7;
+    --popover: #111C34;
+    --popover-foreground: #E6EDF7;
+    --primary: #2F81F7;
+    --primary-foreground: #FFFFFF;
+    --secondary: #16233F;
+    --secondary-foreground: #E6EDF7;
+    --muted: #16233F;
+    --muted-foreground: #8EA2C0;
+    --accent: #16233F;
+    --accent-foreground: #93C5FD;
+    --destructive: #F85149;
+    --destructive-foreground: #FFFFFF;
+    --border: #22314F;
+    --input: #22314F;
+    --ring: #2F81F7;
+
+    --brand: #2F81F7;
+    --brand-foreground: #ffffff;
+    --brand-soft: rgba(47, 129, 247, 0.15);
+    --success: #2EA043;
+    --success-soft: rgba(46, 160, 67, 0.15);
+    --warning: #D29922;
+    --warning-soft: rgba(210, 153, 34, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  /* ── Topbar ────────────────────────────────────── */
+  .topbar {
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--sidebar-border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: var(--radius);
+    background: linear-gradient(135deg, #2F81F7, #7C3AED);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .brand-title { font-weight: 600; font-size: 14px; line-height: 1.2; color: var(--sidebar-foreground); }
+  .brand-title span { color: #4D95F8; }
+  .brand-sub { font-size: 11px; color: var(--sidebar-muted); }
+  .top-controls { display: flex; align-items: center; gap: 6px; }
+
+  /* ── Buttons (shadcn style) ────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    outline: none;
+  }
+  .btn:focus-visible { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+  .btn:hover { background: color-mix(in srgb, var(--secondary) 80%, var(--foreground)); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--background)); }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .btn-outline:hover { background: var(--accent); border-color: color-mix(in srgb, var(--primary) 50%, transparent); color: var(--primary); }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted-foreground);
+  }
+  .btn-ghost:hover { background: var(--accent); color: var(--foreground); }
+
+  .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; }
+  .btn-icon {
+    width: 36px; height: 36px; padding: 0;
+    border-radius: var(--radius);
+  }
+
+  /* No topbar navy, os botões neutros ficam legíveis */
+  .topbar .btn-ghost { color: var(--sidebar-muted); }
+  .topbar .btn-ghost:hover { background: var(--sidebar-accent); color: var(--sidebar-foreground); }
+  .topbar .btn-outline {
+    border-color: var(--sidebar-border);
+    color: var(--sidebar-foreground);
+  }
+  .topbar .btn-outline:hover {
+    background: var(--sidebar-accent);
+    border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+    color: #fff;
+  }
+
+  /* ── Shell ─────────────────────────────────────── */
+  .shell { display: flex; min-height: calc(100vh - 56px); }
+
+  /* ── Sidebar ───────────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--sidebar-border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .side-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--sidebar-muted);
+    padding: 12px 8px 6px;
+  }
+  .side-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px; border-radius: calc(var(--radius) - 2px);
+    color: var(--sidebar-foreground); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .side-item:hover { background: var(--sidebar-accent); color: #fff; }
+  .side-item.active { background: var(--sidebar-accent); color: #fff; font-weight: 600; }
+  .side-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sidebar-muted); }
+  .side-item.active .dot { background: var(--sidebar-accent-foreground); }
+
+  /* ── Main content ──────────────────────────────── */
+  .main { flex: 1; min-width: 0; }
+  .main-inner { max-width: 1100px; margin: 0 auto; padding: 32px 28px 60px; }
+
+  /* ── Page header ───────────────────────────────── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+  }
+  .page-desc {
+    font-size: 13.5px;
+    color: var(--muted-foreground);
+    margin-top: 4px;
+  }
+
+  /* ── Tabs (segmented) ──────────────────────────── */
+  .tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--muted);
+    padding: 3px;
+    border-radius: calc(var(--radius) + 2px);
+  }
+  .tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .tabs button:hover { color: var(--foreground); }
+  .tabs button.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+
+  /* ── Form layout ───────────────────────────────── */
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── Card ──────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .card-section {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-section:last-of-type { border-bottom: 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .icon-wrap {
+    width: 26px; height: 26px;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--brand-soft);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .section-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  }
+
+  /* ── Form fields ───────────────────────────────── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .field label .req { color: var(--destructive); font-size: 12px; }
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+  }
+  .field .hint.success { color: var(--success); }
+
+  .input,
+  .select,
+  .textarea {
+    height: 38px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    padding: 0 12px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .textarea {
+    height: auto;
+    min-height: 80px;
+    padding: 10px 12px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px color-mix(in srgb, var(--ring) 25%, transparent);
+  }
+  .input::placeholder,
+  .textarea::placeholder { color: var(--muted-foreground); }
+  .input:disabled,
+  .select:disabled { opacity: .5; cursor: not-allowed; }
+  .select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 34px;
+  }
+
+  /* Input with suffix */
+  .input-group { position: relative; }
+  .input-group .input { padding-right: 52px; }
+  .input-group .suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    padding: 2px 6px;
+    background: var(--muted);
+    border-radius: 4px;
+  }
+
+  /* Grid utilities */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 16px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-20 { margin-top: 20px; }
+
+  /* ── Advanced toggle ───────────────────────────── */
+  .advanced-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .advanced-toggle:hover { color: var(--primary); }
+  .advanced-toggle svg { transition: transform 0.2s; }
+  .advanced-toggle.open svg { transform: rotate(180deg); }
+  .advanced-content {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .advanced-content.open { display: block; }
+
+  /* ── Card footer / actions ─────────────────────── */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--muted) 40%, transparent);
+  }
+  .card-footer .btn { min-width: 110px; }
+
+  /* ── Summary card ──────────────────────────────── */
+  .summary { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 16px; }
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .summary-hero {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #1F6FEB, #7C3AED);
+    color: #fff;
+  }
+  html.dark .summary-hero {
+    background: linear-gradient(135deg, #2F81F7, #5B21B6);
+  }
+  .summary-hero .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    opacity: .8;
+    font-weight: 600;
+  }
+  .summary-hero .value {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .summary-hero .sub { font-size: 11.5px; opacity: .8; margin-top: 4px; }
+  .summary-body { padding: 18px 24px; }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted-foreground);
+    padding: 6px 0;
+  }
+  .sum-row span:last-child {
+    color: var(--foreground);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .sum-row.total span:last-child { font-weight: 700; color: var(--primary); }
+  .summary-note {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    line-height: 1.5;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Alert / tip ───────────────────────────────── */
+  .alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 2px);
+    background: var(--muted);
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+  }
+  .alert svg { flex-shrink: 0; margin-top: 1px; color: var(--brand); }
+  .alert strong { color: var(--foreground); font-weight: 600; }
+
+  /* ── Divider ───────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ── Responsive ────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-inner { padding: 24px 20px 48px; }
+    .form-layout { grid-template-columns: 1fr; }
+    .summary { position: static; order: -1; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 0 16px; }
+    .brand-sub { display: none; }
+    .main-inner { padding: 20px 16px 40px; }
+    .page-header { flex-direction: column; gap: 14px; }
+    .tabs { width: 100%; }
+    .tabs button { flex: 1; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .card-footer { flex-direction: column-reverse; }
+    .card-footer .btn { width: 100%; }
+    .summary-hero .value { font-size: 24px; }
+  }
+
+  /* ── Accessibility ─────────────────────────────── */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">K</div>
+    <div>
+      <div class="brand-title">Kima <span>Factura</span></div>
+      <div class="brand-sub">Artigos &amp; Serviços</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <button class="btn btn-ghost btn-sm" aria-label="Alternar tema" onclick="toggleTheme()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7"/><circle cx="12" cy="12" r="4"/></svg>
+    </button>
+    <button class="btn btn-outline btn-sm">Lista</button>
+    <button class="btn btn-primary btn-sm">Novo artigo</button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="side-label">Geral</div>
+    <div class="side-item"><span class="dot"></span> Dashboard</div>
+    <div class="side-item"><span class="dot"></span> Faturas</div>
+    <div class="side-item"><span class="dot"></span> Clientes</div>
+    <div class="side-item active"><span class="dot"></span> Artigos</div>
+    <div class="side-item"><span class="dot"></span> Fornecedores</div>
+    <div class="side-item"><span class="dot"></span> Despesas</div>
+    <div class="side-label">Gestão</div>
+    <div class="side-item"><span class="dot"></span> Relatórios</div>
+    <div class="side-item"><span class="dot"></span> Configurações</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Novo artigo</h1>
+          <p class="page-desc">Preenche o essencial — o resto é opcional.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Tipo de artigo">
+          <button class="active" role="tab" aria-selected="true" data-tipo="produto">Produto</button>
+          <button role="tab" aria-selected="false" data-tipo="servico">Serviço</button>
+        </div>
+      </div>
+
+      <!-- Form layout -->
+      <div class="form-layout">
+
+        <!-- Form card -->
+        <div class="card">
+
+          <!-- Identificação -->
+          <div class="card-section">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="icon-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                </span>
+                Identificação
+              </div>
+              <span class="section-badge">Obrigatório</span>
+            </div>
+
+            <div class="field" style="margin-bottom:16px">
+              <label for="descricao">Descrição <span class="req">*</span></label>
+              <input id="descricao" class="input" type="text" value="Computador Portátil Dell Inspiron 15" placeholder="Ex.: Computador Portátil Dell Inspiron 15" />
+              <span class="hint">Nome que aparecerá nas faturas e no catálogo.</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" class="select">
+                  <option>Electrónica</option>
+                  <option>Material de Escritório</option>
+                  <option>Consumíveis</option>
+                  <option>+ Nova categoria…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="unidade">Unidade</label>
+                <select id="unidade" class="select">
+                  <option>Unidade (UN)</option>
+                  <option>Kilogramas (KG)</option>
+                  <option>Metros (M)</option>
+                  <option>Litros (L)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preço & imposto -->
+          <div class="card-section">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="icon-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+                Preço &amp; imposto
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="preco">Preço de venda <span class="req">*</span></label>
+                <div class="input-group">
+                  <input id="preco" class="input" type="text" value="185.000,00" style="text-align:right;font-variant-numeric:tabular-nums" />
+                  <span class="suffix">AOA</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="iva">Taxa de IVA</label>
+                <select id="iva" class="select">
+                  <option>14%</option>
+                  <option>7%</option>
+                  <option>0% (Isento)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="desconto">Desconto</label>
+                <div class="input-group">
+                  <input id="desconto" class="input" type="text" value="0" style="text-align:right" />
+                  <span class="suffix">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field mt-16">
+              <label for="estado">Estado</label>
+              <select id="estado" class="select">
+                <option>Ativo — disponível para faturar</option>
+                <option>Inativo</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inventário -->
+          <div class="card-section" id="stock-section">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="icon-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7l-8-4-8 4v10l8 4 8-4V7z"/><path d="M12 12l8-4M12 12v8M12 12L4 8"/></svg>
+                </span>
+                Inventário
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="stock-atual">Stock atual</label>
+                <input id="stock-atual" class="input" type="text" value="12" />
+              </div>
+              <div class="field">
+                <label for="stock-min">Stock mínimo</label>
+                <input id="stock-min" class="input" type="text" value="5" />
+                <span class="hint">Avisamos-te quando descer deste valor.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opções avançadas -->
+          <div class="card-section">
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)" aria-expanded="false" aria-controls="advanced-content">
+              <span>Opções avançadas (retenção, isenção)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="advanced-content" id="advanced-content">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="retencao">Retenção na fonte</label>
+                  <div class="input-group">
+                    <input id="retencao" class="input" type="text" value="0" style="text-align:right" />
+                    <span class="suffix">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="motivo">Motivo de isenção / exclusão</label>
+                  <input id="motivo" class="input" type="text" placeholder="Só para IVA 0%" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer actions -->
+          <div class="card-footer">
+            <button class="btn btn-outline">Cancelar</button>
+            <button class="btn btn-primary">Guardar artigo</button>
+          </div>
+        </div>
+
+        <!-- Summary column -->
+        <aside class="summary">
+
+          <!-- Summary card -->
+          <div class="summary-card">
+            <div class="summary-hero">
+              <span class="label">Preço final ao cliente</span>
+              <span class="value">210.900,00 Kz</span>
+              <span class="sub">por unidade · IVA incluído</span>
+            </div>
+            <div class="summary-body">
+              <div class="sum-row"><span>Preço base</span><span>185.000,00 Kz</span></div>
+              <div class="sum-row"><span>Desconto (0%)</span><span>—</span></div>
+              <div class="sum-row"><span>IVA (14%)</span><span>+ 25.900,00 Kz</span></div>
+              <div class="sum-row"><span>Retenção (0%)</span><span>—</span></div>
+              <div class="sum-row total"><span>Total</span><span>210.900,00 Kz</span></div>
+              <div class="summary-note">
+                Este valor é o que o cliente paga por uma unidade, já com imposto.
+              </div>
+            </div>
+          </div>
+
+          <!-- Tip -->
+          <div class="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+            <span><strong>Ficheiro em 2 passos:</strong> descreve, define o preço, guarda. As opções fiscais raras estão recolhidas.</span>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  /* ── Tema ──────────────────────────────────────── */
+  function toggleTheme() {
+    document.documentElement.classList.toggle('dark');
+  }
+
+  /* ── Opções avançadas ──────────────────────────── */
+  function toggleAdvanced(btn) {
+    const content = document.getElementById('advanced-content');
+    const isOpen = content.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen);
+  }
+
+  /* ── Tabs Produto / Serviço ────────────────────── */
+  document.querySelectorAll('[data-tipo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tipo]').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById('stock-section').style.display =
+        btn.dataset.tipo === 'servico' ? 'none' : 'block';
+    });
+  });
+</script>
+</body>
+</html>
