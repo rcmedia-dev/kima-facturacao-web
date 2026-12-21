@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { Fornecedor } from "@/lib/types";
-import { formatDataCompleta } from "@/lib/formatters";
+import { formatDataCompleta, getInitials } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InfoCell } from "@/components/info-cell";
@@ -19,15 +19,6 @@ const sidebarBadge = {
   Ativo: "bg-teal-500/15 text-teal-300 ring-teal-400/30",
   Inativo: "bg-red-500/15 text-red-300 ring-red-400/30",
 };
-
-function getInitials(nome: string): string {
-  return nome
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 export function FornecedorDrawer({ fornecedor, onClose, onEdit }: FornecedorDrawerProps) {
   // Retém o último fornecedor durante a animação de fecho

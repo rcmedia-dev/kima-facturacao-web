@@ -12,6 +12,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  X,
   BarChart3,
   UserCog,
   type LucideIcon,
@@ -110,7 +111,7 @@ export function Sidebar({
           "bg-sidebar text-sidebar-foreground",
           "border-r border-sidebar-border",
           "sidebar-transition",
-          collapsed ? "w-20" : "w-[280px]",
+          collapsed ? "w-20" : "w-[280px] max-w-[86vw]",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
@@ -121,36 +122,46 @@ export function Sidebar({
             className="flex items-center gap-2.5 overflow-hidden transition-opacity hover:opacity-90"
             onClick={onCloseMobile}
           >
-            <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-extrabold text-[13px] shadow-sm shrink-0">
+            <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-blue-600 text-white font-extrabold text-[13px] shrink-0 font-display">
               K
             </div>
             {!collapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="text-[15px] font-bold tracking-tight text-sidebar-foreground truncate leading-tight">
-                  Kima <span className="text-blue-400">Factura</span>
+                <span className="text-[15px] font-bold tracking-tight text-sidebar-foreground truncate leading-tight font-display">
+                  Kima <span className="text-blue-300">Financeiro</span>
                 </span>
-                <span className="text-[10.5px] text-sidebar-muted truncate">
-                  Facturação Certificada · AGT
+                <span className="text-[11px] text-sidebar-muted truncate">
+                  Faturação certificada · AGT
                 </span>
               </div>
             )}
           </Link>
 
           <button
-            onClick={onToggleCollapse}
-            className="hidden md:flex items-center justify-center w-7 h-7 rounded-md text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
-            title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
+            onClick={onCloseMobile}
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors shrink-0"
+            aria-label="Fechar menu"
           >
-            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            <X size={18} />
           </button>
         </div>
+
+        {/* ── BOTÃO COLAPSAR (centrado na borda direita) ─── */}
+        <button
+          onClick={onToggleCollapse}
+          className="hidden md:flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-0 translate-x-1/2 z-10 w-7 h-7 rounded-full border border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+          title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
+          aria-label={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
+        >
+          {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        </button>
 
         {/* ── NAVEGAÇÃO PRINCIPAL ────────────────────────── */}
         <nav className="flex-1 px-3 py-3 overflow-y-auto">
           {filteredNavItems.map((group, groupIndex) => (
             <div key={group.section} className={groupIndex > 0 ? "mt-5" : undefined}>
               {!collapsed && (
-                <p className="text-[10.5px] font-semibold text-sidebar-muted/80 uppercase tracking-[0.08em] px-2.5 pb-1.5">
+                <p className="text-[11px] font-semibold text-sidebar-muted uppercase tracking-[0.1em] px-2.5 pb-1.5">
                   {group.section}
                 </p>
               )}
@@ -175,7 +186,7 @@ export function Sidebar({
                         "flex items-center gap-2.5 rounded-lg text-[13.5px] transition-colors duration-150 group relative",
                         collapsed ? "justify-center px-0 h-10" : "px-2.5 py-2.5",
                         isActive
-                          ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                          ? "bg-primary text-primary-foreground font-semibold"
                           : "text-sidebar-muted font-medium hover:bg-sidebar-accent hover:text-sidebar-foreground"
                       )}
                     >

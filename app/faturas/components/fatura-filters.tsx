@@ -1,7 +1,6 @@
 "use client";
 
-import { Search, X, CalendarDays, FilterX } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Search, X, FilterX } from "lucide-react";
 
 interface FaturaFiltersProps {
   dataInicio: Date | null;
@@ -14,6 +13,7 @@ interface FaturaFiltersProps {
   statusFiltro: string;
 }
 
+/** Barra de filtros compacta: pesquisa + intervalo de datas + limpar, numa linha. */
 export function FaturaFilters({
   dataInicio,
   onDataInicioChange,
@@ -24,8 +24,8 @@ export function FaturaFilters({
   onResetStatus,
   statusFiltro,
 }: FaturaFiltersProps) {
-  const hasActiveFilters =
-    statusFiltro !== "Todos" || dataInicio !== null || dataFim !== null || searchTerm !== "";
+  const temDatas = dataInicio !== null || dataFim !== null;
+  const hasActiveFilters = statusFiltro !== "Todos" || temDatas || searchTerm !== "";
 
   const handleClear = () => {
     onResetStatus();
@@ -35,83 +35,81 @@ export function FaturaFilters({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-        {/* Pesquisa Geral */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Pesquisa
+    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+      {/* Pesquisa */}
+      <div className="relative flex-1 min-w-0">
+        <label htmlFor="faturas-pesquisa" className="sr-only">
+          Pesquisar documentos
+        </label>
+        <Search
+          size={15}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          id="faturas-pesquisa"
+          type="text"
+          value={searchTerm}
+          onChange={(e) => onSearchTermChange(e.target.value)}
+          placeholder="Pesquisar por nº de documento ou cliente…"
+          className="input-kima pl-9 pr-8"
+        />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => onSearchTermChange("")}
+            aria-label="Limpar pesquisa"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <X size={13} />
+          </button>
+        )}
+      </div>
+
+      {/* Datas */}
+      <div className="flex items-center gap-2">
+        <div>
+          <label htmlFor="faturas-data-inicio" className="sr-only">
+            Data inicial
           </label>
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-            <Input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => onSearchTermChange(e.target.value)}
-              placeholder="Nº do documento ou cliente..."
-              className="pl-10 pr-8 h-11 text-xs"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => onSearchTermChange("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
+          <input
+            id="faturas-data-inicio"
+            type="date"
+            value={dataInicio ? dataInicio.toISOString().split("T")[0] : ""}
+            onChange={(e) =>
+              onDataInicioChange(e.target.value ? new Date(e.target.value) : null)
+            }
+            title="Data inicial"
+            className="h-10 px-3 rounded-lg text-[13px] bg-muted/60 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 [color-scheme:light] dark:[color-scheme:dark]"
+          />
+        </div>
+        <span className="text-muted-foreground text-xs">a</span>
+        <div>
+          <label htmlFor="faturas-data-fim" className="sr-only">
+            Data final
+          </label>
+          <input
+            id="faturas-data-fim"
+            type="date"
+            value={dataFim ? dataFim.toISOString().split("T")[0] : ""}
+            onChange={(e) =>
+              onDataFimChange(e.target.value ? new Date(e.target.value) : null)
+            }
+            title="Data final"
+            className="h-10 px-3 rounded-lg text-[13px] bg-muted/60 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 [color-scheme:light] dark:[color-scheme:dark]"
+          />
         </div>
 
-        {/* Data Inicial */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Data Inicial
-          </label>
-          <div className="relative">
-            <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-            <Input
-              type="date"
-              value={dataInicio ? dataInicio.toISOString().split("T")[0] : ""}
-              onChange={(e) =>
-                onDataInicioChange(e.target.value ? new Date(e.target.value) : null)
-              }
-              className="pl-10 h-11 text-xs [color-scheme:light] dark:[color-scheme:dark]"
-            />
-          </div>
-        </div>
-
-        {/* Data Final e Limpar */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Data Final
-          </label>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-              <Input
-                type="date"
-                value={dataFim ? dataFim.toISOString().split("T")[0] : ""}
-                onChange={(e) =>
-                  onDataFimChange(e.target.value ? new Date(e.target.value) : null)
-                }
-                className="pl-10 h-11 text-xs [color-scheme:light] dark:[color-scheme:dark]"
-              />
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="px-3 h-11 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 flex items-center gap-1.5"
-                title="Limpar filtros"
-              >
-                <FilterX size={13} />
-                Limpar
-              </button>
-            )}
-          </div>
-        </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="btn-ghost h-10 border border-border"
+            title="Limpar filtros"
+          >
+            <FilterX size={14} />
+            Limpar
+          </button>
+        )}
       </div>
     </div>
   );

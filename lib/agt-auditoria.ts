@@ -268,7 +268,7 @@ export async function executarAuditoriaAGT(ctx: ContextoAuditoriaAGT): Promise<R
   // ── Requisitos Funcionais (F1–F7) ─────────────────────────────────────────
   const tiposUsados = new Set(ctx.documentos.map((d) => d.tipo));
   const tiposSuportados = TIPOS_DOCUMENTO.length;
-  r("F1", "Tipos de documento completos (facturas, NC, ND, Orç., Recibo)", "Funcional", "Alto",
+  r("F1", "Tipos de documento completos (faturas, NC, ND, Orç., Recibo)", "Funcional", "Alto",
     "✅ Conforme",
     `${tiposSuportados} tipos de documento disponíveis na emissão (T4.1–T4.4)`,
     1);
@@ -277,7 +277,7 @@ export async function executarAuditoriaAGT(ctx: ContextoAuditoriaAGT): Promise<R
   r("F2", "Orçamentos / Propostas comerciais", "Funcional", "Alto",
     temOrcamento ? "✅ Conforme" : "⚠️ Parcial",
     temOrcamento
-      ? "Fluxo de emissão de Facturas pro-forma sem impacto fiscal (T4.4)"
+      ? "Fluxo de emissão de Faturas pro-forma sem impacto fiscal (T4.4)"
       : "Fluxo disponível no wizard (T4.4) mas sem documentos deste tipo no período analisado",
     1);
 

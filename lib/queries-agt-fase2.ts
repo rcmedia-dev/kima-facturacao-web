@@ -166,20 +166,22 @@ export async function obterDadosFiscaisDocumentoAGT(
 
   if (error) throw new Error(error.message);
   if (!data) return null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const doc = data as any;
   return {
-    numeroCompleto: data.numero_completo,
-    tipo: data.tipo,
-    serie: data.serie,
-    numero: String(data.numero),
-    dataEmissao: data.data_emissao,
-    subtotal: Number(data.subtotal),
-    totalIVA: Number(data.total_iva),
-    total: Number(data.total),
-    hash: data.hash,
-    hashAnterior: data.hash_anterior,
-    assinaturaJWS: data.assinatura_jws,
-    qrPayload: data.qr_payload,
-    certAgtNumero: data.cert_agt_numero,
-    nifCliente: (data as any).cliente?.nif,
+    numeroCompleto: doc.numero_completo,
+    tipo: doc.tipo,
+    serie: doc.serie,
+    numero: String(doc.numero),
+    dataEmissao: doc.data_emissao,
+    subtotal: Number(doc.subtotal),
+    totalIVA: Number(doc.total_iva),
+    total: Number(doc.total),
+    hash: doc.hash,
+    hashAnterior: doc.hash_anterior,
+    assinaturaJWS: doc.assinatura_jws,
+    qrPayload: doc.qr_payload,
+    certAgtNumero: doc.cert_agt_numero,
+    nifCliente: doc.cliente?.nif,
   };
 }

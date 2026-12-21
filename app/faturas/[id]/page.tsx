@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 import { Documento, FaturaLinha, FormaPagamento, TipoCliente } from "@/lib/types";
 import { formatMoedaAOA, formatData, formatDataCompleta } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   ArrowLeft,
@@ -13,6 +14,7 @@ import {
   Printer,
   CreditCard,
   FileText,
+  Loader2,
   Mail,
   Phone,
 } from "lucide-react";
@@ -20,7 +22,7 @@ import Link from "next/link";
 import { gerarPDFFatura } from "@/lib/pdf-generator";
 import { gerarHashFiscal, formatarHash } from "@/lib/fiscal-hash";
 import { usePermissions } from "@/hooks/use-permissions";
-import { LABELS_DOCUMENTO } from "@/lib/constants";
+import { obterRotuloDocumento } from "@/lib/constants";
 import { PagamentoModal } from "./components/pagamento-modal";
 import {
   FichaHero,
@@ -31,28 +33,60 @@ import {
   type Tom,
 } from "@/components/detalhe-ficha";
 
-function obterRotuloDocumento(tipo?: string, numeroCompleto?: string, serie?: string): string {
-  if (tipo) {
-    if (LABELS_DOCUMENTO[tipo]) return LABELS_DOCUMENTO[tipo];
-    const norm = tipo.toLowerCase().replace(/[_\s-]/g, "");
-    if (norm === "fatura" || norm === "factura") return "Factura";
-    if (norm === "faturarecibo" || norm === "facturarecibo") return "Factura-Recibo";
-    if (norm === "notacredito" || norm === "notadecredito") return "Nota de Crédito";
-    if (norm === "notadebito" || norm === "notadedebito") return "Nota de Débito";
-    if (norm === "orcamento" || norm === "proforma" || norm === "faturaproforma" || norm === "facturaproforma") return "Factura pro-forma";
-    if (norm === "recibo") return "Recibo";
-  }
+/**
+ * Imprime um PDF já gerado por `gerarPDFFatura` sem sair da página.
+ *
+ * Vive nesta página (e não em `lib/pdf-generator`) para não depender de uma
+ * nova exportação desse módulo em clientes já carregados via HMR: a impressão
+ * sai exactamente com o mesmo layout de "Baixar documento", em vez de imprimir
+ * a página HTML em ecrã (`window.print()`). Se o navegador não conseguir
+ * imprimir pelo iframe, abre o PDF numa nova aba.
+ */
+function imprimirPDF(pdfDoc: Awaited<ReturnType<typeof gerarPDFFatura>>): void {
+  const blob = pdfDoc.output("blob");
+  const url = URL.createObjectURL(blob);
 
-  const s = (serie || "").toUpperCase();
-  const nc = (numeroCompleto || "").toUpperCase();
-  if (s.startsWith("RC") || nc.startsWith("RC") || s.startsWith("REC")) return "Recibo";
-  if (s.startsWith("FR") || nc.startsWith("FR") || s.startsWith("FACREC")) return "Factura-Recibo";
-  if (s.startsWith("NC") || nc.startsWith("NC")) return "Nota de Crédito";
-  if (s.startsWith("ND") || nc.startsWith("ND")) return "Nota de Débito";
-  if (s.startsWith("FP") || nc.startsWith("FP") || s.startsWith("ORC") || s.startsWith("PRO")) return "Factura pro-forma";
-  if (s.startsWith("FT") || nc.startsWith("FT") || s.startsWith("FAC")) return "Factura";
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
-  return tipo || "Factura";
+  let limpo = false;
+  const limpar = () => {
+    if (limpo) return;
+    limpo = true;
+    iframe.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  iframe.onload = () => {
+    try {
+      const win = iframe.contentWindow;
+      if (!win) throw new Error("Janela de impressão indisponível");
+      win.addEventListener("afterprint", limpar, { once: true });
+      win.focus();
+      win.print();
+      // Fallback caso `afterprint` não dispare (alguns navegadores/visualizadores).
+      setTimeout(limpar, 60_000);
+    } catch {
+      const novaAba = window.open(url, "_blank");
+      if (!novaAba) {
+        limpar();
+      } else {
+        // Mantém a URL válida enquanto a aba estiver aberta.
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        iframe.remove();
+        limpo = true;
+      }
+    }
+  };
+
+  iframe.src = url;
 }
 
 const ESTADO_TOM: Record<string, Tom> = {
@@ -89,6 +123,7 @@ export default function FaturaDetailPage() {
   );
   const [showPagamentoModal, setShowPagamentoModal] = useState(false);
   const [hashFiscal, setHashFiscal] = useState<string | null>(null);
+  const [acaoPdf, setAcaoPdf] = useState<"imprimir" | "baixar" | null>(null);
 
   const faturaLocal = params.id ? store.getFaturaPorId(params.id as string) : null;
   const fatura = faturaLocal || apiFatura;
@@ -179,16 +214,29 @@ export default function FaturaDetailPage() {
 
   const handleDownloadPDF = async (via: "original" | "2via" = "original") => {
     try {
+      setAcaoPdf("baixar");
       const pdf = await gerarPDFFatura(fatura, cliente, store.empresa, { via });
       const fileName = `${fatura.tipo || "Documento"}_${fatura.numeroCompleto || fatura.numero}.pdf`.replace(/[\/\\?%*:|"<>]/g, "_");
       pdf.save(fileName);
     } catch (error) {
       console.error("Erro ao gerar PDF:", error);
+    } finally {
+      setAcaoPdf(null);
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  // Imprimir gera o MESMO PDF do "Baixar documento" (único estilo/layout),
+  // em vez de `window.print()` da página em ecrã, que produzia outro documento.
+  const handlePrint = async () => {
+    try {
+      setAcaoPdf("imprimir");
+      const pdf = await gerarPDFFatura(fatura, cliente, store.empresa, { via: "original" });
+      imprimirPDF(pdf);
+    } catch (error) {
+      console.error("Erro ao gerar PDF para impressão:", error);
+    } finally {
+      setAcaoPdf(null);
+    }
   };
 
   const handleConfirmPagamento = async (data: Date, formaPagamento: string, valor: number) => {
@@ -219,20 +267,20 @@ export default function FaturaDetailPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
       {/* ── Barra de navegação ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/faturas">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <Link href="/faturas" className="self-start">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <ArrowLeft size={15} />
             Voltar aos documentos
           </button>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePrint}>
-            <Printer size={14} />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Button variant="outline" size="sm" onClick={handlePrint} disabled={acaoPdf !== null}>
+            {acaoPdf === "imprimir" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}
             Imprimir
           </Button>
           {!pago && !cancelado && can("invoices.update") && (
@@ -241,8 +289,13 @@ export default function FaturaDetailPage() {
               Registar pagamento
             </Button>
           )}
-          <Button size="sm" onClick={() => handleDownloadPDF("original")}>
-            <Download size={14} />
+          <Button
+            size="sm"
+            className={cn("col-span-2 sm:col-span-1", pago || cancelado || !can("invoices.update") ? "sm:ml-auto" : undefined)}
+            onClick={() => handleDownloadPDF("original")}
+            disabled={acaoPdf !== null}
+          >
+            {acaoPdf === "baixar" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
             Baixar documento
           </Button>
         </div>
@@ -293,10 +346,10 @@ export default function FaturaDetailPage() {
       {/* ── Corpo: documento + resumo ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
         {/* Canvas do documento */}
-        <main className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 dark:border-slate-800 dark:bg-slate-900">
+        <main className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 space-y-5 sm:space-y-6 dark:border-slate-800 dark:bg-slate-900">
           {/* Cabeçalho do documento */}
-          <div className="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-5">
-            <div>
+          <div className="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 dark:border-slate-800 pb-5">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-7 h-7 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-xs">
                   K

@@ -1,14 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { login } from "../helpers";
 
 const MOBILE = { width: 390, height: 844 };
 
 test.use({ viewport: MOBILE });
-
-test.beforeEach(async ({ request }) => {
-  await resetMock(request);
-});
 
 test("dashboard móvel não tem overflow horizontal", async ({ page }) => {
   await login(page);

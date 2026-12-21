@@ -1,14 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
-
-test.beforeEach(async ({ request }) => {
-  await resetMock(request);
-});
+import { login } from "../helpers";
 
 test("dashboard mostra KPIs e documentos recentes", async ({ page }) => {
   await login(page);
-  await expect(page.getByText("Faturado (mês)")).toBeVisible();
+  await expect(page.getByText("Faturado este mês")).toBeVisible();
   await expect(
     page.getByText("Documentos recentes").filter({ visible: true }).first()
   ).toBeVisible();

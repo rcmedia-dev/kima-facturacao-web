@@ -1,11 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-import {
-  collectPageErrors,
-  login,
-  resetMock,
-  unexpectedErrors,
-} from "../helpers";
+import { collectPageErrors, login, unexpectedErrors } from "../helpers";
 
 const MAIN_ROUTES = [
   { path: "/dashboard", marker: "Dashboard" },
@@ -19,10 +14,6 @@ const MAIN_ROUTES = [
   { path: "/utilizadores", marker: "Utilizadores" },
   { path: "/agt", marker: "AGT" },
 ];
-
-test.beforeEach(async ({ request }) => {
-  await resetMock(request);
-});
 
 test("login válido entra no dashboard", async ({ page }) => {
   await login(page);
@@ -51,6 +42,8 @@ test("login com palavra-passe vazia mostra validação", async ({ page }) => {
 });
 
 test("rotas principais carregam sem erros de página", async ({ page }) => {
+  // Percorre 10 rotas em modo dev (compilação a pedido) — dar mais tempo.
+  test.setTimeout(180_000);
   const errors = collectPageErrors(page);
   await login(page);
 
@@ -62,7 +55,11 @@ test("rotas principais carregam sem erros de página", async ({ page }) => {
         .filter({ visible: true })
         .first()
     ).toBeVisible({ timeout: 30_000 });
-    await page.waitForLoadState("networkidle");
+    // Algumas páginas mantêm pedidos em segundo plano (ex.: AGT); não deixar
+    // o `networkidle` bloquear o teste.
+    await page
+      .waitForLoadState("networkidle", { timeout: 3_000 })
+      .catch(() => undefined);
   }
 
   expect(unexpectedErrors(errors)).toEqual([]);

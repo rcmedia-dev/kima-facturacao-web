@@ -60,10 +60,10 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
 
 export const PERMISSION_LABELS: Record<Permission, string> = {
   'dashboard.view': 'Ver dashboard',
-  'invoices.view': 'Ver facturas',
-  'invoices.create': 'Criar facturas',
-  'invoices.update': 'Editar facturas',
-  'invoices.delete': 'Apagar facturas',
+  'invoices.view': 'Ver faturas',
+  'invoices.create': 'Criar faturas',
+  'invoices.update': 'Editar faturas',
+  'invoices.delete': 'Apagar faturas',
   'customers.view': 'Ver clientes',
   'customers.manage': 'Criar/editar clientes',
   'customers.delete': 'Apagar clientes',
@@ -94,7 +94,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     permissions: ['dashboard.view'],
   },
   {
-    label: 'Facturas',
+    label: 'Faturas',
     permissions: ['invoices.view', 'invoices.create', 'invoices.update', 'invoices.delete'],
   },
   {

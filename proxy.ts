@@ -7,7 +7,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { getKimaCookieDomain } from '@/lib/kima-cookie-domain';
-import { USE_MOCK_DB } from '@/lib/mock-mode';
+import { isDeadSessionError } from '@/lib/auth-errors';
 
 const PUBLIC_PATHS = [
   '/login',
@@ -15,10 +15,12 @@ const PUBLIC_PATHS = [
   '/signup',
   '/acesso-negado',
   '/auth/callback',
+  '/auth/reset-password',
   '/api/auth/context',
   '/api/auth/logout',
   '/api/auth/primeiro-acesso',
   '/api/signup/lookup',
+  '/api/signup',
 ];
 
 export async function proxy(request: NextRequest) {
@@ -38,33 +40,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Modo mock (sem base de dados) → não valida sessão Supabase
-  if (USE_MOCK_DB) {
-    return NextResponse.next();
-  }
-
   let response = NextResponse.next({ request });
-  const authSource =
-    request.cookies.get('kima-auth-source')?.value === 'faturas'
-      ? 'faturas'
-      : 'hub';
-  const supabaseUrl =
-    authSource === 'faturas'
-      ? process.env.NEXT_PUBLIC_FATURAS_AUTH_SUPABASE_URL
-      : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
-    authSource === 'faturas'
-      ? process.env.NEXT_PUBLIC_FATURAS_AUTH_SUPABASE_ANON_KEY
-      : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    console.error(`[Proxy Supabase Auth] Configuração ${authSource} não encontrada.`);
+    console.error('[Proxy Supabase Auth] Configuração do Supabase não encontrada.');
     return NextResponse.json(
-      {
-        error:
-          authSource === 'faturas'
-            ? 'A autenticação do Kima Faturas não está configurada.'
-            : 'A autenticação partilhada não está configurada.',
-      },
+      { error: 'A autenticação não está configurada.' },
       { status: 503 }
     );
   }
@@ -99,11 +83,8 @@ export async function proxy(request: NextRequest) {
     error,
   } = await supabase.auth.getUser();
 
-  if (
-    error &&
-    error.status !== 401 &&
-    error.name !== 'AuthSessionMissingError'
-  ) {
+  const deadSession = isDeadSessionError(error);
+  if (error && !deadSession) {
     console.error('[Proxy Supabase Auth]', error.message);
     return NextResponse.json(
       { error: 'Não foi possível validar a sessão. Tente novamente.' },
@@ -112,11 +93,33 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!user) {
+    // Token inválido/antigo → limpa os cookies de sessão do Supabase.
+    const clearAuthCookies = (res: NextResponse) => {
+      if (!deadSession) return res;
+      request.cookies
+        .getAll()
+        .filter((cookie) =>
+          /^sb-.+-auth-token(\.\d+)?$/.test(cookie.name) ||
+          /^sb-.+-code-verifier$/.test(cookie.name) ||
+          /^sb-.+-flows-code-verifier$/.test(cookie.name)
+        )
+        .forEach((cookie) => {
+          res.cookies.set(cookie.name, '', {
+            path: '/',
+            maxAge: 0,
+            ...(cookieDomain ? { domain: cookieDomain } : {}),
+          });
+        });
+      return res;
+    };
+
     // API routes → 401 JSON
     if (pathname.startsWith('/api/')) {
-      return NextResponse.json(
-        { success: false, error: 'Não autenticado.' },
-        { status: 401 }
+      return clearAuthCookies(
+        NextResponse.json(
+          { success: false, error: 'Não autenticado.' },
+          { status: 401 }
+        )
       );
     }
 
@@ -125,7 +128,7 @@ export async function proxy(request: NextRequest) {
       'redirect',
       `${pathname}${request.nextUrl.search}`
     );
-    return NextResponse.redirect(loginUrl);
+    return clearAuthCookies(NextResponse.redirect(loginUrl));
   }
 
   return response;

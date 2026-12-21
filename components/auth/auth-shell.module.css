@@ -1,18 +1,18 @@
 .shell {
-  --bg: #f4f6fb;
+  --bg: #f7f8fa;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #0f172a;
-  --text-2: #475569;
-  --muted: #94a3b8;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --primary: #2563eb;
-  --primary-700: #1d4ed8;
-  --primary-50: #eff6ff;
-  --emerald: #059669;
-  --emerald-50: #ecfdf5;
-  --red: #dc2626;
+  --surface-2: #f1f3f6;
+  --text: #0e1a2b;
+  --text-2: #445064;
+  --muted: #667386;
+  --line: #e2e6ec;
+  --line-strong: #cbd2dc;
+  --primary: #2448b8;
+  --primary-700: #1d3a9c;
+  --primary-50: #eaf0fc;
+  --emerald: #1c6b45;
+  --emerald-50: #e6f2ea;
+  --red: #b23a2e;
   color-scheme: light;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -22,20 +22,20 @@
 }
 
 :global(.dark) .shell {
-  --bg: #070b14;
-  --surface: #0f172a;
-  --surface-2: #0b1220;
-  --text: #e2e8f0;
-  --text-2: #94a3b8;
-  --muted: #64748b;
-  --line: #1e293b;
-  --line-strong: #334155;
-  --primary: #3b82f6;
-  --primary-700: #2563eb;
-  --primary-50: rgba(37, 99, 235, 0.14);
-  --emerald: #34d399;
-  --emerald-50: rgba(16, 185, 129, 0.12);
-  --red: #f87171;
+  --bg: #08111e;
+  --surface: #0e1a2b;
+  --surface-2: #142238;
+  --text: #e8edf4;
+  --text-2: #9ba9bd;
+  --muted: #7c8aa0;
+  --line: #1f2c40;
+  --line-strong: #2c3c55;
+  --primary: #537fd8;
+  --primary-700: #86a6e8;
+  --primary-50: rgba(83, 127, 216, 0.14);
+  --emerald: #3fa372;
+  --emerald-50: rgba(63, 163, 114, 0.12);
+  --red: #e06a5c;
   color-scheme: dark;
 }
 
@@ -59,50 +59,14 @@
   justify-content: space-between;
   gap: 34px;
   padding: 42px clamp(32px, 4vw, 58px);
-  color: #fff;
-  background: linear-gradient(168deg, #070c18 0%, #0b1730 48%, #12245c 100%);
-}
-
-.brand::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.16) 1px, transparent 0);
-  background-size: 24px 24px;
-  opacity: 0.45;
-}
-
-.orb {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
-}
-
-.orbA {
-  width: 380px;
-  height: 380px;
-  top: -130px;
-  right: -100px;
-  background: rgba(37, 99, 235, 0.55);
-}
-
-.orbB {
-  width: 300px;
-  height: 300px;
-  bottom: 16%;
-  left: -130px;
-  background: rgba(99, 102, 241, 0.3);
-}
-
-.orbC {
-  width: 240px;
-  height: 240px;
-  top: 34%;
-  right: 16%;
-  background: rgba(16, 185, 129, 0.18);
+  color: #f7f8fa;
+  /* Tinta lisa com linhas de papel pautado */
+  background-color: #0e1a2b;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(232, 237, 244, 0.045) 0 1px,
+    transparent 1px 32px
+  );
 }
 
 .logo {
@@ -116,13 +80,14 @@
 .logoMark {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: #fff;
-  color: var(--primary-700);
-  font-size: 22px;
-  font-weight: 900;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #f7f8fa;
+  color: #0e1a2b;
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 800;
 }
 
 .logoText {
@@ -139,16 +104,14 @@
 
 .logoText b em {
   font-style: normal;
-  color: #93c5fd;
+  color: #86a6e8;
 }
 
 .logoText small {
   margin-top: 3px;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(191, 219, 254, 0.65);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #a8b6cc;
 }
 
 .brandMain {
@@ -161,37 +124,27 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(147, 197, 253, 0.18);
-  background: rgba(147, 197, 253, 0.08);
-  color: #bfdbfe;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  padding: 0 0 0 10px;
+  border-left: 2px solid #b23a2e;
+  color: #a8b6cc;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-.eyebrowDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
 }
 
 .brandMain h1 {
   margin: 20px 0 14px;
-  font-size: clamp(31px, 3.3vw, 45px);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: clamp(32px, 3.4vw, 46px);
   line-height: 1.04;
-  letter-spacing: -0.035em;
-  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: #f7f8fa;
 }
 
 .brandMain h1 span {
-  background: linear-gradient(90deg, #93c5fd, #c4b5fd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #9fb4e0;
 }
 
 .brandMain > p {
@@ -257,10 +210,10 @@
 .invoice {
   position: relative;
   padding: 18px 20px;
-  border-radius: 18px;
+  border-radius: 10px;
   background: #fff;
-  color: #0f172a;
-  transform: rotate(-1.4deg);
+  color: #0e1a2b;
+  transform: rotate(-1.2deg);
 }
 
 .invHead {
@@ -268,6 +221,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding-right: 44px;
 }
 
 .invBrand {
@@ -281,11 +235,11 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #2563eb;
+  border-radius: 6px;
+  background: #2448b8;
   color: #fff;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .invBrand b {
@@ -304,11 +258,11 @@
 }
 
 .invBadge {
-  padding: 4px 7px;
-  border-radius: 999px;
-  border: 1px solid #a7f3d0;
-  background: #ecfdf5;
-  color: #047857;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid #e2e6ec;
+  background: #f1f3f6;
+  color: #1c6b45;
   font-size: 7.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -380,27 +334,35 @@
   background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 7px, transparent 7px 9px);
 }
 
-.invChip {
+.seal {
   position: absolute;
-  top: -14px;
-  right: -16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(15, 23, 42, 0.9);
-  color: #e2e8f0;
-  font-size: 8.5px;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
+  top: -22px;
+  right: -20px;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #b23a2e;
+  border-radius: 50%;
+  background: #fff;
+  color: #b23a2e;
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transform: rotate(-10deg);
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #b23a2e;
 }
 
-.invChip .icon {
-  width: 11px;
-  height: 11px;
-  color: #34d399;
+.seal small {
+  display: block;
+  margin-top: 3px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .brandFoot {
@@ -409,9 +371,9 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 18px;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
-  font-size: 10.5px;
-  color: rgba(148, 163, 184, 0.7);
+  border-top: 1px solid rgba(168, 182, 204, 0.24);
+  font-size: 11px;
+  color: #a8b6cc;
 }
 
 .cert {
@@ -419,7 +381,7 @@
   align-items: center;
   gap: 7px;
   font-weight: 600;
-  color: #a7f3d0;
+  color: #e8edf4;
 }
 
 .cert .icon {
@@ -434,9 +396,7 @@
   flex-direction: column;
   min-height: 100dvh;
   padding: 26px clamp(22px, 4.5vw, 64px) 20px;
-  background:
-    radial-gradient(900px 520px at 110% -10%, rgba(37, 99, 235, 0.07), transparent 60%),
-    var(--bg);
+  background: var(--bg);
 }
 
 .panelTop {
@@ -455,12 +415,12 @@
 }
 
 .mobileLogo .logoMark {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   background: var(--primary);
   color: #fff;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .mobileLogo b {
@@ -474,10 +434,8 @@
 .mobileLogo small {
   display: block;
   margin-top: 1px;
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -534,9 +492,9 @@
 
 .card {
   position: relative;
-  padding: 34px 34px 30px;
+  padding: 32px 30px 28px;
   border: 1px solid var(--line);
-  border-radius: 26px;
+  border-radius: 14px;
   background: var(--surface);
   animation: viewIn 0.35s ease both;
 }
@@ -550,13 +508,12 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 12px;
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: var(--primary-50);
+  padding: 0 0 0 9px;
+  border-left: 2px solid var(--primary);
   color: var(--primary);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -567,10 +524,11 @@
 
 .viewHead h2 {
   margin: 0;
-  font-size: clamp(24px, 2.2vw, 29px);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: clamp(24px, 2.2vw, 28px);
   line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 
 .viewHead p {
@@ -579,6 +537,7 @@
   line-height: 1.6;
   color: var(--text-2);
 }
+
 
 .form {
   display: flex;
@@ -884,11 +843,11 @@
 
 .btnPrimary {
   color: #fff;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--primary);
 }
 
 .btnPrimary:hover {
-  transform: translateY(-1px);
+  background: var(--primary-700);
 }
 
 .btnPrimary:hover .icon {
@@ -896,7 +855,7 @@
 }
 
 .btnPrimary:active {
-  transform: translateY(0);
+  opacity: 0.9;
 }
 
 .btn:disabled {

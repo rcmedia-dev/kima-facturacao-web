@@ -33,39 +33,39 @@ interface Passo1ClienteProps {
 const TIPOS_OPCOES: { value: TipoDocumento; label: string; desc: string; color: string }[] = [
   {
     value: "Fatura",
-    label: "Factura",
+    label: "Fatura",
     color: "blue",
     desc: "Documento comercial que formaliza e comprova a transmissão onerosa de bens ou prestação de serviços, com valor a ser liquidado no vencimento (Art. 3º f — DP 71/25).",
   },
   {
     value: "FaturaRecibo",
-    label: "Factura-Recibo",
+    label: "Fatura-Recibo",
     color: "emerald",
-    desc: "Documento 2-em-1 (Factura + Recibo). Prova a venda e a liquidação no mesmo instante (Pronto-pagamento) (Art. 3º k — DP 71/25).",
+    desc: "Documento 2-em-1 (Fatura + Recibo). Prova a venda e a liquidação no mesmo instante (Pronto-pagamento) (Art. 3º k — DP 71/25).",
   },
   {
     value: "NotaCredito",
     label: "Nota de Crédito",
     color: "rose",
-    desc: "Documento comercial de anulação ou rectificação de factura emitida, sempre que a operação económica deixa de ter lugar ou o respectivo valor seja reduzido (Art. 3º l — DP 71/25).",
+    desc: "Documento comercial de anulação ou rectificação de fatura emitida, sempre que a operação económica deixa de ter lugar ou o respectivo valor seja reduzido (Art. 3º l — DP 71/25).",
   },
   {
     value: "NotaDebito",
     label: "Nota de Débito",
     color: "orange",
-    desc: "Documento comercial que suporta situações de débito quando haja obrigação de emissão de factura, no qual não deve haver liquidação de imposto (Art. 3º m — DP 71/25).",
+    desc: "Documento comercial que suporta situações de débito quando haja obrigação de emissão de fatura, no qual não deve haver liquidação de imposto (Art. 3º m — DP 71/25).",
   },
   {
     value: "Orcamento",
-    label: "Factura pro-forma",
+    label: "Fatura pro-forma",
     color: "violet",
-    desc: "Proposta comercial prévia, considerada factura para efeitos fiscais (Art. 4º, nº 9, alínea b — DP 71/25).",
+    desc: "Proposta comercial prévia, considerada fatura para efeitos fiscais (Art. 4º, nº 9, alínea b — DP 71/25).",
   },
   {
     value: "Recibo",
     label: "Recibo",
     color: "emerald",
-    desc: "Documento comercial que comprova o pagamento parcial ou total do bem ou serviço facturado. Emitido sempre que haja pagamento de uma factura (Art. 3º o e Art. 6º — DP 71/25).",
+    desc: "Documento comercial que comprova o pagamento parcial ou total do bem ou serviço faturado. Emitido sempre que haja pagamento de uma fatura (Art. 3º o e Art. 6º — DP 71/25).",
   },
 ];
 
@@ -172,7 +172,7 @@ export function Passo1Cliente({
       <div className="space-y-4 sm:hidden">
         <div className="w-full">
           <label className="mb-2 block text-[10px] font-[700] uppercase tracking-[1px] text-slate-400">Tipo de documento</label>
-          <div className="flex gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: "touch" }}>
+          <div className="grid grid-cols-2 gap-2">
             {TIPOS_OPCOES.map((opcao) => {
               const ativo = tipoDocumento === opcao.value;
               return (
@@ -181,7 +181,7 @@ export function Passo1Cliente({
                   type="button"
                   onClick={() => setTipoDocumento(opcao.value)}
                   className={cn(
-                    "flex-shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 select-none active:scale-[0.96]",
+                    "min-h-11 rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition-all duration-150 select-none active:scale-[0.98]",
                     ativo ? CHIP_ACTIVE[opcao.color] : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
                   )}
                 >
@@ -306,9 +306,9 @@ export function Passo1Cliente({
           </div>
         )}
 
-        <div className="sticky bottom-0 bg-white/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-700 px-4 py-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={onNext} disabled={!canGoNext} className={cn("w-full py-3.5 rounded-xl border-0 text-white font-bold text-sm shadow-lg transition-all active:scale-[0.98]", canGoNext ? "bg-blue-600 hover:bg-blue-700 shadow-blue-600/30" : "bg-slate-300 text-slate-500 cursor-not-allowed")}>
-            Próximo: Artigos e Serviços <ArrowRight className="w-4 h-4 ml-2" />
+        <div className="sticky bottom-0 z-20 -mx-4 bg-white/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 dark:bg-slate-950/95 px-4 py-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button type="button" onClick={onNext} disabled={!canGoNext} className={cn("flex w-full items-center justify-center gap-2 h-12 rounded-xl border-0 font-bold text-sm transition-all active:scale-[0.98]", canGoNext ? "bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25" : "bg-slate-200 text-slate-500 cursor-not-allowed dark:bg-slate-800 dark:text-slate-500")}>
+            Próximo: Artigos e Serviços <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </div>

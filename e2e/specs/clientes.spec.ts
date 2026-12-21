@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { cleanupRecords, login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/clientes");
   await expect(
@@ -30,19 +29,23 @@ test("cria um cliente e vê-o na lista", async ({ page }) => {
   await expect(
     page.getByText("Cliente criado", { exact: false }).filter({ visible: true }).first()
   ).toBeVisible();
+
+  await cleanupRecords(page.request, {
+    listUrl: "/api/clients",
+    basePath: "/api/clients",
+    field: "nome",
+    prefix: "Cliente E2E ",
+  });
 });
 
 test("pesquisa um cliente existente", async ({ page }) => {
-  await page
-    .getByPlaceholder("Nome, NIF, telefone ou email...")
-    .fill("ANGOLA TELECOM");
+  const pesquisa = page.getByPlaceholder("Nome, NIF, telefone ou email...");
+  await pesquisa.fill("ANGOLA TELECOM");
   await expect(
     page.getByText("ANGOLA TELECOM, S.A.").filter({ visible: true }).first()
   ).toBeVisible();
 
-  await page
-    .getByPlaceholder("Nome, NIF, telefone ou email...")
-    .fill("cliente-inexistente-xyz");
+  await pesquisa.fill("cliente-inexistente-xyz");
   await expect(
     page.getByText("Sem resultados").filter({ visible: true }).first()
   ).toBeVisible();

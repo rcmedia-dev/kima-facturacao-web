@@ -1,7 +1,18 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
-import { Plus, FileText, TrendingUp, Clock, CheckCircle2, XCircle, Palette } from "lucide-react";
+import {
+  Plus,
+  FileText,
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Palette,
+  SlidersHorizontal,
+  Search,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { FaturaFilters } from "./components/fatura-filters";
 import { FaturaTable } from "./components/fatura-table";
@@ -9,15 +20,23 @@ import { DesignModelos } from "./components/design-modelos";
 import { formatMoedaAOA } from "@/lib/formatters";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 const TIPOS_TAB = [
-  { value: "Todos", label: "Todos os Documentos" },
-  { value: "Fatura", label: "Facturas" },
-  { value: "FaturaRecibo", label: "Facturas-Recibo" },
+  { value: "Todos", label: "Todos" },
+  { value: "Fatura", label: "Faturas" },
+  { value: "FaturaRecibo", label: "Faturas-Recibo" },
   { value: "NotaCredito", label: "Notas de Crédito" },
   { value: "NotaDebito", label: "Notas de Débito" },
-  { value: "Orcamento", label: "Facturas pro-forma" },
+  { value: "Orcamento", label: "Pro-forma" },
   { value: "Recibo", label: "Recibos" },
+];
+
+const STATUS_MOBILE = [
+  { value: "Todos", label: "Todos", tone: "bg-primary text-white" },
+  { value: "Pendente", label: "Pendentes", tone: "bg-amber-600 text-white" },
+  { value: "Pago", label: "Pagos", tone: "bg-emerald-700 text-white" },
+  { value: "Cancelado", label: "Cancelados", tone: "bg-red-700 text-white" },
 ];
 
 export default function FaturasPage() {
@@ -93,19 +112,43 @@ export default function FaturasPage() {
   const documentosPagos = documentosBase.filter((f) => f.status === "Pago");
   const documentosCancelados = documentosBase.filter((f) => f.status === "Cancelado");
 
+  const contagemStatus: Record<string, number> = {
+    Todos: todosDocumentos.length,
+    Pendente: documentosPendentes.length,
+    Pago: documentosPagos.length,
+    Cancelado: documentosCancelados.length,
+  };
+
+  const temFiltros =
+    Boolean(searchTerm) ||
+    Boolean(dataInicio) ||
+    Boolean(dataFim) ||
+    statusFiltro !== "Todos" ||
+    tipoFiltro !== "Todos";
+
+  const limparTudo = () => {
+    setSearchTerm("");
+    setDataInicio(null);
+    setDataFim(null);
+    setStatusFiltro("Todos");
+    setTipoFiltro("Todos");
+    setShowMobileFilters(false);
+  };
+
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-slide-up">
 
       {/* ── ABAS: DOCUMENTOS / DESIGN & MODELOS ── */}
-      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold">
+      <div className="inline-flex items-center gap-1 bg-muted border border-border p-1 rounded-lg text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab("documentos")}
-          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 ${
+          className={cn(
+            "flex items-center justify-center gap-2 px-3.5 h-8 rounded-md transition-colors",
             activeTab === "documentos"
-              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-          }`}
+              ? "bg-card text-foreground border border-border"
+              : "text-muted-foreground hover:text-foreground"
+          )}
         >
           <FileText size={14} />
           Documentos
@@ -113,11 +156,12 @@ export default function FaturasPage() {
         <button
           type="button"
           onClick={() => setActiveTab("design")}
-          className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 ${
+          className={cn(
+            "flex items-center justify-center gap-2 px-3.5 h-8 rounded-md transition-colors",
             activeTab === "design"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-          }`}
+              ? "bg-primary text-white"
+              : "text-muted-foreground hover:text-foreground"
+          )}
         >
           <Palette size={14} />
           Design &amp; Modelos
@@ -125,362 +169,285 @@ export default function FaturasPage() {
       </div>
 
       {activeTab === "documentos" ? (
-      <>
-      {/* ═══════════════════════════════════════════════════
-          MOBILE — < sm  (Segmented + Timeline)
-          ═══════════════════════════════════════════════════ */}
-
-      {/* ── MO: HEADER ── */}
-      <div className="sm:hidden flex items-center gap-3">
-        <div className="flex-1">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Faturas & Documentos</h2>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {todosDocumentos.length} {todosDocumentos.length === 1 ? "documento" : "documentos"}
-          </p>
-        </div>
-        {canCreate && (
-          <Link href="/faturas/nova">
-            <button className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-              <Plus size={18} />
-            </button>
-          </Link>
-        )}
-      </div>
-
-      {/* ── MO: SEGMENTED STATUS FILTER ── */}
-      <div className="sm:hidden flex gap-2 px-4">
-        <button
-          onClick={() => { setStatusFiltro("Todos"); setTipoFiltro("Todos"); }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-            statusFiltro === "Todos" && tipoFiltro === "Todos"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-          }`}
-        >
-          Todos ({todosDocumentos.length})
-        </button>
-        <button
-          onClick={() => { setStatusFiltro(statusFiltro === "Pendente" ? "Todos" : "Pendente"); setTipoFiltro("Todos"); }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-            statusFiltro === "Pendente"
-              ? "bg-amber-500 text-white shadow-md shadow-amber-500/20"
-              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-          }`}
-        >
-          Pendentes ({documentosPendentes.length})
-        </button>
-        <button
-          onClick={() => { setStatusFiltro(statusFiltro === "Pago" ? "Todos" : "Pago"); setTipoFiltro("Todos"); }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-            statusFiltro === "Pago"
-              ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-          }`}
-        >
-          Pagos ({documentosPagos.length})
-        </button>
-      </div>
-
-      {/* ── MO: COMPACT SEARCH ── */}
-      <div className="sm:hidden flex items-center gap-2 px-4">
-        <div className="flex-1 flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-400 shrink-0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Nº documento ou cliente..."
-            className="flex-1 border-none outline-none text-xs text-slate-900 dark:text-white bg-transparent placeholder-slate-400 dark:placeholder-slate-500"
-          />
-          {searchTerm && (
-            <button onClick={() => setSearchTerm("")} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          )}
-        </div>
-        <button
-          onClick={() => setShowMobileFilters(!showMobileFilters)}
-          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-all ${
-            showMobileFilters || dataInicio || dataFim
-              ? "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400"
-              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500"
-          }`}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-        </button>
-      </div>
-
-      {/* ── MO: FILTROS EXPANSÍVEIS (DATAS) ── */}
-      <div className={`sm:hidden overflow-hidden transition-all duration-300 ${showMobileFilters ? "max-h-40 opacity-100" : "max-h-0 opacity-0"}`}>
-        <div className="mx-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+        <>
+          {/* ── CABEÇALHO ── */}
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Data Inicial
-              </label>
-              <input
-                type="date"
-                value={dataInicio ? dataInicio.toISOString().split("T")[0] : ""}
-                onChange={(e) => setDataInicio(e.target.value ? new Date(e.target.value) : null)}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
-              />
+              <h2 className="text-lg sm:text-xl font-bold text-foreground font-display">
+                Faturas &amp; Documentos
+              </h2>
+              <p className="text-[12px] text-muted-foreground mt-0.5">
+                {todosDocumentos.length}{" "}
+                {todosDocumentos.length === 1 ? "documento emitido" : "documentos emitidos"}
+              </p>
             </div>
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Data Final
-              </label>
-              <input
-                type="date"
-                value={dataFim ? dataFim.toISOString().split("T")[0] : ""}
-                onChange={(e) => setDataFim(e.target.value ? new Date(e.target.value) : null)}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
-              />
+            {canCreate && (
+              <Link href="/faturas/nova" id="faturas-btn-nova" className="btn-primary whitespace-nowrap shrink-0">
+                <Plus size={16} />
+                <span className="hidden sm:inline">Novo Documento</span>
+                <span className="sm:hidden">Novo</span>
+              </Link>
+            )}
+          </div>
+
+          {/* ── MÉTRICAS / CARTÕES CLICÁVEIS (desktop) ── */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <button
+              type="button"
+              onClick={() => setStatusFiltro("Todos")}
+              className={cn(
+                "kpi text-left cursor-pointer transition-colors hover:border-primary/40",
+                statusFiltro === "Todos" && "border-primary ring-2 ring-primary/20"
+              )}
+            >
+              <div className="flex items-start justify-between">
+                <span className="kpi-label">Emitidos (mês)</span>
+                <TrendingUp size={15} className="text-muted-foreground" />
+              </div>
+              <p className="kpi-value">{formatMoedaAOA(totalFaturadoMes)}</p>
+              <p className="kpi-delta text-muted-foreground">
+                {documentosValidosMes.length} {tipoLabel} {documentosValidosMes.length === 1 ? "emitido" : "emitidos"}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFiltro(statusFiltro === "Pendente" ? "Todos" : "Pendente")}
+              className={cn(
+                "kpi text-left cursor-pointer transition-colors hover:border-amber-500/60",
+                statusFiltro === "Pendente" && "border-amber-600 ring-2 ring-amber-500/20"
+              )}
+            >
+              <div className="flex items-start justify-between">
+                <span className="kpi-label">Pendentes</span>
+                <Clock size={15} className="text-amber-700 dark:text-amber-400" />
+              </div>
+              <p className="kpi-value">{documentosPendentes.length}</p>
+              <p className="kpi-delta text-amber-700 dark:text-amber-400">
+                {formatMoedaAOA(totalPendente)} em aberto
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFiltro(statusFiltro === "Pago" ? "Todos" : "Pago")}
+              className={cn(
+                "kpi text-left cursor-pointer transition-colors hover:border-emerald-600/60",
+                statusFiltro === "Pago" && "border-emerald-700 ring-2 ring-emerald-600/20"
+              )}
+            >
+              <div className="flex items-start justify-between">
+                <span className="kpi-label">Pagos</span>
+                <CheckCircle2 size={15} className="text-emerald-700 dark:text-emerald-400" />
+              </div>
+              <p className="kpi-value">{documentosPagos.length}</p>
+              <p className="kpi-delta text-emerald-700 dark:text-emerald-400">
+                {tipoLabel} {documentosPagos.length === 1 ? "recebido" : "recebidos"}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFiltro(statusFiltro === "Cancelado" ? "Todos" : "Cancelado")}
+              className={cn(
+                "kpi text-left cursor-pointer transition-colors hover:border-danger/60",
+                statusFiltro === "Cancelado" && "border-danger ring-2 ring-danger/20"
+              )}
+            >
+              <div className="flex items-start justify-between">
+                <span className="kpi-label">Cancelados</span>
+                <XCircle size={15} className="text-danger" />
+              </div>
+              <p className="kpi-value">{documentosCancelados.length}</p>
+              <p className="kpi-delta text-danger">{tipoLabel} cancelados</p>
+            </button>
+          </div>
+
+          {/* ── BARRA DE FILTROS UNIFICADA (desktop) ── */}
+          <div className="hidden sm:block panel p-3.5 space-y-3">
+            <FaturaFilters
+              statusFiltro={statusFiltro}
+              onResetStatus={() => setStatusFiltro("Todos")}
+              dataInicio={dataInicio}
+              onDataInicioChange={setDataInicio}
+              dataFim={dataFim}
+              onDataFimChange={setDataFim}
+              searchTerm={searchTerm}
+              onSearchTermChange={setSearchTerm}
+            />
+            <div className="flex items-center gap-1.5 overflow-x-auto border-t border-border pt-3 scrollbar-hide">
+              {TIPOS_TAB.map((tab) => {
+                const count = tab.value === "Todos"
+                  ? todosDocumentos.length
+                  : todosDocumentos.filter((d) => d.tipo === tab.value).length;
+                const isActive = tipoFiltro === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => { setTipoFiltro(tab.value); setStatusFiltro("Todos"); }}
+                    className={cn(
+                      "flex items-center gap-1.5 shrink-0 h-8 rounded-lg px-3 text-xs font-medium transition-colors",
+                      isActive
+                        ? "bg-primary text-white font-semibold"
+                        : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                    )}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={cn(
+                        "px-1.5 py-0.5 rounded text-[10px] font-bold tabular",
+                        isActive ? "bg-primary/70 text-white" : "bg-card text-muted-foreground"
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          {(dataInicio || dataFim) && (
-            <button
-              onClick={() => { setDataInicio(null); setDataFim(null); }}
-              className="w-full py-2 rounded-lg text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 transition-colors"
-            >
-              Limpar datas
-            </button>
-          )}
-        </div>
-      </div>
 
-      {/* ── MO: TIPO TABS ── */}
-      <div className="sm:hidden flex items-center gap-2 overflow-x-auto pb-1 px-4 scrollbar-none">
-        {TIPOS_TAB.map((tab) => {
-          const count = tab.value === "Todos"
-            ? todosDocumentos.length
-            : todosDocumentos.filter((d) => d.tipo === tab.value).length;
-          const isActive = tipoFiltro === tab.value;
-          return (
-            <button
-              key={tab.value}
-              onClick={() => { setTipoFiltro(tab.value); setStatusFiltro("Todos"); }}
-              className={`flex items-center gap-1.5 shrink-0 px-3.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all ${
-                isActive
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold ${
-                isActive ? "bg-blue-700 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-              }`}>
-                {count}
+          {/* ── BARRA DE FILTROS UNIFICADA (mobile) ── */}
+          <div className="sm:hidden panel p-3 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 flex items-center gap-2.5 h-10 border border-border rounded-lg px-3 bg-muted/50">
+                <Search size={15} className="text-muted-foreground shrink-0" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Nº documento ou cliente"
+                  className="flex-1 min-w-0 border-none outline-none text-[13px] text-foreground bg-transparent placeholder:text-muted-foreground"
+                />
+                {searchTerm && (
+                  <button type="button" onClick={() => setSearchTerm("")} aria-label="Limpar pesquisa" className="text-muted-foreground">
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(!showMobileFilters)}
+                aria-label="Mostrar filtros"
+                aria-expanded={showMobileFilters}
+                className={cn(
+                  "relative w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-colors",
+                  showMobileFilters || temFiltros
+                    ? "bg-accent border-primary/40 text-primary"
+                    : "bg-card border-border text-muted-foreground"
+                )}
+              >
+                <SlidersHorizontal size={16} />
+              </button>
+            </div>
+
+            {showMobileFilters && (
+              <div className="space-y-3 border-t border-border pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {STATUS_MOBILE.map((s) => {
+                    const isActive = statusFiltro === s.value;
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        onClick={() => setStatusFiltro(s.value)}
+                        className={cn(
+                          "h-8 px-3 rounded-lg text-[11.5px] font-semibold transition-colors",
+                          isActive
+                            ? s.tone
+                            : "bg-muted text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {s.label} ({contagemStatus[s.value]})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide">
+                  {TIPOS_TAB.map((tab) => {
+                    const isActive = tipoFiltro === tab.value;
+                    return (
+                      <button
+                        key={tab.value}
+                        type="button"
+                        onClick={() => { setTipoFiltro(tab.value); }}
+                        className={cn(
+                          "shrink-0 h-8 px-3 rounded-lg text-[11.5px] font-medium transition-colors",
+                          isActive
+                            ? "bg-primary text-white font-semibold"
+                            : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="mo-data-inicio" className="block text-[11px] font-medium text-muted-foreground mb-1">
+                      Data inicial
+                    </label>
+                    <input
+                      id="mo-data-inicio"
+                      type="date"
+                      value={dataInicio ? dataInicio.toISOString().split("T")[0] : ""}
+                      onChange={(e) => setDataInicio(e.target.value ? new Date(e.target.value) : null)}
+                      className="w-full h-9 px-2.5 rounded-lg border border-border bg-muted/50 text-xs text-foreground [color-scheme:light] dark:[color-scheme:dark]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="mo-data-fim" className="block text-[11px] font-medium text-muted-foreground mb-1">
+                      Data final
+                    </label>
+                    <input
+                      id="mo-data-fim"
+                      type="date"
+                      value={dataFim ? dataFim.toISOString().split("T")[0] : ""}
+                      onChange={(e) => setDataFim(e.target.value ? new Date(e.target.value) : null)}
+                      className="w-full h-9 px-2.5 rounded-lg border border-border bg-muted/50 text-xs text-foreground [color-scheme:light] dark:[color-scheme:dark]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between">
+              <span className="text-[11.5px] text-muted-foreground">
+                {faturasOrdenadas.length} de {todosDocumentos.length}{" "}
+                {todosDocumentos.length === 1 ? "documento" : "documentos"}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── MO: RESULTados COUNT ── */}
-      <div className="sm:hidden flex items-center justify-between px-4">
-        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-          {faturasOrdenadas.length} {faturasOrdenadas.length === 1 ? "resultado" : "resultados"}
-        </span>
-        {(searchTerm || dataInicio || dataFim || statusFiltro !== "Todos" || tipoFiltro !== "Todos") && (
-          <button
-            onClick={() => { setSearchTerm(""); setDataInicio(null); setDataFim(null); setStatusFiltro("Todos"); setTipoFiltro("Todos"); setShowMobileFilters(false); }}
-            className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold"
-          >
-            Limpar filtros
-          </button>
-        )}
-      </div>
-
-      {/* ── MO: TABELA (cards) ── */}
-      <div className="sm:hidden">
-        <FaturaTable
-          faturas={faturasOrdenadas}
-          itemsPerPage={20}
-          canUpdate={canUpdate}
-          canDelete={canDelete}
-        />
-      </div>
-
-      {/* ═══════════════════════════════════════════════════
-          DESKTOP — ≥ sm  (original)
-          ═══════════════════════════════════════════════════ */}
-
-      {/* ── DESKTOP: HEADER ── */}
-      <div className="hidden sm:flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30">
-            <FileText size={20} className="text-blue-600 dark:text-blue-400" />
+              {temFiltros && (
+                <button type="button" onClick={limparTudo} className="text-[11.5px] text-primary font-semibold">
+                  Limpar filtros
+                </button>
+              )}
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Faturas & Documentos</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {todosDocumentos.length} {todosDocumentos.length === 1 ? "documento emitido" : "documentos emitidos"}
-            </p>
+
+          {/* ── TABELA (mobile) ── */}
+          <div className="sm:hidden">
+            <FaturaTable
+              faturas={faturasOrdenadas}
+              itemsPerPage={20}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+            />
           </div>
-        </div>
-        {canCreate && (
-          <Link href="/faturas/nova">
-            <button id="faturas-btn-nova" className="btn-primary">
-              <Plus size={16} />
-              Novo Documento
-            </button>
-          </Link>
-        )}
-      </div>
 
-      {/* ── DESKTOP: MÉTRICA / CARTÕES CLICÁVEIS ── */}
-      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div
-          onClick={() => setStatusFiltro("Todos")}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 cursor-pointer transition-all shadow-sm ${
-            statusFiltro === "Todos"
-              ? "border-blue-500 ring-2 ring-blue-500/20"
-              : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Emitidos (mês) {statusFiltro !== "Todos" && <span className="text-blue-600 font-normal lowercase">(filtro ativo)</span>}
-            </span>
-            <span className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <TrendingUp size={16} />
-            </span>
+          {/* ── TABELA (desktop) ── */}
+          <div className="hidden sm:block panel overflow-hidden">
+            <FaturaTable
+              faturas={faturasOrdenadas}
+              itemsPerPage={20}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+            />
           </div>
-          <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">
-            {formatMoedaAOA(totalFaturadoMes)}
-          </p>
-          <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-            {documentosValidosMes.length} {tipoLabel} {documentosValidosMes.length === 1 ? "emitido" : "emitidos"}
-          </p>
-        </div>
-
-        <div
-          onClick={() => setStatusFiltro(statusFiltro === "Pendente" ? "Todos" : "Pendente")}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 cursor-pointer transition-all shadow-sm ${
-            statusFiltro === "Pendente"
-              ? "border-amber-500 ring-2 ring-amber-500/20"
-              : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Pendentes {statusFiltro === "Pendente" && <span className="text-amber-600 font-normal lowercase">(ativo)</span>}
-            </span>
-            <span className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Clock size={16} />
-            </span>
-          </div>
-          <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">
-            {documentosPendentes.length}
-          </p>
-          <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-            {formatMoedaAOA(totalPendente)} em aberto
-          </p>
-        </div>
-
-        <div
-          onClick={() => setStatusFiltro(statusFiltro === "Pago" ? "Todos" : "Pago")}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 cursor-pointer transition-all shadow-sm ${
-            statusFiltro === "Pago"
-              ? "border-emerald-500 ring-2 ring-emerald-500/20"
-              : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Pagos {statusFiltro === "Pago" && <span className="text-emerald-600 font-normal lowercase">(ativo)</span>}
-            </span>
-            <span className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <CheckCircle2 size={16} />
-            </span>
-          </div>
-          <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">
-            {documentosPagos.length}
-          </p>
-          <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-            {tipoLabel} {documentosPagos.length === 1 ? "recebido" : "recebidos"}
-          </p>
-        </div>
-
-        <div
-          onClick={() => setStatusFiltro(statusFiltro === "Cancelado" ? "Todos" : "Cancelado")}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 cursor-pointer transition-all shadow-sm ${
-            statusFiltro === "Cancelado"
-              ? "border-red-500 ring-2 ring-red-500/20"
-              : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Cancelados {statusFiltro === "Cancelado" && <span className="text-red-600 font-normal lowercase">(ativo)</span>}
-            </span>
-            <span className="w-9 h-9 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center">
-              <XCircle size={16} />
-            </span>
-          </div>
-          <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">
-            {documentosCancelados.length}
-          </p>
-          <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-            {tipoLabel} cancelados este mês
-          </p>
-        </div>
-      </div>
-
-      {/* ── DESKTOP: ABAS DE TIPO ── */}
-      <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {TIPOS_TAB.map((tab) => {
-          const count = tab.value === "Todos"
-            ? todosDocumentos.length
-            : todosDocumentos.filter((d) => d.tipo === tab.value).length;
-          const isActive = tipoFiltro === tab.value;
-          return (
-            <button
-              key={tab.value}
-              onClick={() => { setTipoFiltro(tab.value); setStatusFiltro("Todos"); }}
-              className={
-                isActive
-                  ? "bg-blue-600 text-white font-semibold rounded-xl px-4 py-2 text-xs shadow-sm transition-all flex items-center gap-2 shrink-0"
-                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-xl px-4 py-2 text-xs font-medium transition-all flex items-center gap-2 shrink-0 shadow-2xs"
-              }
-            >
-              <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-              }`}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── DESKTOP: FILTROS ── */}
-      <div className="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
-        <FaturaFilters
-          statusFiltro={statusFiltro}
-          onResetStatus={() => setStatusFiltro("Todos")}
-          dataInicio={dataInicio}
-          onDataInicioChange={setDataInicio}
-          dataFim={dataFim}
-          onDataFimChange={setDataFim}
-          searchTerm={searchTerm}
-          onSearchTermChange={setSearchTerm}
-        />
-      </div>
-
-      {/* ── DESKTOP: TABELA ── */}
-      <div className="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-        <FaturaTable
-          faturas={faturasOrdenadas}
-          itemsPerPage={20}
-          canUpdate={canUpdate}
-          canDelete={canDelete}
-        />
-      </div>
-      </>
+        </>
       ) : (
         <DesignModelos />
       )}

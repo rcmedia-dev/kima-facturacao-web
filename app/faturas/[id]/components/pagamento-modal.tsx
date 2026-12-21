@@ -11,34 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatData, formatMoedaAOA } from "@/lib/formatters";
+import { formatData, formatMoedaAOA, formatarValorInput, parseValor, posCaretPosDigitos } from "@/lib/formatters";
 import { CreditCard, Calendar, DollarSign, CheckCircle2 } from "lucide-react";
-
-function parseValor(texto: string): number {
-  const normalizado = texto.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
-  const valor = parseFloat(normalizado);
-  return isNaN(valor) ? 0 : valor;
-}
-
-function formatarValorInput(raw: string): string {
-  const [int, dec] = raw.split(",");
-  const intLimpo = (int || "").replace(/\D/g, "");
-  const intFormatado = intLimpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  if (!raw.includes(",")) return intFormatado;
-  const decLimpo = (dec || "").replace(/\D/g, "").slice(0, 2);
-  return `${intFormatado},${decLimpo}`;
-}
-
-function posCaretPosDigitos(formatado: string, numDigitos: number): number {
-  let count = 0;
-  for (let i = 0; i < formatado.length; i++) {
-    if (/\d/.test(formatado[i])) {
-      count++;
-      if (count === numDigitos) return i + 1;
-    }
-  }
-  return formatado.length;
-}
 
 type FormaPagamentoType = "Numerário" | "Transferência" | "Multicaixa" | "POS" | "Cheque" | "Crédito";
 
@@ -88,7 +62,7 @@ export function PagamentoModal({
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[440px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl">
+      <DialogContent className="sm:max-w-[440px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="space-y-1 text-left">
           <div className="flex items-center gap-2">
             <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
@@ -187,17 +161,17 @@ export function PagamentoModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 sm:flex sm:items-center sm:justify-end">
           <Button
             variant="outline"
             onClick={onClose}
-            className="rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs sm:h-9"
           >
             Cancelar
           </Button>
           <Button
             onClick={handleConfirm}
-            className="rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm"
+            className="h-11 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm sm:h-9"
           >
             Confirmar Pagamento
           </Button>

@@ -169,7 +169,7 @@ export async function gerarPDFFaturaAGT(
   doc.setFontSize(10);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(15, 23, 42);
-  doc.text(empresa?.nomeEmpresa || 'KIMA FACTURAÇÃO', MARGIN, y);
+  doc.text(empresa?.nomeEmpresa || 'KIMA FINANCEIRO', MARGIN, y);
   y += 5;
 
   doc.setFont('helvetica', 'normal');

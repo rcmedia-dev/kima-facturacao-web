@@ -18,7 +18,7 @@ import { SOFTWARE_NOME, SOFTWARE_CERTIFICACAO_AGT } from '@/lib/constants';
 
 /**
  * CAMADA DE DADOS — Kima Facturação
- * Consome apenas o Supabase (schema `kima_facturas`) via PostgREST.
+ * Consome apenas o Supabase (schema `public`, projeto dedicado) via PostgREST.
  * Toda consulta é isolada por `company_id` (multiempresa/multitenant).
  * Os registos são devolvidos como "DTOs" no formato usado pela UI
  * (camelCase, números como `number`, datas como `Date`).
@@ -617,8 +617,8 @@ export async function deletarArtigo(companyId: string, id: string) {
 // ─── DOCUMENTOS ──────────────────────────────────────────────────────────────
 
 const COLUNAS_DOCUMENTO_LISTA =
-  'id, tipo, serie, numero, numero_completo, cliente_id, data_emissao, ' +
-  'status, total, created_at';
+  'id, tipo, serie, numero, numero_completo, cliente_id, data_emissao, data_vencimento, ' +
+  'status, status_agt, total, created_at';
 
 const COLUNAS_DOCUMENTO_DETALHE =
   '*, cliente:clientes(id, nome, tipo, nif, morada, telefone, email, responsavel, inscricao_social, ativo, created_at, updated_at), ' +
@@ -675,10 +675,12 @@ export async function obterDocumentoPorId(companyId: string, id: string) {
   if (!data) return null;
 
   const doc = mapearDocumento(data);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const detalhe = data as any;
   return {
     ...doc,
-    cliente: data.cliente ? mapearCliente(data.cliente) : null,
-    fornecedor: data.fornecedor ? mapearFornecedor(data.fornecedor) : null,
+    cliente: detalhe.cliente ? mapearCliente(detalhe.cliente) : null,
+    fornecedor: detalhe.fornecedor ? mapearFornecedor(detalhe.fornecedor) : null,
   } as Documento & { cliente: Cliente | null; fornecedor: Fornecedor | null };
 }
 
@@ -699,31 +701,6 @@ export async function obterDocumentosPorPeriodo(
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-let migrationDocRefTextAttempted = false;
-async function tentarMigrarDocumentoReferenciadoText() {
-  if (migrationDocRefTextAttempted) return;
-  migrationDocRefTextAttempted = true;
-  const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!token) return;
-  try {
-    await fetch('https://api.supabase.com/v1/projects/hpdesbvqqmdhxoksrvij/database/query', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        query: `
-          ALTER TABLE kima_facturas.documentos DROP CONSTRAINT IF EXISTS documentos_documento_referenciado_fkey;
-          ALTER TABLE kima_facturas.documentos ALTER COLUMN documento_referenciado TYPE TEXT;
-        `
-      }),
-    });
-  } catch {
-    // Ignorar se falhar
-  }
-}
 
 export async function criarDocumento(
   companyId: string,
@@ -807,18 +784,12 @@ export async function criarDocumento(
     }
   }
 
-  // Caso o banco recuse por violação de check constraint (ex: tipo 'Recibo' não incluído na constraint antiga do Supabase)
+  // Constraint dos 6 tipos oficiais: criada em migrations/011_supabase_unico_public.sql.
   if (insertRes.error && (insertRes.error.message.includes('check constraint') || insertRes.error.message.includes('violates check constraint'))) {
-    console.warn('Check constraint violada — a tentar migrar constraints automaticamente...');
-    await tentarAtualizarConstraintsTipoDocumento();
-    insertRes = await db.from('documentos').insert(payload).select().single();
-
-    if (insertRes.error && (insertRes.error.message.includes('check constraint') || insertRes.error.message.includes('violates check constraint'))) {
-      throw new Error(
-        `O tipo de documento '${documento.tipo}' não é aceite pela base de dados (documentos_tipo_check). ` +
-        `Por favor, execute o script SQL da migração 'migrations/003_fase4_documentos_e_transporte.sql' no Supabase SQL Editor para atualizar a constraint dos 6 tipos de documentos.`
-      );
-    }
+    throw new Error(
+      `O tipo de documento '${documento.tipo}' não é aceite pela base de dados (documentos_tipo_check). ` +
+      `Verifique a constraint criada em 'migrations/011_supabase_unico_public.sql'.`
+    );
   }
 
   if (insertRes.error) {
@@ -1005,79 +976,6 @@ export async function deletarSerie(companyId: string, id: string) {
   return data;
 }
 
-let migrationConstraintsAttempted = false;
-async function tentarAtualizarConstraintsTipoDocumento() {
-  if (migrationConstraintsAttempted) return;
-  migrationConstraintsAttempted = true;
-  const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!token) return;
-  try {
-    const res = await fetch('https://api.supabase.com/v1/projects/hpdesbvqqmdhxoksrvij/database/query', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        query: `
-          DELETE FROM kima_facturas.series_numeracao
-          WHERE tipo_documento IN ('GuiaRemessa', 'Guia de Remessa', 'GUIA_REMESSA', 'GuiaTransporte');
-
-          DELETE FROM kima_facturas.documentos
-          WHERE tipo IN ('GuiaRemessa', 'Guia de Remessa', 'GUIA_REMESSA', 'GuiaTransporte');
-
-          UPDATE kima_facturas.series_numeracao
-          SET tipo_documento = CASE
-            WHEN tipo_documento IN ('Factura', 'FATURA', 'fatura') THEN 'Fatura'
-            WHEN tipo_documento IN ('Factura-Recibo', 'FacturaRecibo', 'FATURA_RECIBO') THEN 'FaturaRecibo'
-            WHEN tipo_documento IN ('Nota de Crédito', 'Nota_Credito', 'NotaCredito', 'NOTA_CREDITO') THEN 'NotaCredito'
-            WHEN tipo_documento IN ('Nota de Débito', 'Nota_Debito', 'NotaDebito', 'NOTA_DEBITO') THEN 'NotaDebito'
-            WHEN tipo_documento IN ('Factura pro-forma', 'Proforma', 'Orçamento', 'Orcamento', 'ORCAMENTO') THEN 'Orcamento'
-            WHEN tipo_documento IN ('Recibo', 'RECIBO', 'recibo') THEN 'Recibo'
-            ELSE 'Fatura'
-          END
-          WHERE tipo_documento NOT IN ('Fatura', 'FaturaRecibo', 'NotaCredito', 'NotaDebito', 'Orcamento', 'Recibo');
-
-          UPDATE kima_facturas.documentos
-          SET tipo = CASE
-            WHEN tipo IN ('Factura', 'FATURA', 'fatura') THEN 'Fatura'
-            WHEN tipo IN ('Factura-Recibo', 'FacturaRecibo', 'FATURA_RECIBO') THEN 'FaturaRecibo'
-            WHEN tipo IN ('Nota de Crédito', 'Nota_Credito', 'NotaCredito', 'NOTA_CREDITO') THEN 'NotaCredito'
-            WHEN tipo IN ('Nota de Débito', 'Nota_Debito', 'NotaDebito', 'NOTA_DEBITO') THEN 'NotaDebito'
-            WHEN tipo IN ('Factura pro-forma', 'Proforma', 'Orçamento', 'Orcamento', 'ORCAMENTO') THEN 'Orcamento'
-            WHEN tipo IN ('Recibo', 'RECIBO', 'recibo') THEN 'Recibo'
-            ELSE 'Fatura'
-          END
-          WHERE tipo NOT IN ('Fatura', 'FaturaRecibo', 'NotaCredito', 'NotaDebito', 'Orcamento', 'Recibo');
-
-          ALTER TABLE kima_facturas.series_numeracao 
-            DROP CONSTRAINT IF EXISTS series_numeracao_tipo_documento_check;
-          ALTER TABLE kima_facturas.series_numeracao 
-            ADD CONSTRAINT series_numeracao_tipo_documento_check 
-            CHECK (tipo_documento IN ('Fatura', 'FaturaRecibo', 'NotaCredito', 'NotaDebito', 'Orcamento', 'Recibo'));
-          
-          ALTER TABLE kima_facturas.documentos 
-            DROP CONSTRAINT IF EXISTS documentos_tipo_check;
-          ALTER TABLE kima_facturas.documentos 
-            ADD CONSTRAINT documentos_tipo_check 
-            CHECK (tipo IN ('Fatura', 'FaturaRecibo', 'NotaCredito', 'NotaDebito', 'Orcamento', 'Recibo'));
-
-          ALTER TABLE kima_facturas.documentos 
-            DROP CONSTRAINT IF EXISTS documentos_documento_referenciado_fkey;
-
-          ALTER TABLE kima_facturas.documentos 
-            ALTER COLUMN documento_referenciado TYPE TEXT;
-        `
-      }),
-    });
-    if (!res.ok) {
-      console.warn('Falha na resposta ao atualizar constraints:', await res.text());
-    }
-  } catch (err) {
-    console.warn('Erro ao atualizar constraints via Supabase API:', err);
-  }
-}
-
 /** Série predefinida para um tipo de documento; cria a série "A" se não existir. */
 export async function obterSeriePredefinida(companyId: string, tipo: string) {
   const { data: series } = await db
@@ -1090,7 +988,7 @@ export async function obterSeriePredefinida(companyId: string, tipo: string) {
 
   if (series && series.length > 0) return series[0];
 
-  let insertRes = await db
+  const insertRes = await db
     .from('series_numeracao')
     .insert({
       company_id: companyId,
@@ -1103,23 +1001,6 @@ export async function obterSeriePredefinida(companyId: string, tipo: string) {
     })
     .select()
     .single();
-
-  if (insertRes.error && insertRes.error.message.includes('violates check constraint')) {
-    await tentarAtualizarConstraintsTipoDocumento();
-    insertRes = await db
-      .from('series_numeracao')
-      .insert({
-        company_id: companyId,
-        serie: 'A',
-        tipo_documento: tipo,
-        proximo_numero: 1,
-        ultimo_numero_utilizado: 0,
-        ano: new Date().getFullYear(),
-        predefinida: true,
-      })
-      .select()
-      .single();
-  }
 
   if (insertRes.error) {
     console.warn('Série predefinida não pôde ser gravada em series_numeracao, usando fallback:', insertRes.error.message);

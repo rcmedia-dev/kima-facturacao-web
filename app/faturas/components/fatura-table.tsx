@@ -102,8 +102,7 @@ export function FaturaTable({
             <FileText className="w-5 h-5 text-slate-400" />
           </div>
         </div>
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Nenhuma fatura encontrada</p>
-        <p className="text-xs text-slate-400">Tente ajustar os filtros ou emita uma nova fatura.</p>
+        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Nenhum documento encontrado</p>
       </div>
     );
   }
@@ -387,9 +386,8 @@ export function FaturaTable({
         {/* Controles de Paginação Desktop */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            A exibir <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}</strong> a{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{endIndex}</strong> de{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{faturas.length}</strong> faturas
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}–{endIndex}</strong> de{" "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{faturas.length}</strong>
           </p>
 
           {totalPages > 1 && (

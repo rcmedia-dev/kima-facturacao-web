@@ -42,9 +42,6 @@ export function DashboardFaturaTable({ faturas }: DashboardFaturaTableProps) {
           <FileText size={22} className="text-slate-400 dark:text-slate-500" />
         </div>
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nenhuma fatura emitida ainda</p>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-          As faturas emitidas aparecerão aqui
-        </p>
       </div>
     );
   }

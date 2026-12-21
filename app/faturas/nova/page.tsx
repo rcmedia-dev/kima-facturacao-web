@@ -53,7 +53,7 @@ function NovaFaturaContent() {
 
   if (!mounted) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-8 animate-pulse">Carregando...</div>
+      <div className="max-w-5xl mx-auto px-4 py-8 animate-pulse text-muted-foreground">A carregar…</div>
     );
   }
 
@@ -79,7 +79,7 @@ function NovaFaturaContent() {
   return (
     <div className="w-full px-0 py-0 md:max-w-5xl md:mx-auto md:px-4 md:py-8">
       {/* Header */}
-      <div className="mb-4 px-4 pt-4 md:px-0 md:pt-0 md:mb-6">
+      <div className="mb-4 md:px-0 md:pt-0 md:mb-6">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Nova {LABELS_DOCUMENTO[tipoDocumento] || tipoDocumento}
         </h1>
@@ -93,11 +93,11 @@ function NovaFaturaContent() {
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[1fr_290px] lg:items-start">
 
         {/* Coluna principal — wizard shell */}
-        <div className="w-full overflow-hidden border-0 bg-transparent shadow-none md:border md:rounded-2xl md:border-slate-200 md:bg-white md:dark:border-slate-800 md:dark:bg-slate-950 md:shadow-md">
+        <div className="w-full md:overflow-hidden border-0 bg-transparent shadow-none md:border md:rounded-2xl md:border-slate-200 md:bg-white md:dark:border-slate-800 md:dark:bg-slate-950 md:shadow-md">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
 
             {/* Stepper horizontal — estilo V4 */}
-            <div className="px-4 pt-3 pb-0 md:px-6 md:pt-5">
+            <div className="px-0 md:px-6 md:pt-5">
               <div className="mb-4 flex flex-wrap items-center gap-2 md:mb-5 md:gap-5">
                 {passos.map((passo, idx) => {
                   const ativo = progressoAtual === passo.numero;
@@ -162,7 +162,7 @@ function NovaFaturaContent() {
             </TabsList>
 
             {/* Passo 1: Cliente */}
-            <TabsContent value="passo1" className="mt-0 p-4 md:p-6">
+            <TabsContent value="passo1" className="mt-0 p-0 md:p-6">
               <Passo1Cliente
                 clienteSelecionado={clienteSelecionado}
                 onSelectCliente={setClienteSelecionado}
@@ -178,7 +178,7 @@ function NovaFaturaContent() {
             </TabsContent>
 
             {/* Passo 2: Artigos */}
-            <TabsContent value="passo2" className="mt-0 p-4 md:p-6">
+            <TabsContent value="passo2" className="mt-0 p-0 md:p-6">
               <Passo2Linhas
                 linhas={linhas}
                 onUpdateLinhas={setLinhas}
@@ -191,7 +191,7 @@ function NovaFaturaContent() {
             </TabsContent>
 
             {/* Passo 3: Emitir */}
-            <TabsContent value="passo3" className="mt-0 p-4 md:p-6">
+            <TabsContent value="passo3" className="mt-0 p-0 md:p-6">
               <Passo3Emitir
                 clienteSelecionado={clienteSelecionado}
                 linhas={linhas}
@@ -211,7 +211,7 @@ function NovaFaturaContent() {
         </div>
 
         {/* Painel Resumo Sticky — estilo V4 */}
-        <aside className="w-full border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 md:rounded-[14px] md:p-[18px] lg:sticky lg:top-[90px]">
+        <aside className="w-full rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 md:p-[18px] lg:sticky lg:top-[90px]">
           <p className="text-[11px] font-bold uppercase tracking-[.05em] text-slate-400">
             Resumo
           </p>
@@ -263,7 +263,7 @@ export default function NovaFaturaPage() {
     <Suspense
       fallback={
         <div className="max-w-5xl mx-auto px-4 py-8 animate-pulse text-slate-500">
-          Carregando...
+          A carregar…
         </div>
       }
     >

@@ -41,7 +41,7 @@ const GROUP_META: Record<
   { description: string; icon: typeof LayoutDashboard }
 > = {
   Dashboard: { description: "Visão geral", icon: LayoutDashboard },
-  Facturas: { description: "Documentos fiscais", icon: Building2 },
+  Faturas: { description: "Documentos fiscais", icon: Building2 },
   Clientes: { description: "Carteira comercial", icon: Users },
   Fornecedores: { description: "Compras e aprovisionamento", icon: Truck },
   Artigos: { description: "Produtos e serviços", icon: Package },

@@ -11,7 +11,6 @@
 import { NextResponse } from 'next/server';
 import { getSessaoDoRequest } from '@/lib/company';
 import { buscarPermissoes } from '@/lib/auth';
-import { getE2ERoleProfile } from '@/lib/e2e-role';
 
 export async function GET(request: Request) {
   try {
@@ -25,16 +24,12 @@ export async function GET(request: Request) {
     }
 
     // ── 2. Buscar permissões ──────────────────────────────────────────────
-    // Override exclusivo dos testes E2E (cookie + E2E_TEST_MODE + mock).
-    const e2eRole = getE2ERoleProfile(request);
-    const permissoes = e2eRole
-      ? e2eRole.permissions
-      : await buscarPermissoes(
-          sessao.userId,
-          sessao.companyId,
-          sessao.isOwner,
-          sessao.authSource
-        );
+    const permissoes = await buscarPermissoes(
+      sessao.userId,
+      sessao.companyId,
+      sessao.isOwner,
+      sessao.authSource
+    );
 
     // ── 4. Resposta ──────────────────────────────────────────────────────
     return NextResponse.json({

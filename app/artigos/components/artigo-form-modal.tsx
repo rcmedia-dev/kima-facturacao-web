@@ -19,6 +19,7 @@ import { useState } from "react";
 import { useToastContext } from "@/components/ui/toast";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { posCaretPosDigitos } from "@/lib/formatters";
 
 interface ArtigoFormModalProps {
   artigo?: Artigo;
@@ -120,17 +121,6 @@ function formatarPrecoInput(raw: string): string {
   if (!raw.includes(",")) return intFormatado;
   const decLimpo = (dec || "").replace(/\D/g, "").slice(0, 2);
   return `${intFormatado},${decLimpo}`;
-}
-
-function posCaretPosDigitos(formatado: string, numDigitos: number): number {
-  let count = 0;
-  for (let i = 0; i < formatado.length; i++) {
-    if (/\d/.test(formatado[i])) {
-      count++;
-      if (count === numDigitos) return i + 1;
-    }
-  }
-  return formatado.length;
 }
 
 export function ArtigoFormModal({

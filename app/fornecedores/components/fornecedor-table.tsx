@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Fornecedor } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Truck, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, Phone, Mail, ChevronRight as ChevronRightIcon } from "lucide-react";
+import { Truck, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, Phone, Mail } from "lucide-react";
 
 interface FornecedorTableProps {
   fornecedores: Fornecedor[];
@@ -114,10 +114,10 @@ export function FornecedorTable({
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-[14px] font-semibold text-slate-900 dark:text-white truncate">
-                        {fornecedor.nome}
-                      </p>
+                    <p className="text-[14px] font-semibold text-slate-900 dark:text-white truncate">
+                      {fornecedor.nome}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
                       <span className={cn(
                         "px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0",
                         fornecedor.ativo
@@ -126,32 +126,33 @@ export function FornecedorTable({
                       )}>
                         {fornecedor.ativo ? "ATIVO" : "INATIVO"}
                       </span>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        NIF: {fornecedor.nif} · {fornecedor.telefone || "Sem telefone"}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      NIF: {fornecedor.nif} · {fornecedor.telefone || "Sem telefone"}
-                    </p>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {fornecedor.telefone && (
                       <a
                         href={`tel:${fornecedor.telefone}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-9 h-9 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center"
+                        aria-label={`Ligar para ${fornecedor.nome}`}
+                        className="w-10 h-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center active:scale-[0.96] transition-transform"
                       >
-                        <Phone size={15} className="text-teal-600 dark:text-teal-400" />
+                        <Phone size={16} className="text-teal-600 dark:text-teal-400" />
                       </a>
                     )}
                     {fornecedor.email && (
                       <a
                         href={`mailto:${fornecedor.email}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center"
+                        aria-label={`Enviar email para ${fornecedor.nome}`}
+                        className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center active:scale-[0.96] transition-transform"
                       >
-                        <Mail size={15} className="text-blue-600 dark:text-blue-400" />
+                        <Mail size={16} className="text-blue-600 dark:text-blue-400" />
                       </a>
                     )}
-                    <ChevronRightIcon size={16} className="text-slate-300 dark:text-slate-600 ml-1" />
                   </div>
                 </div>
               ))}
@@ -276,9 +277,8 @@ export function FornecedorTable({
         {/* Controles de Paginação (20 itens por página) */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            A exibir <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}</strong> a{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{endIndex}</strong> de{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{fornecedores.length}</strong> fornecedores
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}–{endIndex}</strong> de{" "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{fornecedores.length}</strong>
           </p>
 
           {totalPages > 1 && (

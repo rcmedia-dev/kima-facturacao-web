@@ -20,21 +20,13 @@ import { useState, useEffect } from "react";
 import { useToastContext } from "@/components/ui/toast";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/formatters";
 
 interface ClienteFormModalProps {
   cliente?: Cliente;
   onClose: () => void;
   onSave: (cliente?: Cliente) => void;
   inline?: boolean;
-}
-
-function getInitials(nome: string): string {
-  return nome
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 }
 
 function InlineSection({

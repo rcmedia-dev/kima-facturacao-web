@@ -62,9 +62,6 @@ export default function LoginPage() {
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [authSource, setAuthSource] = useState<SupabaseAuthSource>("hub");
 
-  const hubUrl =
-    process.env.NEXT_PUBLIC_KIMA_HUB_URL || "https://kima-hub.vercel.app";
-
   function goToCompanySelection(
     options: CompanyOption[],
     source: SupabaseAuthSource
@@ -149,6 +146,32 @@ export default function LoginPage() {
     }
   }
 
+  async function handleForgotPassword() {
+    setErrorMsg(null);
+    if (!email.trim() || !email.includes("@")) {
+      setErrorMsg(
+        "Introduza o email da conta para recuperar a palavra-passe."
+      );
+      return;
+    }
+    try {
+      const supabase = createBrowserClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        {
+          redirectTo: `${window.location.origin}/auth/reset-password`,
+        }
+      );
+      setErrorMsg(
+        error
+          ? "Não foi possível enviar o email de recuperação. Tente novamente."
+          : "Se a conta existir, enviámos um email para redefinir a palavra-passe."
+      );
+    } catch {
+      setErrorMsg("Não foi possível enviar o email de recuperação.");
+    }
+  }
+
   async function handleCompanySelection(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMsg(null);
@@ -217,12 +240,13 @@ export default function LoginPage() {
               autoComplete="current-password"
               placeholder="Introduza a sua palavra-passe"
               rightLabel={
-                <a
+                <button
+                  type="button"
                   className={styles.labelLink}
-                  href={`${hubUrl}/forgot-password`}
+                  onClick={handleForgotPassword}
                 >
                   Esqueceu-se?
-                </a>
+                </button>
               }
             />
 
@@ -249,7 +273,7 @@ export default function LoginPage() {
             icon={Building2}
             kicker="Escolher empresa"
             title="Selecione a empresa"
-            description="A sua conta tem acesso a mais do que uma empresa no Kima Faturas."
+            description="A sua conta tem acesso a mais do que uma empresa no Kima Financeiro."
           />
 
           <form

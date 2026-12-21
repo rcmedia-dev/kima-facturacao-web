@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/faturas");
   await expect(
@@ -21,10 +20,13 @@ test("lista documentos existentes", async ({ page }) => {
 });
 
 test("emite uma fatura com cliente e artigo", async ({ page }) => {
+  // A rota /faturas/nova é compilada a pedido no modo dev.
+  test.setTimeout(120_000);
   await page.locator("#faturas-btn-nova").click();
+  await page.waitForURL("**/faturas/nova", { timeout: 60_000 });
   await expect(
-    page.getByRole("heading", { name: /Nova Factura/ }).first()
-  ).toBeVisible();
+    page.getByRole("heading", { name: /Nova Fatura/ }).first()
+  ).toBeVisible({ timeout: 30_000 });
 
   // Passo 1 — cliente
   await page
@@ -50,5 +52,5 @@ test("emite uma fatura com cliente e artigo", async ({ page }) => {
   await page.getByRole("button", { name: /Emitir .* Agora/ }).click();
 
   await page.waitForURL(/\/faturas\/[0-9a-f-]{36}/, { timeout: 30_000 });
-  await expect(page.getByText("Factura", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Fatura", { exact: false }).first()).toBeVisible();
 });

@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { cleanupRecords, login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/despesas");
   await expect(
@@ -28,6 +27,13 @@ test("cria uma despesa e vê-a na lista", async ({ page }) => {
   await expect(
     page.getByText("Despesa criada", { exact: false }).filter({ visible: true }).first()
   ).toBeVisible();
+
+  await cleanupRecords(page.request, {
+    listUrl: "/api/expenses",
+    basePath: "/api/expenses",
+    field: "descricao",
+    prefix: "Despesa E2E ",
+  });
 });
 
 test("valida descrição obrigatória na despesa", async ({ page }) => {

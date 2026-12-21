@@ -50,27 +50,27 @@ export function LayoutClient({
             collapsed ? 'md:pl-20' : 'md:pl-[280px]'
           )}
         >
-          <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-3 h-14 px-3 bg-card/95 backdrop-blur border-b border-border">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 h-14 px-2 bg-card/95 backdrop-blur border-b border-border pt-[env(safe-area-inset-top)]">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={() => setMobileOpen(true)}
-                className="flex items-center justify-center w-9 h-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="flex items-center justify-center w-11 h-11 rounded-lg text-muted-foreground active:bg-muted active:text-foreground transition-colors"
                 aria-label="Abrir menu"
               >
-                <Menu size={19} />
+                <Menu size={20} />
               </button>
               <div className="flex items-center gap-2 min-w-0">
-                <div className="flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-extrabold text-[11px] shrink-0">
+                <div className="flex items-center justify-center w-7 h-7 rounded-md bg-primary text-white font-extrabold text-[11px] shrink-0 font-display">
                   K
                 </div>
-                <span className="text-[13px] font-bold text-foreground truncate">
-                  Kima <span className="text-primary">Factura</span>
+                <span className="text-[13px] font-bold text-foreground truncate font-display">
+                  Kima <span className="text-primary">Financeiro</span>
                 </span>
               </div>
             </div>
             <ProfileDropdown />
           </div>
-          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <ProtectedRoute>{children}</ProtectedRoute>
           </main>
         </div>

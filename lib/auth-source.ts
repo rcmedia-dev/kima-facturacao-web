@@ -1,31 +1,23 @@
-import { USE_MOCK_DB } from '@/lib/mock-mode';
-
 export type SupabaseAuthSource = 'hub' | 'faturas';
 
-export function getSupabaseAuthConfig(source: SupabaseAuthSource): {
+/**
+ * Projeto Supabase único e dedicado (standalone). Os valores 'hub'/'faturas'
+ * mantêm-se apenas como compatibilidade com o código existente (cookies,
+ * coluna auth_source), mas resolvem ambos para a mesma configuração.
+ */
+export function getSupabaseAuthConfig(_source: SupabaseAuthSource = 'faturas'): {
   url: string;
   anonKey: string;
 } {
-  // Modo mock: credenciais fictícias para não depender de configuração real.
-  if (USE_MOCK_DB) {
-    return { url: 'http://mock.local', anonKey: 'mock-anon-key' };
+  void _source;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !anonKey) {
+    throw new Error('A autenticação do Supabase não está configurada.');
   }
 
-  const config =
-    source === 'faturas'
-      ? {
-          url: process.env.NEXT_PUBLIC_FATURAS_AUTH_SUPABASE_URL,
-          anonKey: process.env.NEXT_PUBLIC_FATURAS_AUTH_SUPABASE_ANON_KEY,
-        }
-      : {
-          url: process.env.NEXT_PUBLIC_SUPABASE_URL,
-          anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-        };
-
-  if (!config.url || !config.anonKey) {
-    const sourceName = source === 'faturas' ? 'Faturas' : 'partilhada';
-    throw new Error(`A autenticação ${sourceName} do Supabase não está configurada.`);
-  }
-
-  return { url: config.url, anonKey: config.anonKey };
+  return { url, anonKey };
 }

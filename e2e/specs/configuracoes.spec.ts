@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/configuracoes");
   await page.waitForLoadState("networkidle");
@@ -16,8 +15,10 @@ test.beforeEach(async ({ request, page }) => {
 test("guarda alterações dos dados da empresa e persiste após reload", async ({
   page,
 }) => {
-  const telefone = "+244 923 777 888";
   const input = page.locator("#telefone").filter({ visible: true }).first();
+  const telefoneOriginal = await input.inputValue();
+  const telefone = "+244 923 777 888";
+
   // Repetir até o React registar a alteração (evita correr antes da hidratação
   // ou de um remount causado pelo carregamento dos dados da empresa).
   await expect(async () => {
@@ -42,6 +43,24 @@ test("guarda alterações dos dados da empresa e persiste após reload", async (
   await expect(
     page.locator("#telefone").filter({ visible: true }).first()
   ).toHaveValue(telefone);
+
+  // Repõe o telefone original no Supabase real.
+  const inputDepois = page.locator("#telefone").filter({ visible: true }).first();
+  await expect(async () => {
+    await inputDepois.fill(telefoneOriginal);
+    await expect(
+      page.getByText("Alterações pendentes").filter({ visible: true }).first()
+    ).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  const guardarDepois = page
+    .getByRole("button", { name: "Guardar Alterações" })
+    .filter({ visible: true })
+    .first();
+  await expect(guardarDepois).toBeEnabled();
+  await guardarDepois.click();
+  await expect(
+    page.getByText("Configurações guardadas com sucesso", { exact: false })
+  ).toBeVisible();
 });
 
 test("valida NIF inválido nas configurações", async ({ page }) => {

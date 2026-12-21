@@ -147,7 +147,7 @@ export default function ArtigosPage() {
           ═══════════════════════════════════════════════════ */}
 
       {/* ── MO: HEADER ── */}
-      <div className="sm:hidden flex items-center gap-3 px-4 pt-4">
+      <div className="sm:hidden flex items-center gap-3">
         <div className="flex-1">
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Artigos</h2>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -165,7 +165,7 @@ export default function ArtigosPage() {
       </div>
 
       {/* ── MO: SEGMENTED TIPO FILTER ── */}
-      <div className="sm:hidden flex gap-2 px-4">
+      <div className="sm:hidden flex gap-2">
         {([
           { label: "Todos", value: "Todos", count: totalArtigos },
           { label: "Produtos", value: "Produtos", count: totalProdutos },
@@ -186,7 +186,7 @@ export default function ArtigosPage() {
       </div>
 
       {/* ── MO: SEARCH + FILTER TOGGLE ── */}
-      <div className="sm:hidden flex items-center gap-2 px-4">
+      <div className="sm:hidden flex items-center gap-2">
         <div className="flex-1 flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
           <Search size={15} className="text-slate-400 shrink-0" />
           <input
@@ -215,8 +215,8 @@ export default function ArtigosPage() {
       </div>
 
       {/* ── MO: EXPANDABLE IVA + ESTADO FILTERS ── */}
-      <div className={`sm:hidden overflow-hidden transition-all duration-300 ${showMobileFilters ? "max-h-60 opacity-100" : "max-h-0 opacity-0"}`}>
-        <div className="mx-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm space-y-3">
+      <div className={`sm:hidden overflow-hidden transition-all duration-300 ${showMobileFilters ? "max-h-60 opacity-100" : "hidden"}`}>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm space-y-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Taxa IVA</p>
             <div className="grid grid-cols-4 gap-1.5">
@@ -265,7 +265,7 @@ export default function ArtigosPage() {
       </div>
 
       {/* ── MO: RESULT COUNT ── */}
-      <div className="sm:hidden flex items-center justify-between px-4">
+      <div className="sm:hidden flex items-center justify-between">
         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
           {filteredArtigos.length} {filteredArtigos.length === 1 ? "resultado" : "resultados"}
         </span>

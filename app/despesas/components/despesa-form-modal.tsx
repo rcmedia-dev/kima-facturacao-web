@@ -15,7 +15,7 @@ import {
 import { X, Wallet, Tag, Info } from "lucide-react";
 import { Despesa } from "@/lib/types";
 import { despesaSchemaInput, DespesaFormInput } from "@/lib/schemas";
-import { formatAOA } from "@/lib/formatters";
+import { formatAOA, formatarValorInput, parseValor, posCaretPosDigitos } from "@/lib/formatters";
 import { useState } from "react";
 import { useToastContext } from "@/components/ui/toast";
 import { useAppStore } from "@/lib/store";
@@ -64,32 +64,6 @@ function InlineSection({
       {children}
     </section>
   );
-}
-
-function parseValor(texto: string): number {
-  const normalizado = texto.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
-  const valor = parseFloat(normalizado);
-  return isNaN(valor) ? 0 : valor;
-}
-
-function formatarValorInput(raw: string): string {
-  const [int, dec] = raw.split(",");
-  const intLimpo = (int || "").replace(/\D/g, "");
-  const intFormatado = intLimpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  if (!raw.includes(",")) return intFormatado;
-  const decLimpo = (dec || "").replace(/\D/g, "").slice(0, 2);
-  return `${intFormatado},${decLimpo}`;
-}
-
-function posCaretPosDigitos(formatado: string, numDigitos: number): number {
-  let count = 0;
-  for (let i = 0; i < formatado.length; i++) {
-    if (/\d/.test(formatado[i])) {
-      count++;
-      if (count === numDigitos) return i + 1;
-    }
-  }
-  return formatado.length;
 }
 
 function toDateInputValue(d: Date): string {

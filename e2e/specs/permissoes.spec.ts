@@ -1,17 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 
-import {
-  loginAs,
-  resetMock,
-  roleHeaders,
-  type E2ERole,
-} from "../helpers";
-
-async function aguardarPermissoes(page: Page, utilizador: string) {
-  await expect(
-    page.getByText(utilizador, { exact: true }).filter({ visible: true }).first()
-  ).toBeVisible();
-}
+import { loginAs } from "../helpers";
 
 async function verificarSidebar(
   page: Page,
@@ -27,9 +16,8 @@ async function verificarSidebar(
   }
 }
 
-async function criarCliente(request: APIRequestContext, role: E2ERole) {
+async function criarCliente(request: APIRequestContext, role: string) {
   return request.post("/api/clients", {
-    headers: roleHeaders(role),
     data: {
       nome: `Cliente Role ${role} ${Date.now()}`,
       nif: "5419990010",
@@ -42,11 +30,10 @@ async function criarCliente(request: APIRequestContext, role: E2ERole) {
   });
 }
 
-async function criarDespesa(request: APIRequestContext, role: E2ERole) {
+async function criarDespesa(request: APIRequestContext, role: string) {
   return request.post("/api/expenses", {
-    headers: roleHeaders(role),
     data: {
-      descricao: `Despesa Role ${role}`,
+      descricao: `Despesa Role ${role} ${Date.now()}`,
       categoria: "Geral",
       valor: 10000,
       taxaIVA: "14",
@@ -57,24 +44,18 @@ async function criarDespesa(request: APIRequestContext, role: E2ERole) {
   });
 }
 
-test.beforeEach(async ({ request }) => {
-  await resetMock(request);
-});
-
-test("permissions API devolve exatamente as permissões da role", async ({
-  request,
+test("permissions API devolve exatamente as permissões do Bruno", async ({
+  page,
 }) => {
-  const response = await request.get("/api/auth/permissions", {
-    headers: roleHeaders("comercial"),
-  });
+  await loginAs(page, "bruno");
+
+  const response = await page.request.get("/api/auth/permissions");
   expect(response.ok()).toBeTruthy();
   const body = await response.json();
   expect(body.isOwner).toBe(false);
-  expect(body.email).toBe("comercial@kima.ao");
+  expect(body.email).toBe("bruno@kima.ao");
   expect(body.permissions.sort()).toEqual(
     [
-      "articles.view",
-      "customers.manage",
       "customers.view",
       "dashboard.view",
       "invoices.create",
@@ -83,11 +64,24 @@ test("permissions API devolve exatamente as permissões da role", async ({
   );
 });
 
-test.describe("sidebar", () => {
-  test("financeiro vê gestão e financeiro, mas não Sistema", async ({ page }) => {
-    await loginAs(page, "financeiro");
-    await aguardarPermissoes(page, "financeiro");
+test("permissions API do administrador devolve todas as permissões", async ({
+  page,
+}) => {
+  await loginAs(page, "admin");
 
+  const response = await page.request.get("/api/auth/permissions");
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json();
+  expect(body.isOwner).toBe(true);
+  expect(body.email).toBe("admin@kima.ao");
+  expect(body.permissions).toHaveLength(18);
+  expect(body.permissions).toContain("users.manage");
+  expect(body.permissions).toContain("settings.manage");
+});
+
+test.describe("sidebar", () => {
+  test("administrador vê todos os separadores", async ({ page }) => {
+    await loginAs(page, "admin");
     await verificarSidebar(
       page,
       [
@@ -98,33 +92,23 @@ test.describe("sidebar", () => {
         "Artigos & Serviços",
         "Despesas",
         "Relatórios",
+        "Configurações",
+        "Utilizadores",
       ],
-      ["Configurações", "Utilizadores"]
+      []
     );
+    const nav = page.locator("aside nav");
+    await expect(nav.getByText("Gestão", { exact: true })).toBeVisible();
+    await expect(nav.getByText("Financeiro", { exact: true })).toBeVisible();
+    await expect(nav.getByText("Sistema", { exact: true })).toBeVisible();
   });
 
-  test("comercial só vê dashboard, documentos, clientes e artigos", async ({
-    page,
-  }) => {
-    await loginAs(page, "comercial");
-    await aguardarPermissoes(page, "comercial");
-
+  test("bruno só vê dashboard, documentos e clientes", async ({ page }) => {
+    await loginAs(page, "bruno");
     await verificarSidebar(
       page,
-      ["Dashboard", "Documentos", "Clientes", "Artigos & Serviços"],
-      ["Fornecedores", "Despesas", "Relatórios", "Configurações", "Utilizadores"]
-    );
-  });
-
-  test("consulta só vê dashboard e documentos", async ({ page }) => {
-    await loginAs(page, "consulta");
-    await aguardarPermissoes(page, "consulta");
-
-    await verificarSidebar(
-      page,
-      ["Dashboard", "Documentos"],
+      ["Dashboard", "Documentos", "Clientes"],
       [
-        "Clientes",
         "Fornecedores",
         "Artigos & Serviços",
         "Despesas",
@@ -133,162 +117,173 @@ test.describe("sidebar", () => {
         "Utilizadores",
       ]
     );
-
     const nav = page.locator("aside nav");
-    await expect(nav.getByText("Gestão", { exact: true })).toHaveCount(0);
+    await expect(nav.getByText("Gestão", { exact: true })).toBeVisible();
     await expect(nav.getByText("Financeiro", { exact: true })).toHaveCount(0);
     await expect(nav.getByText("Sistema", { exact: true })).toHaveCount(0);
   });
 
-  test("sem-acesso é encaminhado para acesso negado, sem páginas de gestão", async ({
-    page,
-  }) => {
-    await loginAs(page, "sem-acesso");
-    await page.waitForURL("**/acesso-negado");
+  test("maria só vê dashboard, documentos e relatórios", async ({ page }) => {
+    await loginAs(page, "maria");
+    await verificarSidebar(
+      page,
+      ["Dashboard", "Documentos", "Relatórios"],
+      [
+        "Clientes",
+        "Fornecedores",
+        "Artigos & Serviços",
+        "Despesas",
+        "Configurações",
+        "Utilizadores",
+      ]
+    );
+    const nav = page.locator("aside nav");
+    await expect(nav.getByText("Gestão", { exact: true })).toHaveCount(0);
+    await expect(nav.getByText("Financeiro", { exact: true })).toBeVisible();
+    await expect(nav.getByText("Sistema", { exact: true })).toHaveCount(0);
+  });
+
+  test("rita (funcionário inativo) é recusada no login", async ({ page }) => {
+    await page.goto("/login");
+    await page.locator("#loginEmail").fill("rita@kima.ao");
+    await page.locator("#loginPassword").fill("rita@kima.ao");
+    await page.getByRole("button", { name: "Entrar" }).click();
 
     await expect(
-      page.getByRole("heading", { name: "Acesso Negado" })
-    ).toBeVisible();
+      page.getByText(
+        "Esta conta ainda não tem acesso a uma empresa no Kima Financeiro."
+      )
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/login/);
     await expect(page.locator("aside nav").getByRole("link")).toHaveCount(0);
   });
 });
 
 test.describe("ações e APIs", () => {
-  test("consulta é recusada na listagem e criação de clientes", async ({
-    request,
+  test("bruno é recusado a criar clientes, despesas e artigos", async ({
+    page,
   }) => {
-    const listagem = await request.get("/api/clients", {
-      headers: roleHeaders("consulta"),
-    });
-    expect(listagem.status()).toBe(403);
+    await loginAs(page, "bruno");
 
-    const criacao = await criarCliente(request, "consulta");
-    expect(criacao.status()).toBe(403);
+    expect((await page.request.get("/api/clients")).status()).toBe(200);
+    expect((await page.request.get("/api/invoices")).status()).toBe(200);
+    expect((await criarCliente(page.request, "bruno")).status()).toBe(403);
+    expect((await criarDespesa(page.request, "bruno")).status()).toBe(403);
+    expect((await page.request.get("/api/expenses")).status()).toBe(403);
+    expect((await page.request.get("/api/products")).status()).toBe(403);
+    expect((await page.request.get("/api/utilizadores")).status()).toBe(403);
   });
 
-  test("consulta não abre a página de clientes", async ({ page }) => {
-    await loginAs(page, "consulta");
+  test("bruno não abre páginas sem permissão", async ({ page }) => {
+    await loginAs(page, "bruno");
+
+    for (const path of [
+      "/despesas",
+      "/utilizadores",
+      "/configuracoes",
+      "/artigos",
+      "/relatorios",
+    ]) {
+      await page.goto(path);
+      await page.waitForURL("**/acesso-negado");
+      await expect(
+        page.getByRole("heading", { name: "Acesso Negado" })
+      ).toBeVisible();
+    }
+
     await page.goto("/clientes");
-
-    await page.waitForURL("**/acesso-negado");
     await expect(
-      page.getByRole("heading", { name: "Acesso Negado" })
+      page.getByRole("heading", { name: "Clientes" }).first()
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Novo Cliente" })).toHaveCount(0);
-  });
+    await expect(
+      page.getByRole("button", { name: "Novo Cliente" })
+    ).toHaveCount(0);
 
-  test("comercial não abre despesas nem a criação de utilizadores", async ({ page }) => {
-    await loginAs(page, "comercial");
-
-    await page.goto("/despesas");
-    await page.waitForURL("**/acesso-negado");
-
-    await page.goto("/utilizadores");
-    await page.waitForURL("**/acesso-negado");
-  });
-
-  test("consulta não abre a criação de documentos", async ({ page }) => {
-    await loginAs(page, "consulta");
     await page.goto("/faturas/nova");
-
-    await page.waitForURL("**/acesso-negado");
+    await expect(
+      page.getByRole("heading", { name: /Nova Fatura/ }).first()
+    ).toBeVisible();
   });
 
-  test("financeiro abre documentos mas não as configurações", async ({ page }) => {
-    await loginAs(page, "financeiro");
+  test("maria não abre páginas de gestão", async ({ page }) => {
+    await loginAs(page, "maria");
+
+    for (const path of [
+      "/clientes",
+      "/despesas",
+      "/artigos",
+      "/configuracoes",
+      "/utilizadores",
+    ]) {
+      await page.goto(path);
+      await page.waitForURL("**/acesso-negado");
+      await expect(
+        page.getByRole("heading", { name: "Acesso Negado" })
+      ).toBeVisible();
+    }
+
+    await page.goto("/relatorios");
+    await expect(
+      page.getByRole("heading", { name: "Relatórios" }).first()
+    ).toBeVisible();
 
     await page.goto("/faturas");
-    await aguardarPermissoes(page, "financeiro");
     await expect(
       page.getByRole("heading", { name: "Faturas & Documentos" }).first()
     ).toBeVisible();
-
-    await page.goto("/configuracoes");
-    await page.waitForURL("**/acesso-negado");
-    await expect(page.getByText("Dados Cadastrais")).toHaveCount(0);
   });
 
-  test("consulta vê documentos mas sem botões de escrita nas faturas", async ({
+  test("maria vê documentos mas sem botões de escrita nas faturas", async ({
     page,
   }) => {
-    await loginAs(page, "consulta");
+    await loginAs(page, "maria");
     await page.goto("/faturas");
-    await aguardarPermissoes(page, "consulta");
 
-    await expect(page.getByRole("button", { name: "Novo Documento" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Ações da fatura" })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Faturas & Documentos" }).first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Novo Documento" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Ações da fatura" })
+    ).toHaveCount(0);
   });
 
-  test("financeiro cria clientes mas não vê a ação de remover", async ({ page }) => {
-    await loginAs(page, "financeiro");
-    await page.goto("/clientes");
-    await aguardarPermissoes(page, "financeiro");
+  test("maria é recusada nas APIs de clientes, artigos, despesas e utilizadores", async ({
+    page,
+  }) => {
+    await loginAs(page, "maria");
 
-    await expect(page.getByRole("button", { name: "Novo Cliente" })).toBeVisible();
-    await page.getByRole("button", { name: "Ações do cliente" }).first().click();
-
-    await expect(page.getByText("Editar", { exact: true })).toBeVisible();
-    await expect(page.getByText("Remover", { exact: true })).toHaveCount(0);
+    expect((await page.request.get("/api/clients")).status()).toBe(403);
+    expect((await criarCliente(page.request, "maria")).status()).toBe(403);
+    expect((await page.request.get("/api/products")).status()).toBe(403);
+    expect((await criarDespesa(page.request, "maria")).status()).toBe(403);
+    expect((await page.request.get("/api/utilizadores")).status()).toBe(403);
+    expect((await page.request.get("/api/invoices")).status()).toBe(200);
   });
 
-  test("financeiro consulta artigos mas não vê ações de gestão", async ({ page }) => {
-    await loginAs(page, "financeiro");
-    await page.goto("/artigos");
-    await aguardarPermissoes(page, "financeiro");
-
-    await expect(page.getByRole("heading", { name: "Artigos & Serviços" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Novo Artigo" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Ações do artigo" })).toHaveCount(0);
-  });
-
-  test("comercial cria clientes mas não despesas", async ({ request }) => {
-    expect((await criarCliente(request, "comercial")).status()).toBe(201);
-    expect((await criarDespesa(request, "comercial")).status()).toBe(403);
-  });
-
-  test("financeiro cria despesas mas não artigos nem utilizadores", async ({
+  test("pedidos sem sessão são recusados nas APIs de dados", async ({
     request,
   }) => {
-    expect((await criarDespesa(request, "financeiro")).status()).toBe(201);
-
-    const artigo = await request.post("/api/products", {
-      headers: roleHeaders("financeiro"),
-      data: {
-        descricao: "Artigo sem permissão",
-        tipo: "Produto",
-        preco: 1000,
-        taxaIVA: "14",
-        categoria: "Geral",
-        unidadeMedida: "UN",
-        stock: 1,
-        stockMinimo: 0,
-        ativo: true,
-      },
-    });
-    expect(artigo.status()).toBe(403);
-
-    const utilizadores = await request.get("/api/utilizadores", {
-      headers: roleHeaders("financeiro"),
-    });
-    expect(utilizadores.status()).toBe(403);
-  });
-
-  test("sem-acesso é recusado em todas as APIs de dados", async ({ request }) => {
-    for (const url of ["/api/clients", "/api/invoices", "/api/expenses", "/api/products"]) {
-      const response = await request.get(url, {
-        headers: roleHeaders("sem-acesso"),
-      });
-      expect(response.status(), url).toBe(403);
+    for (const url of [
+      "/api/clients",
+      "/api/invoices",
+      "/api/expenses",
+      "/api/products",
+    ]) {
+      const response = await request.get(url);
+      expect(response.status(), url).toBe(401);
     }
   });
 
-  test("consulta é encaminhado de configurações para acesso negado", async ({ page }) => {
-    await loginAs(page, "consulta");
-    await page.goto("/configuracoes");
-
-    await page.waitForURL("**/acesso-negado");
+  test("pedido sem sessão a página protegida redireciona para o login", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+    await page.waitForURL("**/login**");
     await expect(
-      page.getByText("Dados Cadastrais").filter({ visible: true })
-    ).toHaveCount(0);
+      page.getByRole("heading", { name: "Bem-vindo de volta" })
+    ).toBeVisible();
   });
 });

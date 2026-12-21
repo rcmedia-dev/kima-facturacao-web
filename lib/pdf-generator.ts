@@ -11,15 +11,15 @@ import { SOFTWARE_NOME, SOFTWARE_CERTIFICACAO_AGT } from "./constants";
 export function getTituloDocumento(tipo: TipoDocumento): string {
   switch (tipo) {
     case "Fatura":
-      return "FACTURA";
+      return "FATURA";
     case "FaturaRecibo":
-      return "FACTURA-RECIBO";
+      return "FATURA-RECIBO";
     case "NotaCredito":
       return "NOTA DE CRÉDITO";
     case "NotaDebito":
       return "NOTA DE DÉBITO";
     case "Orcamento":
-      return "FACTURA PRO-FORMA";
+      return "FATURA PRO-FORMA";
     case "Recibo":
       return "RECIBO";
     default:
@@ -87,6 +87,12 @@ export async function gerarPDFFatura(
   const via = options?.via || "original";
   const modelo = empresa?.modeloDocumento || "classico";
 
+  const linhasDocumento = fatura.linhas || [];
+  const totaisCalculados = calcularTotaisItens(linhasDocumento);
+  const subtotalSeguro = Number.isFinite(fatura.subtotal) && fatura.subtotal >= 0 ? fatura.subtotal : totaisCalculados.subtotal;
+  const totalIvaSeguro = Number.isFinite(fatura.totalIVA) && fatura.totalIVA >= 0 ? fatura.totalIVA : totaisCalculados.totalIVA;
+  const totalSeguro = Number.isFinite(fatura.total) && fatura.total >= 0 ? fatura.total : totaisCalculados.total;
+
   // Hash fiscal determinístico (Art. 10º j — DP 71/25)
   let hash = fatura.hash || "";
   if (!hash) {
@@ -97,19 +103,13 @@ export async function gerarPDFFatura(
       numeroCompleto: fatura.numeroCompleto || `${fatura.serie}/${String(fatura.numero).padStart(6, "0")}`,
       dataEmissao: fatura.dataEmissao,
       clienteNif: cliente?.nif,
-      subtotal: fatura.subtotal,
-      totalIVA: fatura.totalIVA,
-      total: fatura.total,
+      subtotal: subtotalSeguro,
+      totalIVA: totalIvaSeguro,
+      total: totalSeguro,
       formaPagamento: fatura.formaPagamento,
-      linhas: fatura.linhas || [],
+      linhas: linhasDocumento,
     });
   }
-
-  const linhasDocumento = fatura.linhas || [];
-  const totaisCalculados = calcularTotaisItens(linhasDocumento);
-  const subtotalSeguro = Number.isFinite(fatura.subtotal) && fatura.subtotal >= 0 ? fatura.subtotal : totaisCalculados.subtotal;
-  const totalIvaSeguro = Number.isFinite(fatura.totalIVA) && fatura.totalIVA >= 0 ? fatura.totalIVA : totaisCalculados.totalIVA;
-  const totalSeguro = Number.isFinite(fatura.total) && fatura.total >= 0 ? fatura.total : totaisCalculados.total;
 
   const doc = new jsPDF({
     orientation: "portrait",
@@ -204,7 +204,7 @@ export async function gerarPDFFatura(
     } else {
       doc.setTextColor(barColor[0], barColor[1], barColor[2]);
     }
-    doc.text(empresa?.nomeEmpresa || "KIMA FACTURAÇÃO", logoX, y + 5);
+    doc.text(empresa?.nomeEmpresa || "KIMA FINANCEIRO", logoX, y + 5);
   }
 
   // ── 3. TÍTULO DO DOCUMENTO & NÚMERO À DIREITA ───────────────────────────────

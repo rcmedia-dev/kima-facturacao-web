@@ -309,9 +309,8 @@ export function ArtigoTable({
         {/* Controles de Paginação (20 itens por página) */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            A exibir <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}</strong> a{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{endIndex}</strong> de{" "}
-            <strong className="font-semibold text-slate-800 dark:text-slate-200">{artigos.length}</strong> artigos
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{startIndex + 1}–{endIndex}</strong> de{" "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{artigos.length}</strong>
           </p>
 
           {totalPages > 1 && (

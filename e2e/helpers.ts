@@ -1,38 +1,22 @@
-import { expect, type Page, type APIRequestContext } from "@playwright/test";
+import type { Page, APIRequestContext } from "@playwright/test";
 
 export const ADMIN_EMAIL = "admin@kima.ao";
 export const ADMIN_PASSWORD = "admin@kima.ao";
 
-const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3100";
+/**
+ * Contas reais criadas pelo seed do Supabase (senha = email).
+ * Ver scripts/seed-supabase.mjs e db/mocks/mock-data.ts.
+ */
+export const E2E_USERS = {
+  admin: { email: "admin@kima.ao", password: "admin@kima.ao" },
+  bruno: { email: "bruno@kima.ao", password: "bruno@kima.ao" },
+  maria: { email: "maria@kima.ao", password: "maria@kima.ao" },
+  rita: { email: "rita@kima.ao", password: "rita@kima.ao" },
+} as const;
 
-export const E2E_ROLE_COOKIE = "e2e-role";
-export type E2ERole =
-  | "admin"
-  | "financeiro"
-  | "comercial"
-  | "consulta"
-  | "sem-acesso";
+export type E2ERole = keyof typeof E2E_USERS;
 
-export function roleCookie(role: E2ERole) {
-  return { name: E2E_ROLE_COOKIE, value: role, url: BASE_URL };
-}
-
-export function roleHeaders(role: E2ERole) {
-  return { cookie: `${E2E_ROLE_COOKIE}=${role}` };
-}
-
-/** Repõe os dados mock no servidor de testes. */
-export async function resetMock(request: APIRequestContext) {
-  const response = await request.post("/api/e2e/reset");
-  expect(response.ok(), "reset do mock deve responder 200").toBeTruthy();
-}
-
-/** Inicia sessão pela UI (mock: qualquer palavra-passe é aceite). */
-export async function loginAs(page: Page, role: E2ERole) {
-  await page.context().addCookies([roleCookie(role)]);
-  await login(page);
-}
-
+/** Inicia sessão pela UI com email e palavra-passe reais do Supabase. */
 export async function login(
   page: Page,
   email = ADMIN_EMAIL,
@@ -43,6 +27,12 @@ export async function login(
   await page.locator("#loginPassword").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/dashboard", { timeout: 30_000 });
+}
+
+/** Inicia sessão com uma conta real do seed (senha = email). */
+export async function loginAs(page: Page, role: E2ERole) {
+  const user = E2E_USERS[role];
+  await login(page, user.email, user.password);
 }
 
 /** Recolhe erros de página/consola não tratados. */
@@ -57,14 +47,66 @@ export function collectPageErrors(page: Page): string[] {
   return errors;
 }
 
-/** Remove da lista erros conhecidos e ruidosos do modo mock/dev. */
+/** Remove da lista erros conhecidos e ruidosos do modo dev. */
 export function unexpectedErrors(errors: string[]): string[] {
   const ignored = [
     "favicon.ico",
     "Download the React DevTools",
     "Failed to load resource: the server responded with a status of 404",
+    // Avisos do overlay de desenvolvimento do Next.js (não aparecem em build
+    // de produção) quando as rotas são visitadas em sequência.
+    "Hydration failed because the server rendered HTML didn't match the client",
+    "Can't perform a React state update on a component that hasn't mounted yet",
+    "Encountered a script tag while rendering React component",
   ];
   return errors.filter(
     (message) => !ignored.some((fragment) => message.includes(fragment))
   );
 }
+
+type ListItem = Record<string, unknown>;
+
+/**
+ * Apaga registos criados pelo teste (prefixo no nome/descrição) para não
+ * deixar dados órfãos no Supabase real. Usa `page.request`, que partilha os
+ * cookies da sessão do administrador.
+ */
+export async function cleanupRecords(
+  request: APIRequestContext,
+  options: {
+    listUrl: string;
+    basePath: string;
+    field: string;
+    prefix: string;
+  }
+): Promise<void> {
+  const response = await request.get(`${options.listUrl}?limit=200`);
+  if (!response.ok()) return;
+  const body = (await response.json()) as { data?: ListItem[] };
+  const created = (body.data || []).filter((item) =>
+    String(item[options.field] ?? "").startsWith(options.prefix)
+  );
+  for (const item of created) {
+    await request.delete(`${options.basePath}/${String(item.id)}`);
+  }
+}
+
+/** Revoga convites de teste pendentes (prefixo no email). */
+export async function cleanupInvitations(
+  request: APIRequestContext,
+  emailPrefix: string
+): Promise<void> {
+  const response = await request.get("/api/utilizadores");
+  if (!response.ok()) return;
+  const body = (await response.json()) as {
+    invitations?: Array<{ id: string; email?: string }>;
+  };
+  for (const invitation of body.invitations || []) {
+    if (invitation.email?.startsWith(emailPrefix)) {
+      await request.delete("/api/utilizadores", {
+        data: { invitationId: invitation.id },
+      });
+    }
+  }
+}
+

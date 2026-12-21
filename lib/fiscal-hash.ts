@@ -8,10 +8,10 @@
 
 interface LinhaHash {
   descricao: string;
-  quantidade: number;
-  preco: number;
-  taxaIVA: number;
-  total: number;
+  quantidade: number | null;
+  preco: number | null;
+  taxaIVA: number | null;
+  total: number | null;
 }
 
 export interface ConteudoHash {
@@ -22,16 +22,17 @@ export interface ConteudoHash {
   dataEmissao: Date | string;
   clienteNif?: string;
   fornecedorNif?: string;
-  subtotal: number;
-  totalIVA: number;
-  total: number;
+  subtotal: number | null;
+  totalIVA: number | null;
+  total: number | null;
   formaPagamento?: string;
   linhas: LinhaHash[];
 }
 
-function normalizarNumero(v: number | string): string {
+function normalizarNumero(v: number | string | null | undefined): string {
+  if (v === null || v === undefined || v === "") return "0.00";
   const n = typeof v === "string" ? parseFloat(v) : v;
-  return (isNaN(n) ? 0 : n).toFixed(2);
+  return Number.isFinite(n) ? n.toFixed(2) : "0.00";
 }
 
 /** Constrói a string canónica que alimenta o hash. */
@@ -40,7 +41,7 @@ export function construirConteudoHash(dados: ConteudoHash): string {
   const linhas = (dados.linhas || [])
     .map(
       (l) =>
-        [l.descricao || "", normalizarNumero(l.quantidade), normalizarNumero(l.preco), String(l.taxaIVA), normalizarNumero(l.total)].join("|")
+        [l.descricao || "", normalizarNumero(l.quantidade), normalizarNumero(l.preco), normalizarNumero(l.taxaIVA), normalizarNumero(l.total)].join("|")
     )
     .join(";");
 

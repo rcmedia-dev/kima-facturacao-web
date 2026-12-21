@@ -28,27 +28,20 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.shell}>
       <aside className={styles.brand}>
-        <div className={`${styles.orb} ${styles.orbA}`} />
-        <div className={`${styles.orb} ${styles.orbB}`} />
-        <div className={`${styles.orb} ${styles.orbC}`} />
-
         <Link className={styles.logo} href="/login">
           <span className={styles.logoMark}>K</span>
           <span className={styles.logoText}>
             <b>
-              Kima <em>Factura</em>
+              Kima <em>Financeiro</em>
             </b>
-            <small>Facturação certificada · AGT</small>
+            <small>Faturação certificada · AGT</small>
           </span>
         </Link>
 
         <div className={styles.brandMain}>
-          <span className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} />
-            Plataforma de facturação
-          </span>
+          <span className={styles.eyebrow}>Plataforma de faturação</span>
           <h1>
-            Facturação simples.
+            Faturação simples.
             <br />
             <span>Gestão completa.</span>
           </h1>
@@ -82,15 +75,17 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               </span>
               <div>
                 <strong>Visão clara do negócio</strong>
-                <small>Facturação, pendentes e IVA em tempo real.</small>
+                <small>Faturação, pendentes e IVA em tempo real.</small>
               </div>
             </li>
           </ul>
 
           <div className={styles.invoiceWrap}>
             <div className={styles.invoice}>
-              <div className={styles.invChip}>
-                <ShieldCheck className={styles.icon} /> Certificado AGT
+              <div className={styles.seal} aria-label="Selo de certificação AGT">
+                <span>
+                  AGT<small>Certificado</small>
+                </span>
               </div>
               <div className={styles.invHead}>
                 <div className={styles.invBrand}>
@@ -118,7 +113,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
                 <b>450.000,00 Kz</b>
               </div>
               <div className={styles.invRow}>
-                <span>Licenciamento Anual — Kima Factura</span>
+                <span>Licenciamento Anual — Kima Financeiro</span>
                 <b>180.000,00 Kz</b>
               </div>
               <div className={styles.invRow}>
@@ -147,8 +142,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <Link className={styles.mobileLogo} href="/login">
             <span className={styles.logoMark}>K</span>
             <span>
-              <b>Kima Factura</b>
-              <small>Facturação certificada · AGT</small>
+              <b>Kima Financeiro</b>
+              <small>Faturação certificada · AGT</small>
             </span>
           </Link>
           <button
@@ -168,7 +163,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
         <footer className={styles.panelFoot}>
           <ShieldCheck className={styles.icon} />
-          Ligação segura · Dados encriptados · Kima Faturas
+          Ligação segura · Dados encriptados · Kima Financeiro
         </footer>
       </main>
     </div>

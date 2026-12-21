@@ -268,7 +268,7 @@ function ConfiguracoesInner({
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-4 sm:gap-6 animate-slide-up max-w-7xl mx-auto">
+    <div className="w-full sm:px-6 lg:px-8 py-0 sm:py-4 pb-24 lg:pb-0 flex flex-col gap-4 sm:gap-6 animate-slide-up max-w-7xl mx-auto">
       {/* ═══ HEADER ═══ */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>

@@ -5,9 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   FATURAO — Design System Global CSS
-   Estilo "Desktop App": painéis navy, bordas finas, tipografia
-   compacta, acento azul (#2f81f7) e números tabulares.
+   KIMA — Design System Global CSS
+   Direção "Tinta sobre papel, com selo": tinta #0E1A2B sobre
+   papel #F7F8FA, cobalto #2448B8 para ações e selo vermelho
+   #B23A2E apenas para estados negativos e certificação AGT.
    Suporta light + dark (classe `.dark` no <html>).
    ============================================================ */
 
@@ -18,43 +19,46 @@
    paleta FaturaAO, garantindo consistência global.
    ============================================================ */
 @theme {
-  /* Neutros frios (linhas, painéis, texto) */
-  --color-slate-50:  #F7F9FD;
-  --color-slate-100: #EEF3FA;
-  --color-slate-200: #E3EAF5;
-  --color-slate-300: #CBD7E8;
-  --color-slate-400: #8EA2C0;
-  --color-slate-500: #64748B;
-  --color-slate-600: #475569;
-  --color-slate-700: #2B3A55;
-  --color-slate-800: #1B2946;
-  --color-slate-900: #111C34;
-  --color-slate-950: #0B1222;
+  /* Neutros: papel e tinta */
+  --color-slate-50:  #F7F8FA;
+  --color-slate-100: #F0F2F5;
+  --color-slate-200: #E2E6EC;
+  --color-slate-300: #CBD2DC;
+  --color-slate-400: #94A0B2;
+  --color-slate-500: #5A6678;
+  --color-slate-600: #445064;
+  --color-slate-700: #2C394D;
+  --color-slate-800: #1A2638;
+  --color-slate-900: #0E1A2B;
+  --color-slate-950: #08111E;
 
-  /* Acento azul FaturaAO */
-  --color-blue-50:  #EAF2FE;
-  --color-blue-100: #D6E6FD;
-  --color-blue-200: #B3D0FB;
-  --color-blue-300: #7FB2FA;
-  --color-blue-400: #4D95F8;
-  --color-blue-500: #2F81F7;
-  --color-blue-600: #1F6FEB;
-  --color-blue-700: #1A5FD0;
-  --color-blue-800: #17509F;
-  --color-blue-900: #163F85;
-  --color-blue-950: #0E2A5C;
+  /* Cobalto Kima */
+  --color-blue-50:  #EAF0FC;
+  --color-blue-100: #D9E4FA;
+  --color-blue-200: #B8CCF4;
+  --color-blue-300: #86A6E8;
+  --color-blue-400: #537FD8;
+  --color-blue-500: #355FC4;
+  --color-blue-600: #2448B8;
+  --color-blue-700: #1D3A9C;
+  --color-blue-800: #1A3180;
+  --color-blue-900: #172B69;
+  --color-blue-950: #0E1A42;
 
-  /* Violeta (gradiente do logotipo / notas) */
-  --color-indigo-50:  #F3EDFF;
-  --color-indigo-100: #E9DEFF;
-  --color-indigo-200: #D5C2FE;
-  --color-indigo-300: #B695FC;
-  --color-indigo-400: #9A6BF9;
-  --color-indigo-500: #8B5CF6;
-  --color-indigo-600: #7C3AED;
-  --color-indigo-700: #6D28D9;
-  --color-indigo-800: #5B21B6;
-  --color-indigo-900: #4C1D95;
+  /* Índigo (mapeado para cobalto escuro; usado apenas em detalhes) */
+  --color-indigo-50:  #EEF2FC;
+  --color-indigo-100: #DCE5F9;
+  --color-indigo-200: #BCCDF3;
+  --color-indigo-300: #8FA9E6;
+  --color-indigo-400: #5F7ED4;
+  --color-indigo-500: #3F5FC8;
+  --color-indigo-600: #2448B8;
+  --color-indigo-700: #1D3A9C;
+  --color-indigo-800: #1A3180;
+  --color-indigo-900: #172B69;
+
+  /* Família de display (títulos) */
+  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
 }
 
 @theme inline {
@@ -114,46 +118,46 @@
    ============================================================ */
 :root {
   color-scheme: light;
-  --background: #F4F6FB;
-  --foreground: #0F172A;
+  --background: #F7F8FA;
+  --foreground: #0E1A2B;
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #0E1A2B;
   --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
+  --popover-foreground: #0E1A2B;
   --panel: #FFFFFF;
-  --panel-2: #F1F5FB;
-  --primary: #1F6FEB;
+  --panel-2: #F1F3F6;
+  --primary: #2448B8;
   --primary-foreground: #FFFFFF;
-  --secondary: #EEF3FA;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5FB;
-  --muted-foreground: #64748B;
-  --accent: #EAF2FE;
-  --accent-foreground: #1F6FEB;
-  --destructive: #DC2626;
-  --success: #1A7F37;
-  --warning: #B45309;
-  --danger: #DC2626;
-  --border: #E3EAF5;
-  --input: #E3EAF5;
-  --ring: #1F6FEB;
-  --chart-1: #1F6FEB;
-  --chart-2: #1A7F37;
-  --chart-3: #2DA44E;
-  --chart-4: #BF8700;
-  --chart-5: #CF222E;
-  --radius: 10px;
+  --secondary: #EEF1F5;
+  --secondary-foreground: #0E1A2B;
+  --muted: #F1F3F6;
+  --muted-foreground: #5A6678;
+  --accent: #EAF0FC;
+  --accent-foreground: #2448B8;
+  --destructive: #B23A2E;
+  --success: #1C6B45;
+  --warning: #8A5A00;
+  --danger: #B23A2E;
+  --border: #E2E6EC;
+  --input: #E2E6EC;
+  --ring: #2448B8;
+  --chart-1: #2448B8;
+  --chart-2: #1C6B45;
+  --chart-3: #355FC4;
+  --chart-4: #8A5A00;
+  --chart-5: #B23A2E;
+  --radius: 8px;
 
   /* A sidebar mantém sempre o aspeto escuro, mesmo no modo claro */
-  --sidebar: #111C34;
-  --sidebar-foreground: #E6EDF7;
-  --sidebar-muted: #8EA2C0;
-  --sidebar-primary: #2F81F7;
+  --sidebar: #0E1A2B;
+  --sidebar-foreground: #E8EDF4;
+  --sidebar-muted: #A8B6CC;
+  --sidebar-primary: #355FC4;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(47, 129, 247, 0.15);
-  --sidebar-accent-foreground: #93C5FD;
-  --sidebar-border: #22314F;
-  --sidebar-ring: #2F81F7;
+  --sidebar-accent: rgba(53, 95, 196, 0.22);
+  --sidebar-accent-foreground: #C7D5F8;
+  --sidebar-border: #1F2C40;
+  --sidebar-ring: #537FD8;
 }
 
 /* ============================================================
@@ -161,45 +165,45 @@
    ============================================================ */
 .dark {
   color-scheme: dark;
-  --background: #0F172A;
-  --foreground: #E6EDF7;
-  --card: #111C34;
-  --card-foreground: #E6EDF7;
-  --popover: #111C34;
-  --popover-foreground: #E6EDF7;
-  --panel: #111C34;
-  --panel-2: #16233F;
-  --primary: #2F81F7;
+  --background: #08111E;
+  --foreground: #E8EDF4;
+  --card: #0E1A2B;
+  --card-foreground: #E8EDF4;
+  --popover: #0E1A2B;
+  --popover-foreground: #E8EDF4;
+  --panel: #0E1A2B;
+  --panel-2: #142238;
+  --primary: #537FD8;
   --primary-foreground: #FFFFFF;
-  --secondary: #16233F;
-  --secondary-foreground: #E6EDF7;
-  --muted: #16233F;
-  --muted-foreground: #8EA2C0;
-  --accent: #16233F;
-  --accent-foreground: #93C5FD;
-  --destructive: #F85149;
-  --success: #2EA043;
-  --warning: #D29922;
-  --danger: #F85149;
-  --border: #22314F;
-  --input: #22314F;
-  --ring: #2F81F7;
-  --chart-1: #2F81F7;
-  --chart-2: #2EA043;
-  --chart-3: #5AD079;
-  --chart-4: #D29922;
-  --chart-5: #F85149;
-  --radius: 10px;
+  --secondary: #142238;
+  --secondary-foreground: #E8EDF4;
+  --muted: #142238;
+  --muted-foreground: #9BA9BD;
+  --accent: #142238;
+  --accent-foreground: #B8CCF4;
+  --destructive: #E06A5C;
+  --success: #3FA372;
+  --warning: #C9963A;
+  --danger: #E06A5C;
+  --border: #1F2C40;
+  --input: #1F2C40;
+  --ring: #537FD8;
+  --chart-1: #537FD8;
+  --chart-2: #3FA372;
+  --chart-3: #86A6E8;
+  --chart-4: #C9963A;
+  --chart-5: #E06A5C;
+  --radius: 8px;
 
-  --sidebar: #111C34;
-  --sidebar-foreground: #E6EDF7;
-  --sidebar-muted: #8EA2C0;
-  --sidebar-primary: #2F81F7;
+  --sidebar: #0E1A2B;
+  --sidebar-foreground: #E8EDF4;
+  --sidebar-muted: #A8B6CC;
+  --sidebar-primary: #355FC4;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(47, 129, 247, 0.15);
-  --sidebar-accent-foreground: #93C5FD;
-  --sidebar-border: #22314F;
-  --sidebar-ring: #2F81F7;
+  --sidebar-accent: rgba(53, 95, 196, 0.22);
+  --sidebar-accent-foreground: #C7D5F8;
+  --sidebar-border: #1F2C40;
+  --sidebar-ring: #537FD8;
 }
 
 /* ============================================================
@@ -221,6 +225,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
     @apply font-semibold tracking-tight;
   }
   /* Números alinhados em toda a app */
@@ -268,7 +273,7 @@
   }
 
   .section-title {
-    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80;
+    @apply text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground;
   }
 
   /* ── Botões ──────────────────────────────────────────── */
@@ -355,6 +360,7 @@
   }
 
   .kpi-value {
+    font-family: var(--font-display);
     @apply text-[22px] font-bold tracking-tight text-foreground mt-1.5 leading-none;
   }
 
@@ -420,16 +426,16 @@
   white-space: nowrap;
 }
 
-.t-fact { background: #EAF2FE; color: #1F6FEB; }
-.t-rec  { background: #E7F6EC; color: #1A7F37; }
-.t-nc   { background: #FDECEC; color: #B42318; }
-.t-nd   { background: #FDF3E2; color: #9A6700; }
+.t-fact { background: #EAF0FC; color: #2448B8; }
+.t-rec  { background: #E6F2EA; color: #1C6B45; }
+.t-nc   { background: #FBEBE9; color: #B23A2E; }
+.t-nd   { background: #FBF1DF; color: #8A5A00; }
 .t-ne   { background: #F3EDFF; color: #6D28D9; }
 
-.dark .t-fact { background: rgba(47, 129, 247, 0.15); color: #6CB0FF; }
-.dark .t-rec  { background: rgba(46, 160, 67, 0.15);  color: #5AD079; }
-.dark .t-nc   { background: rgba(248, 81, 73, 0.15);  color: #FF8B85; }
-.dark .t-nd   { background: rgba(210, 153, 34, 0.18); color: #E3B552; }
+.dark .t-fact { background: rgba(83, 127, 216, 0.18); color: #B8CCF4; }
+.dark .t-rec  { background: rgba(63, 163, 114, 0.18); color: #7FCCA4; }
+.dark .t-nc   { background: rgba(224, 106, 92, 0.18);  color: #F0A79F; }
+.dark .t-nd   { background: rgba(201, 150, 58, 0.18); color: #E3BE7A; }
 .dark .t-ne   { background: rgba(124, 58, 237, 0.18); color: #B18CFF; }
 
 .badge-base {
@@ -457,18 +463,18 @@
   white-space: nowrap;
 }
 
-.badge-primary { background: #EAF2FE; color: #1F6FEB; }
-.badge-success { background: #E7F6EC; color: #1A7F37; }
-.badge-warning { background: #FDF3E2; color: #9A6700; }
-.badge-danger  { background: #FDECEC; color: #B42318; }
-.badge-teal    { background: #E6F7F5; color: #0F766E; }
+.badge-primary { background: #EAF0FC; color: #2448B8; }
+.badge-success { background: #E6F2EA; color: #1C6B45; }
+.badge-warning { background: #FBF1DF; color: #8A5A00; }
+.badge-danger  { background: #FBEBE9; color: #B23A2E; }
+.badge-teal    { background: #E6F2EA; color: #1C6B45; }
 .badge-neutral { background: var(--muted); color: var(--muted-foreground); }
 
-.dark .badge-primary { background: rgba(47, 129, 247, 0.15); color: #6CB0FF; }
-.dark .badge-success { background: rgba(46, 160, 67, 0.15);  color: #5AD079; }
-.dark .badge-warning { background: rgba(210, 153, 34, 0.18); color: #E3B552; }
-.dark .badge-danger  { background: rgba(248, 81, 73, 0.15);  color: #FF8B85; }
-.dark .badge-teal    { background: rgba(20, 184, 166, 0.15); color: #5EEAD4; }
+.dark .badge-primary { background: rgba(83, 127, 216, 0.18); color: #B8CCF4; }
+.dark .badge-success { background: rgba(63, 163, 114, 0.18); color: #7FCCA4; }
+.dark .badge-warning { background: rgba(201, 150, 58, 0.18); color: #E3BE7A; }
+.dark .badge-danger  { background: rgba(224, 106, 92, 0.18);  color: #F0A79F; }
+.dark .badge-teal    { background: rgba(63, 163, 114, 0.18); color: #7FCCA4; }
 
 /* ============================================================
    7. UTILITIES

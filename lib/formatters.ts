@@ -133,3 +133,39 @@ export function valorPorExtenso(valor: number): string {
 
   return `${valor < 0 ? "menos " : ""}${texto}`;
 }
+
+
+export function getInitials(nome: string): string {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+export function parseValor(texto: string): number {
+  const normalizado = texto.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  const valor = parseFloat(normalizado);
+  return isNaN(valor) ? 0 : valor;
+}
+
+export function formatarValorInput(raw: string): string {
+  const [int, dec] = raw.split(",");
+  const intLimpo = (int || "").replace(/\D/g, "");
+  const intFormatado = intLimpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  if (!raw.includes(",")) return intFormatado;
+  const decLimpo = (dec || "").replace(/\D/g, "").slice(0, 2);
+  return `${intFormatado},${decLimpo}`;
+}
+
+export function posCaretPosDigitos(formatado: string, numDigitos: number): number {
+  let count = 0;
+  for (let i = 0; i < formatado.length; i++) {
+    if (/\d/.test(formatado[i])) {
+      count++;
+      if (count === numDigitos) return i + 1;
+    }
+  }
+  return formatado.length;
+}

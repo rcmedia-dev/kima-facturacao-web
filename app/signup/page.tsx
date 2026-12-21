@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Building2, Check, Hash, Mail } from "lucide-react";
 
 import { validarNIFAngolano } from "@/lib/utils";
+import { createBrowserClient } from "@/lib/supabase-ssr";
 import { AuthShell } from "@/components/auth/auth-shell";
 import {
   AuthAlert,
   AuthBanner,
   AuthButton,
   AuthField,
+  AuthPasswordField,
   AuthSteps,
   AuthViewHead,
 } from "@/components/auth/auth-ui";
@@ -25,7 +28,7 @@ const STEP_TITLES: Record<SignupStep, { description: string; current: "nif" | "e
     current: "nif",
   },
   validando: {
-    description: "A consultar o registo da empresa junto do Kima Hub.",
+    description: "A consultar o registo da empresa na base de dados.",
     current: "nif",
   },
   empresa: {
@@ -34,23 +37,23 @@ const STEP_TITLES: Record<SignupStep, { description: string; current: "nif" | "e
   },
   conta: {
     description:
-      "Indique o email da empresa. O resto do registo é concluído no Kima Hub.",
+      "Indique o email e a palavra-passe do administrador da empresa.",
     current: "conta",
   },
 };
 
 export default function SignupPage() {
+  const router = useRouter();
   const [step, setStep] = useState<SignupStep>("nif");
   const [nif, setNif] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [companyFound, setCompanyFound] = useState(false);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const hubUrl =
-    process.env.NEXT_PUBLIC_KIMA_HUB_URL || "https://kima-hub.vercel.app";
   const meta = STEP_TITLES[step];
 
   useEffect(
@@ -120,7 +123,7 @@ export default function SignupPage() {
     setStep("conta");
   }
 
-  function handleAccountSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleAccountSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMsg(null);
 
@@ -128,15 +131,51 @@ export default function SignupPage() {
       setErrorMsg("Introduza um email válido.");
       return;
     }
+    if (password.length < 8) {
+      setErrorMsg("A palavra-passe deve ter pelo menos 8 caracteres.");
+      return;
+    }
 
     setIsLoading(true);
-    const params = new URLSearchParams({
-      app: "hub",
-      nif,
-      empresa: companyName,
-      email: email.trim().toLowerCase(),
-    });
-    window.location.assign(`${hubUrl}/signup?${params.toString()}`);
+    try {
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nif,
+          empresa: companyName,
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Não foi possível criar a conta.");
+      }
+
+      const supabase = createBrowserClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (signInError) {
+        throw new Error("Conta criada. Inicie sessão para continuar.");
+      }
+
+      await fetch("/api/auth/context", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ authSource: "hub" }),
+      });
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch (error: unknown) {
+      setErrorMsg(
+        error instanceof Error ? error.message : "Não foi possível criar a conta."
+      );
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -287,26 +326,27 @@ export default function SignupPage() {
             onChange={(event) => setEmail(event.target.value)}
           />
 
+          <AuthPasswordField
+            id="registoPassword"
+            label="Palavra-passe do administrador"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            placeholder="Mínimo 8 caracteres"
+          />
+
           <AuthBanner>
-            A conta de administrador e a subscrição são criadas no{" "}
-            <b>Kima Hub</b>. Ao continuar, será encaminhado para concluir o
-            registo.
+            Será criada a conta de administrador, a empresa e a subscrição
+            gratuita do módulo de faturas.
           </AuthBanner>
 
           <AuthButton type="submit" loading={isLoading}>
-            Continuar para o Kima Hub
+            Criar conta
           </AuthButton>
 
           <p className={styles.legal}>
-            Ao criar a conta, aceita os{" "}
-            <a href={`${hubUrl}/termos`} target="_blank" rel="noreferrer">
-              Termos de utilização
-            </a>{" "}
-            e a{" "}
-            <a href={`${hubUrl}/privacidade`} target="_blank" rel="noreferrer">
-              Política de privacidade
-            </a>
-            .
+            Ao criar a conta, aceita os Termos de utilização e a Política de
+            privacidade.
           </p>
         </form>
       ) : null}

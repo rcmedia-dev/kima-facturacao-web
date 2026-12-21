@@ -11,11 +11,11 @@ export const TIPOS_DOCUMENTO = {
 
 /** Rótulos oficiais dos documentos conforme o Decreto Presidencial nº 71/25 (Art. 3º e Art. 4º, nº 9) */
 export const LABELS_DOCUMENTO: Record<string, string> = {
-  Fatura: "Factura",
-  FaturaRecibo: "Factura-Recibo",
+  Fatura: "Fatura",
+  FaturaRecibo: "Fatura-Recibo",
   NotaCredito: "Nota de Crédito",
   NotaDebito: "Nota de Débito",
-  Orcamento: "Factura pro-forma",
+  Orcamento: "Fatura pro-forma",
   Recibo: "Recibo",
 };
 
@@ -57,3 +57,30 @@ export const DIAS_VENCIMENTO_DEFAULT = 30;
 export const SOFTWARE_NOME = "Kima Fatura";
 export const SOFTWARE_VERSAO = "1.0.0";
 export const SOFTWARE_CERTIFICACAO_AGT = "999/AGT/2026";
+
+
+/** Rótulo oficial do documento (DP 71/25), com fallback por série/prefixo. */
+export function obterRotuloDocumento(tipo?: string, numeroCompleto?: string, serie?: string): string {
+  if (tipo) {
+    if (LABELS_DOCUMENTO[tipo]) return LABELS_DOCUMENTO[tipo];
+    const norm = tipo.toLowerCase().replace(/[_\s-]/g, "");
+    if (norm === "fatura" || norm === "factura") return "Fatura";
+    if (norm === "faturarecibo" || norm === "facturarecibo") return "Fatura-Recibo";
+    if (norm === "notacredito" || norm === "notadecredito") return "Nota de Crédito";
+    if (norm === "notadebito" || norm === "notadedebito") return "Nota de Débito";
+    if (norm === "orcamento" || norm === "proforma" || norm === "faturaproforma" || norm === "facturaproforma") return "Fatura pro-forma";
+    if (norm === "recibo") return "Recibo";
+  }
+
+  // Fallback baseado na série / prefixo se tipo for genérico
+  const s = (serie || "").toUpperCase();
+  const nc = (numeroCompleto || "").toUpperCase();
+  if (s.startsWith("RC") || nc.startsWith("RC") || s.startsWith("REC")) return "Recibo";
+  if (s.startsWith("FR") || nc.startsWith("FR") || s.startsWith("FACREC")) return "Fatura-Recibo";
+  if (s.startsWith("NC") || nc.startsWith("NC")) return "Nota de Crédito";
+  if (s.startsWith("ND") || nc.startsWith("ND")) return "Nota de Débito";
+  if (s.startsWith("FP") || nc.startsWith("FP") || s.startsWith("ORC") || s.startsWith("PRO")) return "Fatura pro-forma";
+  if (s.startsWith("FT") || nc.startsWith("FT") || s.startsWith("FAC")) return "Fatura";
+
+  return tipo || "Fatura";
+}

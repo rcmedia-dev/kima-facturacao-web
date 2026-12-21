@@ -16,20 +16,20 @@ import { cn } from "@/lib/utils";
 import { mensagemErro } from "@/lib/utils";
 
 const TIPOS_DISPONIVEIS: { value: TipoDocumento; label: string }[] = [
-  { value: "Fatura", label: "Factura" },
-  { value: "FaturaRecibo", label: "Factura-Recibo" },
+  { value: "Fatura", label: "Fatura" },
+  { value: "FaturaRecibo", label: "Fatura-Recibo" },
   { value: "NotaCredito", label: "Nota de Crédito" },
   { value: "NotaDebito", label: "Nota de Débito" },
-  { value: "Orcamento", label: "Factura pro-forma" },
+  { value: "Orcamento", label: "Fatura pro-forma" },
   { value: "Recibo", label: "Recibo" },
 ];
 
 const TIPO_LABELS: Record<TipoDocumento, string> = {
-  Fatura: "Factura",
-  FaturaRecibo: "Factura-Recibo",
+  Fatura: "Fatura",
+  FaturaRecibo: "Fatura-Recibo",
   NotaCredito: "Nota de Crédito",
   NotaDebito: "Nota de Débito",
-  Orcamento: "Factura pro-forma",
+  Orcamento: "Fatura pro-forma",
   Recibo: "Recibo",
 };
 

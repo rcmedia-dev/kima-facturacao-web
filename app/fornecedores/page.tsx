@@ -137,7 +137,7 @@ export default function FornecedoresPage() {
           ═══════════════════════════════════════════════════ */}
 
       {/* ── MO: HEADER ── */}
-      <div className="sm:hidden flex items-center gap-3 px-4 pt-4">
+      <div className="sm:hidden flex items-center gap-3">
         <div className="flex-1">
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Fornecedores</h2>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -155,7 +155,7 @@ export default function FornecedoresPage() {
       </div>
 
       {/* ── MO: SEGMENTED ESTADO FILTER ── */}
-      <div className="sm:hidden flex gap-2 px-4">
+      <div className="sm:hidden flex gap-2">
         {([
           { label: "Todos", value: "Todos", count: totalFornecedores },
           { label: "Ativos", value: "Ativos", count: fornecedoresAtivos },
@@ -180,7 +180,7 @@ export default function FornecedoresPage() {
       </div>
 
       {/* ── MO: SEARCH + FILTER TOGGLE ── */}
-      <div className="sm:hidden flex items-center gap-2 px-4">
+      <div className="sm:hidden flex items-center gap-2">
         <div className="flex-1 flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
           <Search size={15} className="text-slate-400 shrink-0" />
           <input
@@ -209,7 +209,7 @@ export default function FornecedoresPage() {
       </div>
 
       {/* ── MO: RESULT COUNT ── */}
-      <div className="sm:hidden flex items-center justify-between px-4">
+      <div className="sm:hidden flex items-center justify-between">
         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
           {filteredFornecedores.length} {filteredFornecedores.length === 1 ? "resultado" : "resultados"}
         </span>

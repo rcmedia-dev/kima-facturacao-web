@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     if (context.companyAccess.length === 0) {
       const response = NextResponse.json(
-        { error: 'Esta conta ainda não tem acesso a uma empresa no Kima Faturas.' },
+        { error: 'Esta conta ainda não tem acesso a uma empresa no Kima Financeiro.' },
         { status: 403 }
       );
       setAuthSourceCookie(response, request, authSource);

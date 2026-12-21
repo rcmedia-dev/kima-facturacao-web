@@ -7,6 +7,7 @@ import {
   getRequestAuthSource,
 } from '@/lib/supabase-request';
 import type { SupabaseAuthSource } from '@/lib/auth-source';
+import { isDeadSessionError } from '@/lib/auth-errors';
 
 export interface CompanyAccess {
   company_id: string;
@@ -71,11 +72,7 @@ export async function getSupabaseAuthContext(
   const supabase = createSupabaseRequestClient(request, response, authSource);
   const { data: authData, error: authError } = await supabase.auth.getUser();
 
-  if (
-    authError &&
-    authError.status !== 401 &&
-    authError.name !== 'AuthSessionMissingError'
-  ) {
+  if (authError && !isDeadSessionError(authError)) {
     throw new Error(authError.message);
   }
 
@@ -90,10 +87,11 @@ export async function getSupabaseAuthContext(
     };
   }
 
+  // Via service_role (db): RLS nega leitura direta a authenticated e o
+  // isolamento é garantido pelo filtro user_id + verificação da sessão acima.
   const membershipsResult =
     authSource === 'hub'
-      ? await supabase
-          .schema('public')
+      ? await db
           .from('memberships')
           .select('company_id, role')
           .eq('user_id', user.id)

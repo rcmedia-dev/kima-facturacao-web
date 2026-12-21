@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { cleanupRecords, login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/fornecedores");
   await expect(
@@ -35,4 +34,11 @@ test("cria um fornecedor e vê-o na lista", async ({ page }) => {
   await expect(
     page.getByText("Fornecedor criado", { exact: false }).filter({ visible: true }).first()
   ).toBeVisible();
+
+  await cleanupRecords(page.request, {
+    listUrl: "/api/suppliers",
+    basePath: "/api/suppliers",
+    field: "nome",
+    prefix: "Fornecedor E2E ",
+  });
 });

@@ -30,21 +30,21 @@ export function FichaHero({
 }) {
   const tom: Tom = estadoTom ?? (estadoAtivo ? "positivo" : "negativo");
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex flex-wrap items-start gap-4">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-start gap-3 sm:gap-4">
         <div
           className={cn(
-            "flex h-16 w-16 shrink-0 items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 dark:from-blue-500/15 dark:to-indigo-500/10 dark:text-blue-400",
-            circular ? "rounded-full text-[18px] font-extrabold" : "rounded-2xl"
+            "flex h-14 w-14 shrink-0 items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 sm:h-16 sm:w-16 dark:from-blue-500/15 dark:to-indigo-500/10 dark:text-blue-400",
+            circular ? "rounded-full text-[16px] font-extrabold sm:text-[18px]" : "rounded-2xl"
           )}
         >
           {icon}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="order-3 w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.8px] text-slate-500 dark:text-slate-400">
             {eyebrow}
           </p>
-          <h2 className="mt-1 text-[23px] font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+          <h2 className="mt-1 break-words text-[20px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[23px] dark:text-white">
             {titulo}
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -63,7 +63,7 @@ export function FichaHero({
         </div>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold",
+            "ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold sm:ml-0",
             tom === "positivo" && "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
             tom === "negativo" && "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300",
             tom === "aviso" && "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",

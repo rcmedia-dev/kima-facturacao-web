@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Despesa } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Wallet, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight, ChevronRight as ChevronRightIcon } from "lucide-react";
+import { Wallet, MoreVertical, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatAOA, formatData } from "@/lib/formatters";
 import { useAppStore } from "@/lib/store";
@@ -103,7 +103,7 @@ export function DespesaTable({
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <p className="text-[14px] font-semibold text-slate-900 dark:text-white truncate">
                     {despesa.descricao}
                   </p>
@@ -118,16 +118,14 @@ export function DespesaTable({
                     {despesa.estado}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  {fornecedor?.nome || "Sem fornecedor"} · {formatData(despesa.data)}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1 shrink-0">
-                <span className="text-[13px] font-bold text-slate-900 dark:text-white font-mono">
-                  {formatAOA(despesa.total)}
-                </span>
-                <ChevronRightIcon size={16} className="text-slate-300 dark:text-slate-600 ml-1" />
+                <div className="mt-0.5 flex items-center justify-between gap-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate min-w-0">
+                    {fornecedor?.nome || "Sem fornecedor"} · {formatData(despesa.data)}
+                  </p>
+                  <span className="shrink-0 text-[13px] font-bold text-slate-900 dark:text-white font-mono">
+                    {formatAOA(despesa.total)}
+                  </span>
+                </div>
               </div>
             </div>
           );

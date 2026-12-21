@@ -43,7 +43,7 @@ export function DashboardGraficoFaturacao() {
     <div className="bg-card border border-border rounded-xl p-4">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="panel-title">Evolução de Facturação</h3>
+          <h3 className="panel-title">Evolução da faturação</h3>
           <p className="text-[11.5px] text-muted-foreground mt-0.5">Últimos 6 meses</p>
         </div>
         <span className="w-7 h-7 rounded-md bg-muted text-muted-foreground flex items-center justify-center">

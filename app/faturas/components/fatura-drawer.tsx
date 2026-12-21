@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { gerarPDFFatura } from "@/lib/pdf-generator";
-import { LABELS_DOCUMENTO } from "@/lib/constants";
+import { obterRotuloDocumento } from "@/lib/constants";
 
 interface FaturaDrawerProps {
   fatura: Fatura | null;
@@ -30,31 +30,6 @@ const sidebarBadge: Record<string, string> = {
   Parcial: "bg-white/20 text-white ring-1 ring-white/40 border border-white/30",
   Cancelado: "bg-red-500/25 text-white ring-1 ring-red-300/40 border border-red-400/30",
 };
-
-function obterRotuloDocumento(tipo?: string, numeroCompleto?: string, serie?: string): string {
-  if (tipo) {
-    if (LABELS_DOCUMENTO[tipo]) return LABELS_DOCUMENTO[tipo];
-    const norm = tipo.toLowerCase().replace(/[_\s-]/g, "");
-    if (norm === "fatura" || norm === "factura") return "Factura";
-    if (norm === "faturarecibo" || norm === "facturarecibo") return "Factura-Recibo";
-    if (norm === "notacredito" || norm === "notadecredito") return "Nota de Crédito";
-    if (norm === "notadebito" || norm === "notadedebito") return "Nota de Débito";
-    if (norm === "orcamento" || norm === "proforma" || norm === "faturaproforma" || norm === "facturaproforma") return "Factura pro-forma";
-    if (norm === "recibo") return "Recibo";
-  }
-
-  // Fallback baseado na série / prefixo se tipo for genérico
-  const s = (serie || "").toUpperCase();
-  const nc = (numeroCompleto || "").toUpperCase();
-  if (s.startsWith("RC") || nc.startsWith("RC") || s.startsWith("REC")) return "Recibo";
-  if (s.startsWith("FR") || nc.startsWith("FR") || s.startsWith("FACREC")) return "Factura-Recibo";
-  if (s.startsWith("NC") || nc.startsWith("NC")) return "Nota de Crédito";
-  if (s.startsWith("ND") || nc.startsWith("ND")) return "Nota de Débito";
-  if (s.startsWith("FP") || nc.startsWith("FP") || s.startsWith("ORC") || s.startsWith("PRO")) return "Factura pro-forma";
-  if (s.startsWith("FT") || nc.startsWith("FT") || s.startsWith("FAC")) return "Factura";
-
-  return tipo || "Factura";
-}
 
 export function FaturaDrawer({ fatura, onClose }: FaturaDrawerProps) {
   const empresa = useAppStore((s) => s.empresa);

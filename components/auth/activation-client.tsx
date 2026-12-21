@@ -216,13 +216,13 @@ export default function ActivationClient({
       <AuthShell>
         <AuthSuccess
           title="Conta ativada"
-          description="O seu acesso foi ativado. Já pode entrar no Kima Faturas com o email associado ao convite."
+          description="O seu acesso foi ativado. Já pode entrar no Kima Financeiro com o email associado ao convite."
           action={
             <Link
               href={successHref}
               className={`${styles.btn} ${styles.btnPrimary}`}
             >
-              <span>Entrar no Kima Faturas</span>
+              <span>Entrar no Kima Financeiro</span>
             </Link>
           }
         />

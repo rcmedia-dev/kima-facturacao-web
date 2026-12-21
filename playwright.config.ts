@@ -26,6 +26,6 @@ export default defineConfig({
         url: `${baseURL}/login`,
         timeout: 180_000,
         reuseExistingServer: !process.env.CI,
-        env: { E2E_TEST_MODE: "1", NEXT_DIST_DIR: ".next-e2e" },
+        env: { NEXT_DIST_DIR: ".next-e2e" },
       },
 });

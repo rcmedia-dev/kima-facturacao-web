@@ -452,7 +452,7 @@ export function Passo3Emitir({
 
       {/* Ações finais */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button variant="outline" onClick={onBack} disabled={loading} className="text-sm">
             <PencilLine className="w-4 h-4 mr-2" />
             Editar Itens
@@ -472,7 +472,7 @@ export function Passo3Emitir({
         <Button
           onClick={handleEmitir}
           disabled={loading || !clienteSelecionado || linhas.length === 0}
-          className="min-w-52 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm"
+          className="h-12 w-full min-w-52 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:h-10 sm:w-auto"
         >
           {loading ? (
             <>

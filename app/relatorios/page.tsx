@@ -139,7 +139,7 @@ export default function RelatoriosPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <div className="max-w-5xl mx-auto sm:px-4 sm:py-8 animate-fade-in">
 
       {/* ═══════════════════════════════════════════════════════════════
           ALL MOBILE CONTENT
@@ -162,18 +162,19 @@ export default function RelatoriosPage() {
           <select
             value={mes}
             onChange={(e) => setMes(parseInt(e.target.value, 10))}
-            className="flex-1 text-[12px] font-[600] text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 font-[inherit]"
+            aria-label="Mês do relatório"
+            className="flex-1 min-w-0 h-10 text-[13px] font-[600] text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 font-[inherit]"
           >
             {MESES.map((m, i) => (
               <option key={m} value={i + 1}>{m} {ano}</option>
             ))}
           </select>
           <div className="flex gap-1">
-            <button onClick={() => navegarMes(-1)} className="w-7 h-7 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
-              <ChevronLeft size={14} />
+            <button onClick={() => navegarMes(-1)} aria-label="Mês anterior" className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 active:bg-slate-100 dark:hover:bg-slate-800">
+              <ChevronLeft size={16} />
             </button>
-            <button onClick={() => navegarMes(1)} className="w-7 h-7 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
-              <ChevronRight size={14} />
+            <button onClick={() => navegarMes(1)} aria-label="Mês seguinte" className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 active:bg-slate-100 dark:hover:bg-slate-800">
+              <ChevronRight size={16} />
             </button>
           </div>
         </div>
@@ -253,7 +254,8 @@ export default function RelatoriosPage() {
                   <FileDown size={10} /> CSV
                 </button>
               </div>
-              <table className="w-full text-[11px]">
+              <div className="overflow-x-auto">
+              <table className="w-full min-w-[360px] text-[11px]">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800/50">
                     <th className="text-left px-3.5 py-2 font-[700] text-slate-500 uppercase tracking-wider">Taxa</th>
@@ -284,6 +286,7 @@ export default function RelatoriosPage() {
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
             <p className="text-[10px] text-slate-400 mt-2 px-1">
               Faturação global: {formatMoedaAOA(relatorioDPIVA.totalGeral.faturacaoGlobal)}

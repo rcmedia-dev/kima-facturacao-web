@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import { login, resetMock } from "../helpers";
+import { cleanupInvitations, login } from "../helpers";
 
-test.beforeEach(async ({ request, page }) => {
-  await resetMock(request);
+test.beforeEach(async ({ page }) => {
   await login(page);
   await page.goto("/utilizadores");
   await expect(
@@ -22,7 +21,7 @@ test("convida um funcionário com permissões personalizadas", async ({ page }) 
 
   await expect(page.getByText("1 de 18")).toBeVisible();
 
-  await page.getByRole("button", { name: "Criar facturas" }).click();
+  await page.getByRole("button", { name: "Criar faturas" }).click();
   await expect(page.getByText("2 de 18")).toBeVisible();
 
   await page.getByRole("button", { name: "Selecionar tudo" }).click();
@@ -48,6 +47,8 @@ test("convida um funcionário com permissões personalizadas", async ({ page }) 
   await expect(
     page.getByText("Convites pendentes").filter({ visible: true }).first()
   ).toBeVisible();
+
+  await cleanupInvitations(page.request, "funcionario.e2e.");
 });
 
 test("rejeita email de funcionário já existente", async ({ page }) => {
