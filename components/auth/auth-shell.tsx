@@ -32,7 +32,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <span className={styles.logoMark}>K</span>
           <span className={styles.logoText}>
             <b>
-              Kima <em>Financeiro</em>
+              Kima <em>Facturas</em>
             </b>
             <small>Faturação certificada · AGT</small>
           </span>
@@ -113,7 +113,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
                 <b>450.000,00 Kz</b>
               </div>
               <div className={styles.invRow}>
-                <span>Licenciamento Anual — Kima Financeiro</span>
+                <span>Licenciamento Anual — Kima Facturas</span>
                 <b>180.000,00 Kz</b>
               </div>
               <div className={styles.invRow}>
@@ -142,7 +142,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <Link className={styles.mobileLogo} href="/login">
             <span className={styles.logoMark}>K</span>
             <span>
-              <b>Kima Financeiro</b>
+              <b>Kima Facturas</b>
               <small>Faturação certificada · AGT</small>
             </span>
           </Link>
@@ -163,7 +163,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
         <footer className={styles.panelFoot}>
           <ShieldCheck className={styles.icon} />
-          Ligação segura · Dados encriptados · Kima Financeiro
+          Ligação segura · Dados encriptados · Kima Facturas
         </footer>
       </main>
     </div>

@@ -49,7 +49,7 @@ export async function requireCompanyId(
 
   if (!context.activeCompanyAccess) {
     throw Object.assign(
-      new Error('Selecione uma empresa à qual tem acesso no Kima Financeiro.'),
+      new Error('Selecione uma empresa à qual tem acesso no Kima Facturas.'),
       { status: 403 }
     );
   }

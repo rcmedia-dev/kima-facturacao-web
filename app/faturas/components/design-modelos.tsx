@@ -98,7 +98,7 @@ const TPL_CLASS: Record<ModeloDocumento, string> = {
 
 const FATURA_ITENS = [
   { desc: "Consultoria em Gestão Financeira e Faturação", qtd: "1", un: "UN", preco: "450.000,00", iva: "14%", total: "450.000,00" },
-  { desc: "Licenciamento Anual — Kima Financeiro", qtd: "1", un: "UN", preco: "180.000,00", iva: "14%", total: "180.000,00" },
+  { desc: "Licenciamento Anual — Kima Facturas", qtd: "1", un: "UN", preco: "180.000,00", iva: "14%", total: "180.000,00" },
   { desc: "Formação de Utilizadores (equipa de 8)", qtd: "2", un: "HH", preco: "75.000,00", iva: "14%", total: "150.000,00" },
   { desc: "Suporte Técnico Prioritário — 12 meses", qtd: "12", un: "Mês", preco: "22.500,00", iva: "14%", total: "270.000,00" },
 ];
@@ -212,7 +212,7 @@ function InvoiceSheet({ tpl, color }: { tpl: ModeloDocumento; color: string }) {
           </div>
         </div>
 
-        <div className={s.pageFoot}>Kima Financeiro · Documento gerado electronicamente · Página 1 de 1</div>
+        <div className={s.pageFoot}>Kima Facturas · Documento gerado electronicamente · Página 1 de 1</div>
       </div>
     </div>
   );
@@ -446,7 +446,7 @@ export function DesignModelos() {
           },
           {
             id: "l2",
-            descricao: "Licenciamento de Software Kima Financeiro (Anual)",
+            descricao: "Licenciamento de Software Kima Facturas (Anual)",
             quantidade: 1,
             preco: 50000,
             taxaIVA: 14,
@@ -710,7 +710,7 @@ export function DesignModelos() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-5 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <span>
-              <b className="text-slate-700 dark:text-slate-200">Kima Financeiro</b> · modelo {modeloAtual.nome}
+              <b className="text-slate-700 dark:text-slate-200">Kima Facturas</b> · modelo {modeloAtual.nome}
             </span>
             <span className="font-mono text-[10.5px]">Escala ajustada à largura</span>
           </div>

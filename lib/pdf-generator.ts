@@ -204,7 +204,7 @@ export async function gerarPDFFatura(
     } else {
       doc.setTextColor(barColor[0], barColor[1], barColor[2]);
     }
-    doc.text(empresa?.nomeEmpresa || "KIMA FINANCEIRO", logoX, y + 5);
+    doc.text(empresa?.nomeEmpresa || "KIMA FACTURAS", logoX, y + 5);
   }
 
   // ── 3. TÍTULO DO DOCUMENTO & NÚMERO À DIREITA ───────────────────────────────

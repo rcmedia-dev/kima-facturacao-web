@@ -64,7 +64,7 @@ export function LayoutClient({
                   K
                 </div>
                 <span className="text-[13px] font-bold text-foreground truncate font-display">
-                  Kima <span className="text-primary">Financeiro</span>
+                  Kima <span className="text-primary">Facturas</span>
                 </span>
               </div>
             </div>

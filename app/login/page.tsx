@@ -273,7 +273,7 @@ export default function LoginPage() {
             icon={Building2}
             kicker="Escolher empresa"
             title="Selecione a empresa"
-            description="A sua conta tem acesso a mais do que uma empresa no Kima Financeiro."
+            description="A sua conta tem acesso a mais do que uma empresa no Kima Facturas."
           />
 
           <form

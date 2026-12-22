@@ -30,7 +30,7 @@ export function FaturaLivePreview({
   total,
   empresa,
 }: FaturaLivePreviewProps) {
-  const nomeEmpresa = empresa?.nome || "Kima Financeiro, Lda";
+  const nomeEmpresa = empresa?.nome || "Kima Facturas, Lda";
   const nifEmpresa = empresa?.nif || "5000123456";
   const moradaEmpresa = empresa?.morada || "Av. 4 de Fevereiro, Luanda, Angola";
 
@@ -181,7 +181,7 @@ export function FaturaLivePreview({
 
           <div className="pt-2 flex items-center justify-center gap-1.5 text-[9px] text-slate-400 font-medium border-t border-slate-200/60 mt-2">
             <ShieldCheck className="w-3 h-3 text-emerald-600" />
-            <span>Processado por Kima Financeiro • Certificado para Angola</span>
+            <span>Processado por Kima Facturas • Certificado para Angola</span>
           </div>
         </div>
       </div>

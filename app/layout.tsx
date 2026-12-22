@@ -4,7 +4,7 @@ import { LayoutClient } from './layout-client'
 import { KimaEventListener } from '../src/components/KimaEventListener'
 
 export const metadata: Metadata = {
-  title: 'Kima Financeiro — Faturação para PME',
+  title: 'Kima Facturas — Faturação para PME',
   description: 'Sistema moderno de faturação para pequenas empresas angolanas — KIMA SaaS',
   generator: 'v0.app',
   icons: {
