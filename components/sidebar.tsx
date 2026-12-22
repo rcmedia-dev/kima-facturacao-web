@@ -128,7 +128,7 @@ export function Sidebar({
             {!collapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="text-[15px] font-bold tracking-tight text-sidebar-foreground truncate leading-tight font-display">
-                  Kima <span className="text-blue-300">Financeiro</span>
+                  Kima <span className="text-blue-300">Facturas</span>
                 </span>
                 <span className="text-[11px] text-sidebar-muted truncate">
                   Faturação certificada · AGT
