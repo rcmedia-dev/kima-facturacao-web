@@ -7,7 +7,7 @@ import { useToastContext } from "@/components/ui/toast";
 import { usePermissions } from "@/hooks/use-permissions";
 import { formatMoedaAOA } from "@/lib/formatters";
 import { gerarRelatorioDPIVA } from "@/lib/saft-generator";
-import { FileDown, FileSpreadsheet, Loader2, ChevronLeft, ChevronRight, BarChart3 } from "lucide-react";
+import { FileDown, FileSpreadsheet, LoaderCircle, ChevronLeft, ChevronRight, ChartColumn } from "lucide-react";
 
 const MESES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -124,7 +124,7 @@ export default function RelatoriosPage() {
   if (!permsLoaded || !can("reports.view")) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 size={24} className="animate-spin text-blue-600" />
+        <LoaderCircle size={24} className="animate-spin text-blue-600" />
       </div>
     );
   }
@@ -152,7 +152,7 @@ export default function RelatoriosPage() {
             <p className="text-[11px] text-slate-500 dark:text-slate-400">Documentos, faturação e IVA</p>
           </div>
           <div className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white">
-            <BarChart3 size={18} />
+            <ChartColumn size={18} />
           </div>
         </div>
 
@@ -302,7 +302,7 @@ export default function RelatoriosPage() {
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30">
-            <BarChart3 size={20} className="text-blue-600 dark:text-blue-400" />
+            <ChartColumn size={20} className="text-blue-600 dark:text-blue-400" />
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Relatórios</h2>

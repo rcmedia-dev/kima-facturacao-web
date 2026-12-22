@@ -2,7 +2,7 @@
 
 import { Fragment, useState, type ComponentType } from "react";
 import {
-  AlertCircle,
+  CircleAlert,
   ArrowRight,
   Check,
   Eye,
@@ -53,7 +53,7 @@ export function AuthAlert({
       : tone === "info"
         ? styles.alertInfo
         : styles.alertError;
-  const Icon = tone === "success" ? Check : tone === "info" ? Info : AlertCircle;
+  const Icon = tone === "success" ? Check : tone === "info" ? Info : CircleAlert;
 
   return (
     <div className={`${styles.alert} ${toneClass}`} role="alert">

@@ -9,8 +9,8 @@ import { ConfiguracaoEmpresa, ModeloDocumento } from "@/lib/types";
 import { validarNIFAngolano, mensagemErro } from "@/lib/utils";
 import {
   Upload,
-  AlertCircle,
-  Loader2,
+  CircleAlert,
+  LoaderCircle,
   Settings,
   Check,
 } from "lucide-react";
@@ -286,14 +286,14 @@ function ConfiguracoesInner({
 
       {errorMsg && (
         <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 animate-fade-in">
-          <AlertCircle size={16} className="shrink-0" />
+          <CircleAlert size={16} className="shrink-0" />
           <span className="text-sm font-medium">{errorMsg}</span>
         </div>
       )}
 
       {mounted && falhaCarregar && !empresa && (
         <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 animate-fade-in">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <CircleAlert size={16} className="shrink-0 mt-0.5" />
           <div className="text-sm">
             <p className="font-semibold">Não foi possível carregar os dados da empresa.</p>
             <p className="text-xs opacity-80 mt-0.5">
@@ -477,7 +477,7 @@ function ConfiguracoesInner({
               >
                 {saving ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <LoaderCircle className="w-4 h-4 animate-spin" />
                     A guardar...
                   </>
                 ) : (
@@ -593,7 +593,7 @@ function ConfiguracoesInner({
       {/* ── BARRA STICKY AÇÕES MOBILE ─────────────────── */}
       <div className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button type="button" onClick={handleSave} disabled={saving || !hasChanges || !!nifError} className={`w-full h-11 px-4 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all ${saving || !hasChanges || !!nifError ? "bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700 opacity-60 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white shadow-md"}`}>
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check size={14} strokeWidth={3} />}
+          {saving ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Check size={14} strokeWidth={3} />}
           Guardar Alterações
         </button>
       </div>
@@ -665,7 +665,7 @@ export default function ConfiguracoesPage() {
   if (!permsLoaded || !can("settings.manage")) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 size={24} className="animate-spin text-blue-600" />
+        <LoaderCircle size={24} className="animate-spin text-blue-600" />
       </div>
     );
   }

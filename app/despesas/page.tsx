@@ -3,7 +3,7 @@
 import { useSyncExternalStore, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useToastContext } from "@/components/ui/toast";
-import { Plus, Wallet, CheckCircle2, Clock, TrendingDown, Search, SlidersHorizontal } from "lucide-react";
+import { Plus, Wallet, CircleCheck, Clock, TrendingDown, Search, SlidersHorizontal } from "lucide-react";
 import { DespesaTable } from "./components/despesa-table";
 import { DespesaFilters } from "./components/despesa-filters";
 import { DespesaFormModal } from "./components/despesa-form-modal";
@@ -341,7 +341,7 @@ export default function DespesasPage() {
               Pagas
             </span>
             <span className="w-9 h-9 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-              <CheckCircle2 size={16} />
+              <CircleCheck size={16} />
             </span>
           </div>
           <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">

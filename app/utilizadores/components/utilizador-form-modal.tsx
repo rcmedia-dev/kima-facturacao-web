@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import {
-  BarChart3,
+  ChartColumn,
   Building2,
   Check,
-  CheckCircle2,
+  CircleCheck,
   Clock3,
   Copy,
   Info,
   LayoutDashboard,
   Link2,
-  Loader2,
+  LoaderCircle,
   Mail,
   Package,
   Settings,
@@ -46,7 +46,7 @@ const GROUP_META: Record<
   Fornecedores: { description: "Compras e aprovisionamento", icon: Truck },
   Artigos: { description: "Produtos e serviços", icon: Package },
   Despesas: { description: "Custos operacionais", icon: Wallet },
-  Relatórios: { description: "Análise e exportação", icon: BarChart3 },
+  Relatórios: { description: "Análise e exportação", icon: ChartColumn },
   Sistema: { description: "Configurações sensíveis", icon: Settings },
 };
 
@@ -212,7 +212,7 @@ export function UtilizadorFormModal({
             <>
               <header className="flex items-start gap-3.5 px-5 pt-5 sm:px-6 sm:pt-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <CheckCircle2 className="size-5" />
+                  <CircleCheck className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
                   <h2 className="text-lg font-semibold tracking-tight text-foreground">
@@ -235,7 +235,7 @@ export function UtilizadorFormModal({
 
               <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-6 text-center sm:px-6 sm:pb-6">
                 <div className="relative mx-auto mb-4 grid size-16 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 after:absolute after:-inset-1.5 after:rounded-full after:border after:border-emerald-600/20 dark:text-emerald-400">
-                  <CheckCircle2 className="size-7" />
+                  <CircleCheck className="size-7" />
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight text-foreground">
                   Convite pronto a enviar
@@ -558,7 +558,7 @@ export function UtilizadorFormModal({
                     >
                       {isSaving ? (
                         <>
-                          <Loader2 className="size-4 animate-spin" /> A guardar...
+                          <LoaderCircle className="size-4 animate-spin" /> A guardar...
                         </>
                       ) : isEditing ? (
                         <>

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatData, formatMoedaAOA, formatarValorInput, parseValor, posCaretPosDigitos } from "@/lib/formatters";
-import { CreditCard, Calendar, DollarSign, CheckCircle2 } from "lucide-react";
+import { CreditCard, Calendar, DollarSign, CircleCheck } from "lucide-react";
 
 type FormaPagamentoType = "Numerário" | "Transferência" | "Multicaixa" | "POS" | "Cheque" | "Crédito";
 
@@ -66,7 +66,7 @@ export function PagamentoModal({
         <DialogHeader className="space-y-1 text-left">
           <div className="flex items-center gap-2">
             <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 size={18} />
+              <CircleCheck size={18} />
             </div>
             <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white">
               Registrar Pagamento

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useToastContext } from "@/components/ui/toast";
 import { SerieNumeracao, TipoDocumento } from "@/lib/types";
-import { Plus, Trash2, Loader2, Hash, Star, Check } from "lucide-react";
+import { Plus, Trash2, LoaderCircle, Hash, Star, Check } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -158,7 +158,7 @@ export function SeriesManager() {
   if (loading) {
     return (
       <div className="card-kima p-6 flex items-center gap-2 text-sm text-slate-500 py-6 w-full">
-        <Loader2 className="w-4 h-4 animate-spin" /> A carregar séries...
+        <LoaderCircle className="w-4 h-4 animate-spin" /> A carregar séries...
       </div>
     );
   }
@@ -209,7 +209,7 @@ export function SeriesManager() {
               disabled={saving || !novaSerie.trim()}
               className="btn-primary h-10 px-4 text-xs w-full"
             >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              {saving ? <LoaderCircle className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               Adicionar
             </button>
           </div>

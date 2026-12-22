@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, Truck, UserPlus, Check, Loader2, MapPin, Hash, Info } from "lucide-react";
+import { X, Truck, UserPlus, Check, LoaderCircle, MapPin, Hash, Info } from "lucide-react";
 import { Fornecedor } from "@/lib/types";
 import { fornecedorSchema, FornecedorFormInput } from "@/lib/schemas";
 import { validarNIFAngolano } from "@/lib/utils";
@@ -557,7 +557,7 @@ export function FornecedorFormModal({
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border-0 bg-blue-600 py-3.5 font-[inherit] text-[14px] font-bold text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] transition-all active:scale-[0.98] disabled:opacity-50"
               >
                 {isSaving ? (
-                  <><Loader2 size={16} className="animate-spin" /> A guardar...</>
+                  <><LoaderCircle size={16} className="animate-spin" /> A guardar...</>
                 ) : (
                   <><Check size={16} strokeWidth={2.5} /> {isEditing ? "Guardar" : "Criar"} Fornecedor</>
                 )}

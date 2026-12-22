@@ -13,7 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  BarChart3,
+  ChartColumn,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -57,7 +57,7 @@ const navItems: { section: string; items: NavItem[] }[] = [
     section: "Financeiro",
     items: [
       { href: "/despesas",    label: "Despesas",           icon: Wallet, permission: "expenses.view" },
-      { href: "/relatorios",  label: "Relatórios", icon: BarChart3, permission: "reports.view" },
+      { href: "/relatorios",  label: "Relatórios", icon: ChartColumn, permission: "reports.view" },
     ],
   },
   {

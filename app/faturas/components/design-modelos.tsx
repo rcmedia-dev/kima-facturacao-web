@@ -6,7 +6,7 @@ import { useToastContext } from "@/components/ui/toast";
 import { ConfiguracaoEmpresa, ModeloDocumento, Documento } from "@/lib/types";
 import { mensagemErro } from "@/lib/utils";
 import { gerarPDFFatura } from "@/lib/pdf-generator";
-import { Check, Download, Loader2, Palette } from "lucide-react";
+import { Check, Download, LoaderCircle, Palette } from "lucide-react";
 import styles from "./design-modelos.module.css";
 
 const MODELOS_INFO: {
@@ -525,7 +525,7 @@ export function DesignModelos() {
             disabled={downloadingPreview}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            {downloadingPreview ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} className="text-blue-600 dark:text-blue-400" />}
+            {downloadingPreview ? <LoaderCircle size={15} className="animate-spin" /> : <Download size={15} className="text-blue-600 dark:text-blue-400" />}
             Exemplo PDF
           </button>
           <button
@@ -538,7 +538,7 @@ export function DesignModelos() {
                 : "bg-blue-600 text-white shadow-[0_10px_22px_-10px_rgba(37,99,235,.7)] hover:bg-blue-700"
             }`}
           >
-            {saving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} strokeWidth={3} />}
+            {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} strokeWidth={3} />}
             Guardar alterações
           </button>
         </div>

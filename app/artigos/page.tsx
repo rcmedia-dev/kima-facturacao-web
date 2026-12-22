@@ -3,7 +3,7 @@
 import { useSyncExternalStore, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useToastContext } from "@/components/ui/toast";
-import { Plus, Package, Boxes, AlertTriangle, CheckCircle2, Search, SlidersHorizontal } from "lucide-react";
+import { Plus, Package, Boxes, TriangleAlert, CircleCheck, Search, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ArtigoTable } from "./components/artigo-table";
 import { ArtigoFilters } from "./components/artigo-filters";
@@ -363,7 +363,7 @@ export default function ArtigosPage() {
               Stock Baixo
             </span>
             <span className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <AlertTriangle size={16} />
+              <TriangleAlert size={16} />
             </span>
           </div>
           <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">
@@ -380,7 +380,7 @@ export default function ArtigosPage() {
               Artigos Ativos
             </span>
             <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <CheckCircle2 size={16} />
+              <CircleCheck size={16} />
             </span>
           </div>
           <p className="text-[22px] font-extrabold leading-tight text-slate-900 dark:text-white mt-1.5">

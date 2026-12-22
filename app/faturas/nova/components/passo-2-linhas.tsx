@@ -8,7 +8,7 @@ import { Cliente, FaturaLinha } from "@/lib/types";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatMoedaAOA } from "@/lib/formatters";
-import { Plus, Trash2, ArrowLeft, ArrowRight, Package, CheckCircle2, ClipboardList, PackagePlus } from "lucide-react";
+import { Plus, Trash2, ArrowLeft, ArrowRight, Package, CircleCheck, ClipboardList, PackagePlus } from "lucide-react";
 import { ArtigoFormModal } from "@/app/artigos/components/artigo-form-modal";
 import {
   Select,
@@ -504,7 +504,7 @@ export function Passo2Linhas({
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
           {linhas.length > 0 && (
             <span className="hidden items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 sm:flex">
-              <CheckCircle2 className="h-4 w-4" />
+              <CircleCheck className="h-4 w-4" />
               {linhas.length} linha(s) adicionada(s)
             </span>
           )}

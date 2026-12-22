@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { X, Shield, Save, Loader2 } from "lucide-react";
+import { X, Shield, Save, LoaderCircle } from "lucide-react";
 import { useToastContext } from "@/components/ui/toast";
 import type { UtilizadorData } from "../types";
 import {
@@ -235,7 +235,7 @@ export function UtilizadorPermissionsModal({
                 className="h-10 px-5 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 {isSaving ? (
-                  <><Loader2 size={14} className="animate-spin" /> A guardar...</>
+                  <><LoaderCircle size={14} className="animate-spin" /> A guardar...</>
                 ) : (
                   <><Save size={14} /> Guardar</>
                 )}
@@ -262,7 +262,7 @@ export function UtilizadorPermissionsModal({
                 className="flex-1 h-12 px-5 text-[13px] font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 active:scale-[0.97] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSaving ? (
-                  <><Loader2 size={15} className="animate-spin" /> A guardar...</>
+                  <><LoaderCircle size={15} className="animate-spin" /> A guardar...</>
                 ) : (
                   <><Save size={15} /> Guardar</>
                 )}

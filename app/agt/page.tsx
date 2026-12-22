@@ -17,14 +17,14 @@ import {
 } from "@/components/ui/table";
 import {
   Radio,
-  Loader2,
+  LoaderCircle,
   RefreshCw,
   Send,
-  CheckCircle2,
+  CircleCheck,
   Clock,
-  AlertTriangle,
+  TriangleAlert,
   ShieldCheck,
-  XCircle,
+  CircleX,
 } from "lucide-react";
 
 interface ItemFila {
@@ -98,17 +98,17 @@ export default function AGTPainel() {
 
   const badgeEstado = (estado: string) => {
     const config: Record<string, { label: string; cls: string; Icon: any }> = {
-      Transmitido: { label: "Transmitido", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", Icon: CheckCircle2 },
+      Transmitido: { label: "Transmitido", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", Icon: CircleCheck },
       Pendente: { label: "Pendente", cls: "bg-amber-50 text-amber-700 border-amber-200", Icon: Clock },
-      Erro: { label: "Erro", cls: "bg-rose-50 text-rose-700 border-rose-200", Icon: AlertTriangle },
-      Rejeitado: { label: "Rejeitado", cls: "bg-rose-50 text-rose-700 border-rose-200", Icon: XCircle },
+      Erro: { label: "Erro", cls: "bg-rose-50 text-rose-700 border-rose-200", Icon: TriangleAlert },
+      Rejeitado: { label: "Rejeitado", cls: "bg-rose-50 text-rose-700 border-rose-200", Icon: CircleX },
     };
     const c = config[estado];
     if (!c) return <Badge variant="outline">{estado}</Badge>;
   if (!permsLoaded || !can("agt.manage")) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 size={24} className="animate-spin text-blue-600" />
+        <LoaderCircle size={24} className="animate-spin text-blue-600" />
       </div>
     );
   }
@@ -179,7 +179,7 @@ export default function AGTPainel() {
           <RefreshCw className={`w-4 h-4 mr-1 ${carregando ? "animate-spin" : ""}`} /> Atualizar
         </Button>
         <Button size="sm" onClick={processar} disabled={processando}>
-          {processando ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
+          {processando ? <LoaderCircle className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
           Processar fila
         </Button>
       </div>

@@ -6,8 +6,8 @@ import {
   FileText,
   TrendingUp,
   Clock,
-  CheckCircle2,
-  XCircle,
+  CircleCheck,
+  CircleX,
   Palette,
   SlidersHorizontal,
   Search,
@@ -238,7 +238,7 @@ export default function FaturasPage() {
             >
               <div className="flex items-start justify-between">
                 <span className="kpi-label">Pagos</span>
-                <CheckCircle2 size={15} className="text-emerald-700 dark:text-emerald-400" />
+                <CircleCheck size={15} className="text-emerald-700 dark:text-emerald-400" />
               </div>
               <p className="kpi-value">{documentosPagos.length}</p>
               <p className="kpi-delta text-emerald-700 dark:text-emerald-400">
@@ -256,7 +256,7 @@ export default function FaturasPage() {
             >
               <div className="flex items-start justify-between">
                 <span className="kpi-label">Cancelados</span>
-                <XCircle size={15} className="text-danger" />
+                <CircleX size={15} className="text-danger" />
               </div>
               <p className="kpi-value">{documentosCancelados.length}</p>
               <p className="kpi-delta text-danger">{tipoLabel} cancelados</p>

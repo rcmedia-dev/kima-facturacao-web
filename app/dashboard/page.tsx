@@ -10,7 +10,7 @@ import {
   FilePlus2,
   Receipt,
   Plus,
-  BarChart3,
+  ChartColumn,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -140,7 +140,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2.5">
           {canViewReports && (
             <Link href="/relatorios" className="btn-secondary">
-              <BarChart3 size={15} />
+              <ChartColumn size={15} />
               Ver relatórios
             </Link>
           )}

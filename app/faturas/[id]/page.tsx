@@ -14,7 +14,7 @@ import {
   Printer,
   CreditCard,
   FileText,
-  Loader2,
+  LoaderCircle,
   Mail,
   Phone,
 } from "lucide-react";
@@ -280,7 +280,7 @@ export default function FaturaDetailPage() {
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Button variant="outline" size="sm" onClick={handlePrint} disabled={acaoPdf !== null}>
-            {acaoPdf === "imprimir" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}
+            {acaoPdf === "imprimir" ? <LoaderCircle size={14} className="animate-spin" /> : <Printer size={14} />}
             Imprimir
           </Button>
           {!pago && !cancelado && can("invoices.update") && (
@@ -295,7 +295,7 @@ export default function FaturaDetailPage() {
             onClick={() => handleDownloadPDF("original")}
             disabled={acaoPdf !== null}
           >
-            {acaoPdf === "baixar" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+            {acaoPdf === "baixar" ? <LoaderCircle size={14} className="animate-spin" /> : <Download size={14} />}
             Baixar documento
           </Button>
         </div>

@@ -21,11 +21,11 @@ import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  CheckCircle2,
+  CircleCheck,
   Send,
-  Loader2,
+  LoaderCircle,
   PencilLine,
-  XCircle,
+  CircleX,
 } from "lucide-react";
 
 interface Passo3EmitirProps {
@@ -149,7 +149,7 @@ export function Passo3Emitir({
     return (
       <div className="space-y-4 text-center py-12 animate-in fade-in zoom-in-95 duration-300">
         <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto shadow-sm">
-          <CheckCircle2 className="w-10 h-10" />
+          <CircleCheck className="w-10 h-10" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
           {rotulo} Emitido com Sucesso!
@@ -158,7 +158,7 @@ export function Passo3Emitir({
           O documento foi gravado. A redirecionar...
         </p>
         <div className="flex justify-center pt-2">
-          <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+          <LoaderCircle className="w-5 h-5 text-blue-600 animate-spin" />
         </div>
       </div>
     );
@@ -463,7 +463,7 @@ export function Passo3Emitir({
               disabled={loading}
               className="text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
             >
-              <XCircle className="w-4 h-4 mr-2" />
+              <CircleX className="w-4 h-4 mr-2" />
               Cancelar
             </Button>
           </Link>
@@ -476,7 +476,7 @@ export function Passo3Emitir({
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
               Emitindo {rotulo}...
             </>
           ) : (

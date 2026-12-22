@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X, FilterX, UserCircle2, Building2 } from "lucide-react";
+import { Search, X, FilterX, CircleUserRound, Building2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -84,7 +84,7 @@ export function ClienteFilters({
               </SelectItem>
               <SelectItem value="PF">
                 <span className="inline-flex items-center gap-2">
-                  <UserCircle2 size={14} />
+                  <CircleUserRound size={14} />
                   Cliente Individual
                 </span>
               </SelectItem>

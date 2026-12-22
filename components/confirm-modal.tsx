@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertTriangle, Trash2, X } from "lucide-react";
+import { TriangleAlert, Trash2, X } from "lucide-react";
 
 interface ConfirmModalProps {
   title: string;
@@ -80,7 +80,7 @@ export function ConfirmModal({
           <DialogHeader className="space-y-2 text-left">
             <div className="flex items-center gap-3">
               <div className={`flex items-center justify-center w-10 h-10 rounded-xl ${styles.iconBg}`}>
-                <AlertTriangle size={20} />
+                <TriangleAlert size={20} />
               </div>
               <div>
                 <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white">

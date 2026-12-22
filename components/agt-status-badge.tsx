@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Clock, CheckCircle2, XCircle, RefreshCw, AlertTriangle } from "lucide-react";
+import { Clock, CircleCheck, CircleX, RefreshCw, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type EstadoAGT = "Pendente" | "Processando" | "Transmitido" | "Rejeitado" | "Erro" | undefined;
@@ -14,7 +14,7 @@ export function AGTStatusBadge({ estado }: { estado: EstadoAGT }) {
   if (!estado) {
     return (
       <Badge variant="outline" className="text-slate-400 border-slate-200 dark:border-slate-700 gap-1">
-        <AlertTriangle className="w-3 h-3" />
+        <TriangleAlert className="w-3 h-3" />
         Sem envio
       </Badge>
     );
@@ -24,7 +24,7 @@ export function AGTStatusBadge({ estado }: { estado: EstadoAGT }) {
     Transmitido: {
       label: "Transmitido",
       cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
-      Icon: CheckCircle2,
+      Icon: CircleCheck,
     },
     Pendente: {
       label: "Pendente",
@@ -39,12 +39,12 @@ export function AGTStatusBadge({ estado }: { estado: EstadoAGT }) {
     Rejeitado: {
       label: "Rejeitado",
       cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800",
-      Icon: XCircle,
+      Icon: CircleX,
     },
     Erro: {
       label: "Erro",
       cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800",
-      Icon: AlertTriangle,
+      Icon: TriangleAlert,
     },
   };
 

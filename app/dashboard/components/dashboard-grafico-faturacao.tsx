@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useAppStore } from "@/lib/store";
 import { formatMoedaAOA } from "@/lib/formatters";
-import { BarChart3 } from "lucide-react";
+import { ChartColumn } from "lucide-react";
 
 const MESES_ABREV = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
@@ -47,7 +47,7 @@ export function DashboardGraficoFaturacao() {
           <p className="text-[11.5px] text-muted-foreground mt-0.5">Últimos 6 meses</p>
         </div>
         <span className="w-7 h-7 rounded-md bg-muted text-muted-foreground flex items-center justify-center">
-          <BarChart3 size={14} />
+          <ChartColumn size={14} />
         </span>
       </div>
 

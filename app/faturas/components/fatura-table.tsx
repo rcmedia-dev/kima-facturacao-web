@@ -6,7 +6,7 @@ import { formatMoedaAOA, formatDataCompleta, formatData } from "@/lib/formatters
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { MoreVertical, CheckCircle2, Clock, Trash2, ChevronLeft, ChevronRight, FileText, AlertTriangle } from "lucide-react";
+import { MoreVertical, CircleCheck, Clock, Trash2, ChevronLeft, ChevronRight, FileText, TriangleAlert } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useToastContext } from "@/components/ui/toast";
@@ -154,7 +154,7 @@ export function FaturaTable({
                       </span>
                       {fatura.dataOperacao && fatura.status !== "Cancelado" && emissaoForaDoPrazo(fatura.dataOperacao, fatura.dataEmissao) && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400 border border-red-200 dark:border-red-800">
-                          <AlertTriangle className="w-2.5 h-2.5" /> Prazo
+                          <TriangleAlert className="w-2.5 h-2.5" /> Prazo
                         </span>
                       )}
                     </div>
@@ -263,7 +263,7 @@ export function FaturaTable({
                           className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400 border border-red-200 dark:border-red-800"
                           title="Emitido fora do prazo legal de 5 dias úteis após a operação (Art. 8º — DP 71/25)"
                         >
-                          <AlertTriangle className="w-2.5 h-2.5" /> Prazo
+                          <TriangleAlert className="w-2.5 h-2.5" /> Prazo
                         </span>
                       )}
                     </TableCell>
@@ -320,7 +320,7 @@ export function FaturaTable({
                                   "data-highlighted:bg-emerald-50 dark:data-highlighted:bg-emerald-950/40"
                                 )}
                               >
-                                <CheckCircle2 size={16} className="shrink-0" />
+                                <CircleCheck size={16} className="shrink-0" />
                                 Fatura paga
                               </MenuPrimitive.Item>
                               <MenuPrimitive.Item

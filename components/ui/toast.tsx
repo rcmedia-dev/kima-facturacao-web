@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useCallback } from "react";
-import { CheckCircle2, AlertTriangle, XCircle, X } from "lucide-react";
+import { CircleCheck, TriangleAlert, CircleX, X } from "lucide-react";
 
 export type ToastType = "success" | "error" | "warning" | "info";
 
@@ -78,22 +78,22 @@ function ToastItem({ toast, onClose }: { toast: ToastMessage; onClose: () => voi
       case "success":
         return {
           bg: "bg-card border-emerald-500 text-foreground",
-          icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
+          icon: <CircleCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
         };
       case "error":
         return {
           bg: "bg-card border-red-500 text-foreground",
-          icon: <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" />,
+          icon: <CircleX className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" />,
         };
       case "warning":
         return {
           bg: "bg-card border-amber-500 text-foreground",
-          icon: <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />,
+          icon: <TriangleAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />,
         };
       default:
         return {
           bg: "bg-card border-primary text-foreground",
-          icon: <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />,
+          icon: <CircleCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />,
         };
     }
   };

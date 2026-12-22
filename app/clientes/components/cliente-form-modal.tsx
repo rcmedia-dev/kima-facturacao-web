@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, Users, UserPlus, Building2, UserCircle2, Check, Loader2, MapPin, Hash, Info } from "lucide-react";
+import { X, Users, UserPlus, Building2, CircleUserRound, Check, LoaderCircle, MapPin, Hash, Info } from "lucide-react";
 import { Cliente } from "@/lib/types";
 import { clienteSchema, ClienteFormData, ClienteFormInput } from "@/lib/schemas";
 import { validarNIFAngolano } from "@/lib/utils";
@@ -210,7 +210,7 @@ export function ClienteFormModal({
           >
             {([
               { valor: "PJ" as const, label: "Empresa", icon: <Building2 size={14} /> },
-              { valor: "PF" as const, label: "Individual", icon: <UserCircle2 size={14} /> },
+              { valor: "PF" as const, label: "Individual", icon: <CircleUserRound size={14} /> },
             ]).map((t) => (
               <button
                 key={t.valor}
@@ -458,7 +458,7 @@ export function ClienteFormModal({
                     : "border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                 )}
               >
-                <UserCircle2 size={13} /> Individual
+                <CircleUserRound size={13} /> Individual
               </button>
             </div>
           </div>
@@ -590,7 +590,7 @@ export function ClienteFormModal({
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border-0 bg-blue-600 py-3.5 font-[inherit] text-[14px] font-bold text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] transition-all active:scale-[0.98] disabled:opacity-50"
               >
                 {isSaving ? (
-                  <><Loader2 size={16} className="animate-spin" /> A guardar...</>
+                  <><LoaderCircle size={16} className="animate-spin" /> A guardar...</>
                 ) : (
                   <><Check size={16} strokeWidth={2.5} /> {isEditing ? "Guardar" : "Criar"} Cliente</>
                 )}
@@ -653,7 +653,7 @@ export function ClienteFormModal({
                     : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                 )}
               >
-                <UserCircle2 size={15} /> Cliente Individual
+                <CircleUserRound size={15} /> Cliente Individual
               </button>
             </div>
           </div>

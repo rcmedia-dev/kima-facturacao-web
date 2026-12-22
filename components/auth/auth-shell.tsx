@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  BarChart3,
+  ChartColumn,
   FileText,
   Moon,
   ShieldCheck,
@@ -71,7 +71,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             </li>
             <li>
               <span className={styles.fi}>
-                <BarChart3 className={styles.icon} />
+                <ChartColumn className={styles.icon} />
               </span>
               <div>
                 <strong>Visão clara do negócio</strong>

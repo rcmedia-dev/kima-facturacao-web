@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, PackagePlus, Boxes, Box, Wrench, Check, Loader2, ChevronDown, Info } from "lucide-react";
+import { X, PackagePlus, Boxes, Box, Wrench, Check, LoaderCircle, ChevronDown, Info } from "lucide-react";
 import { Artigo, TipoArtigo, UnidadeMedida } from "@/lib/types";
 import { artigoSchemaInput, ArtigoFormInput } from "@/lib/schemas";
 import { useState } from "react";
@@ -1193,7 +1193,7 @@ export function ArtigoFormModal({
                 className="w-full py-3.5 rounded-[14px] bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-bold border-0 cursor-pointer shadow-[0_4px_12px_rgba(59,130,246,0.3)] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 font-[inherit]"
               >
                 {isSaving ? (
-                  <><Loader2 size={16} className="animate-spin" /> A guardar...</>
+                  <><LoaderCircle size={16} className="animate-spin" /> A guardar...</>
                 ) : (
                   <><Check size={16} strokeWidth={2.5} /> Guardar {tipo}</>
                 )}

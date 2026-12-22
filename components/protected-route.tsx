@@ -10,7 +10,7 @@
 
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { usePermissions } from "@/hooks/use-permissions";
 
 interface ProtectedRouteProps {
@@ -58,7 +58,7 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
   if (!loaded) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 size={24} className="animate-spin text-blue-600" />
+        <LoaderCircle size={24} className="animate-spin text-blue-600" />
       </div>
     );
   }
